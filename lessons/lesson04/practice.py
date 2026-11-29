@@ -2,19 +2,19 @@
 # Run: uv run python lessons/lesson04/practice.py
 
 
-# P1 · clean_symbol(raw): return the ticker with outer spaces removed, in uppercase.
-# print(clean_symbol("  aapl "))  -> AAPL
-# print(clean_symbol("Msft"))     -> MSFT
+P1 · clean_symbol(raw): return the ticker with outer spaces removed, in uppercase.
+print(clean_symbol("  aapl "))  -> AAPL
+print(clean_symbol("Msft"))     -> MSFT
 def clean_symbol(raw):
     return raw.strip().upper()
 
 
 
 
-# P2 · running_max(prices): new list where item i is the highest price seen up to index i.
-# print(running_max([100, 102, 101, 105, 103]))  -> [100, 102, 102, 105, 105]
-# print(running_max([50]))                       -> [50]
-# print(running_max([]))                         -> []
+P2 · running_max(prices): new list where item i is the highest price seen up to index i.
+print(running_max([100, 102, 101, 105, 103]))  -> [100, 102, 102, 105, 105]
+print(running_max([50]))                       -> [50]
+print(running_max([]))                         -> []
 def running_max(prices):
     if prices == []:
         return []
@@ -28,8 +28,8 @@ def running_max(prices):
 
 
 
-# P3 · Predict, then run. Write your prediction as a comment above each print,
-# then uncomment the block and run it.
+P3 · Predict, then run. Write your prediction as a comment above each print,
+then uncomment the block and run it.
 a = [10, 20, 30]
 b = a
 b[0] = 99
@@ -82,4 +82,4 @@ def add_fill(fill, book=None):
     return book
 #
 # print(add_fill("BUY 10 AAPL"))
-# print(add_fill("SELL 5 MSFT")
+# print(add_fill("SELL 5 MSFT"))
