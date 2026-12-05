@@ -28,7 +28,7 @@
 
 Treat it as the real thing: phone away, a timer for each block, no looking up answers. You may use the code you've written (`lessons/helpers.py`, your Lesson 33–39 files). That's the point of having built them.
 
-1. **Sprint (15 min):** the drills page on this site, set to mental math and probability, as many as you can at speed. Log the score.
+1. **Sprint (15 min):** two 2-minute Zetamac rounds, then the Green Book problems you missed in earlier drills, re-solved at speed. Log the scores on this site's Drills page.
 2. **Research sprint (45 min):** redo Checkpoint 3's `research_data.csv` (Lesson 24) **from scratch, using only your helpers**. You already know what's planted, so the test is speed: aim to clean the data, find both relationships and write the half-page answer in 45 minutes.
 3. **Bot scorecard (20 min):** the lab below. Your Lesson 35 bot on held-out seeds and three regimes.
 4. **Live case round (20 min):** Lesson 39's news round with partners.
@@ -160,7 +160,7 @@ Fill in a one-page sheet:
 | Bot | | | |
 | Case round | | | |
 
-Then pick the **two weakest** areas and plan the remaining days around them: the drills page for speed, Lessons 24 and 38 for research, Lessons 34–35 for the bot, Lessons 26–27 and 39 for market making.
+Then pick the **two weakest** areas and plan the remaining days around them: Zetamac and the drill problems for speed, Lessons 24 and 38 for research, Lessons 34–35 for the bot, Lessons 26–27 and 39 for market making.
 
 ### Competition-day checklist
 
