@@ -1,0 +1,152 @@
+{
+  "lesson": 38,
+  "problems": [
+    {
+      "id": "l38-pivot",
+      "title": "Warm-up: long to wide",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `to_wide(df)`: `df` has columns `date`, `symbol`, `close` in any order, possibly with exact duplicate rows. Drop duplicates, pivot to one column per symbol, parse the dates into the index and sort it. Return the wide DataFrame.",
+      "starter": "import pandas as pd\n\n\ndef to_wide(df):\n    ...\n",
+      "tests": [
+        {
+          "name": "shape",
+          "call": "to_wide(pd.DataFrame({'date': ['2024-01-03', '2024-01-02', '2024-01-02', '2024-01-02', '2024-01-03'], 'symbol': ['A', 'A', 'B', 'A', 'B'], 'close': [2.0, 1.0, 5.0, 1.0, 6.0]})).shape",
+          "expected": "(2, 2)"
+        },
+        {
+          "name": "sorted values",
+          "call": "to_wide(pd.DataFrame({'date': ['2024-01-03', '2024-01-02', '2024-01-02', '2024-01-02', '2024-01-03'], 'symbol': ['A', 'A', 'B', 'A', 'B'], 'close': [2.0, 1.0, 5.0, 1.0, 6.0]}))['A'].tolist()",
+          "expected": "[1.0, 2.0]"
+        },
+        {
+          "name": "date index",
+          "call": "str(to_wide(pd.DataFrame({'date': ['2024-01-02'], 'symbol': ['A'], 'close': [1.0]})).index[0].date())",
+          "expected": "'2024-01-02'"
+        }
+      ]
+    },
+    {
+      "id": "l38-stale",
+      "title": "Warm-up: find a stale feed",
+      "section": "practice",
+      "spec": "Write `stale_runs(prices, min_len=3)`: find runs of **identical consecutive prices** of length at least `min_len` (counting every equal price in the run). Return a list of `(start_index, length)`.\n\n```python\nstale_runs([1.0, 1.1, 1.1, 1.1, 1.1, 1.2, 1.3, 1.3])   # [(1, 4)]\n```",
+      "starter": "def stale_runs(prices, min_len=3):\n    ...\n",
+      "tests": [
+        {
+          "call": "stale_runs([1.0, 1.1, 1.1, 1.1, 1.1, 1.2, 1.3, 1.3])",
+          "expected": "[(1, 4)]"
+        },
+        {
+          "call": "stale_runs([5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0])",
+          "expected": "[(0, 3), (3, 4)]"
+        },
+        {
+          "call": "stale_runs([1.0, 1.0, 2.0], min_len=2)",
+          "expected": "[(0, 2)]"
+        },
+        {
+          "call": "stale_runs([])",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l38-halves",
+      "title": "Warm-up: does it hold in both halves?",
+      "section": "practice",
+      "spec": "Write `half_corrs(x, y)`: split two equal-length lists in half (the first half has `len // 2` items) and return the Pearson correlation in each half as a tuple, rounded to 3 places. Use `statistics.correlation`.",
+      "starter": "import statistics\n\n\ndef half_corrs(x, y):\n    ...\n",
+      "tests": [
+        {
+          "call": "half_corrs([1, 2, 3, 4, 1, 2, 3, 4], [1, 2, 3, 5, 4, 3, 2, 1])",
+          "expected": "(0.983, -1.0)"
+        },
+        {
+          "call": "half_corrs([1.0, 2.0, 3.0, 1.0, 2.0, 3.0], [2.0, 4.0, 7.0, 1.0, 3.0, 2.0])",
+          "expected": "(0.993, 0.5)"
+        }
+      ]
+    },
+    {
+      "id": "l38-net-sharpe",
+      "title": "Warm-up: Sharpe after costs",
+      "section": "practice",
+      "spec": "Write `net_sharpe(positions, returns, cost_bps)`: daily net return = position × return − |change in position| × cost_bps / 10,000 (starting flat), then the annualized Sharpe (mean / sample sd × √252), rounded to 2 places. Also return the number of position changes. Return `(sharpe, n_trades)`.",
+      "starter": "import math\nimport statistics\n\n\ndef net_sharpe(positions, returns, cost_bps):\n    ...\n",
+      "tests": [
+        {
+          "call": "net_sharpe([1, 1, -1, -1, 1, 1], [0.01, 0.004, -0.006, -0.002, 0.003, -0.001], 0)",
+          "expected": "(16.97, 3)"
+        },
+        {
+          "call": "net_sharpe([1, 1, -1, -1, 1, 1], [0.01, 0.004, -0.006, -0.002, 0.003, -0.001], 50)",
+          "expected": "(-0.56, 3)"
+        }
+      ]
+    },
+    {
+      "id": "l38-predict",
+      "title": "Predict: the half-page answer",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. Correlation 0.12 over 500 test days: the approximate t-stat (1 decimal place)?\n2. Train Sharpe 2.5, test Sharpe 1.0: what fraction of the training Sharpe survived?\n3. 130 trades a half-year at 5 bps each: total cost in percent of capital?\n4. You tested 10 candidate signals. The Bonferroni threshold for p (overall 0.05)?\n5. True or False: a signal significant in the full sample but absent in the second half should be reported as the main finding.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. t-stat",
+          "call": "q1",
+          "expected": "2.6832815729997477",
+          "tol": 0.1
+        },
+        {
+          "name": "2. fraction",
+          "call": "q2",
+          "expected": "0.4",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. cost %",
+          "call": "q3",
+          "expected": "6.5",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. threshold",
+          "call": "q4",
+          "expected": "0.005",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. main finding?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l38-rolling-corr",
+      "title": "When did the relationship break?",
+      "section": "bonus",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `break_point(x, y, window)`: `x` and `y` are pandas Series on the same index. Compute the rolling correlation of `x.shift(1)` with `y` over `window` days and return the **first** index label where it drops below half of its first valid value. Return `None` if it never does.",
+      "starter": "import pandas as pd\n\n\ndef break_point(x, y, window):\n    ...\n",
+      "tests": [
+        {
+          "call": "(lambda s: break_point(s, pd.Series(list(s.shift(1).fillna(0)[:30] * 2) + [((-1) ** i) * 0.5 for i in range(30)]), 10))(pd.Series([((i * 7) % 11) - 5.0 for i in range(60)]))",
+          "expected": "37"
+        },
+        {
+          "name": "never breaks",
+          "call": "(lambda s: break_point(s, s.shift(1).fillna(0) * 3, 10))(pd.Series([((i * 7) % 11) - 5.0 for i in range(60)]))",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    }
+  ]
+}
