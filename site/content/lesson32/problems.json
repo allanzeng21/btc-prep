@@ -1,0 +1,144 @@
+{
+  "lesson": 32,
+  "problems": [
+    {
+      "id": "l32-position-path",
+      "title": "Position after every trade",
+      "section": "practice",
+      "spec": "Write `position_path(trades)`: `trades` is a list of `(my_side, qty)` for one product. Return the list of your position **after** each trade (BUY adds, SELL subtracts).\n\n```python\nposition_path([('BUY', 1), ('BUY', 2), ('SELL', 1)])   # [1, 3, 2]\n```",
+      "starter": "def position_path(trades):\n    ...\n",
+      "tests": [
+        {
+          "call": "position_path([('BUY', 1), ('BUY', 2), ('SELL', 1)])",
+          "expected": "[1, 3, 2]"
+        },
+        {
+          "call": "position_path([])",
+          "expected": "[]"
+        },
+        {
+          "call": "position_path([('SELL', 2), ('SELL', 2), ('BUY', 5)])",
+          "expected": "[-2, -4, 1]"
+        }
+      ]
+    },
+    {
+      "id": "l32-breaches",
+      "title": "Find limit breaches",
+      "section": "practice",
+      "spec": "Write `breaches(trades, limit)`: `trades` is a list of `(product, my_side, qty)`. Track a separate position per product. Return a list of `(index, product, position)` for every trade after which that product's position is **beyond** the limit (absolute value > `limit`).",
+      "starter": "def breaches(trades, limit):\n    ...\n",
+      "tests": [
+        {
+          "call": "breaches([('CARD', 'BUY', 3), ('CARD', 'BUY', 3), ('A', 'SELL', 2)], 5)",
+          "expected": "[(1, 'CARD', 6)]"
+        },
+        {
+          "name": "separate products",
+          "call": "breaches([('A', 'BUY', 4), ('B', 'BUY', 4), ('A', 'SELL', 1)], 5)",
+          "expected": "[]"
+        },
+        {
+          "name": "short side",
+          "call": "breaches([('C', 'SELL', 3), ('C', 'SELL', 3), ('C', 'SELL', 1), ('C', 'BUY', 2)], 5)",
+          "expected": "[(1, 'C', -6), (2, 'C', -7)]"
+        }
+      ]
+    },
+    {
+      "id": "l32-pnl-by",
+      "title": "P&L by product",
+      "section": "practice",
+      "spec": "Write `pnl_by_product(trades, settle)`: `trades` is a list of `(product, my_side, price, qty)` and `settle` maps each product to its settlement value. Return a dict of product → total P&L (rounded to 2 places), in the order products first appear.\n\n```python\npnl_by_product([('SUM3', 'SELL', 11.5, 1), ('SUM3', 'BUY', 9.5, 2)], {'SUM3': 14})   # {'SUM3': 6.5}\n```",
+      "starter": "def pnl_by_product(trades, settle):\n    ...\n",
+      "tests": [
+        {
+          "call": "pnl_by_product([('SUM3', 'SELL', 11.5, 1), ('SUM3', 'BUY', 9.5, 2)], {'SUM3': 14})",
+          "expected": "{'SUM3': 6.5}"
+        },
+        {
+          "call": "pnl_by_product([('A', 'SELL', 3.8, 2), ('B', 'SELL', 3.9, 2), ('C', 'BUY', 7.2, 2), ('C', 'SELL', 8.0, 1)], {'A': 4, 'B': 3, 'C': 7})",
+          "expected": "{'A': -0.4, 'B': 1.8, 'C': 0.6}"
+        },
+        {
+          "call": "pnl_by_product([], {})",
+          "expected": "{}"
+        }
+      ]
+    },
+    {
+      "id": "l32-worst",
+      "title": "Your worst trades",
+      "section": "practice",
+      "spec": "Write `worst_trades(pnls, n=3)`: `pnls` is a list of per-trade P&Ls. Return the **indices** of the `n` lowest, lowest first; ties keep their original order.\n\n```python\nworst_trades([-2.5, 1.0, 9.0, -1.0, -3.0, -3.0])   # [4, 5, 0]\n```",
+      "starter": "def worst_trades(pnls, n=3):\n    ...\n",
+      "tests": [
+        {
+          "call": "worst_trades([-2.5, 1.0, 9.0, -1.0, -3.0, -3.0])",
+          "expected": "[4, 5, 0]"
+        },
+        {
+          "call": "worst_trades([5.0, 1.0], n=3)",
+          "expected": "[1, 0]"
+        },
+        {
+          "call": "worst_trades([0.5, -0.5, 0.0, -0.5], n=2)",
+          "expected": "[1, 3]"
+        }
+      ]
+    },
+    {
+      "id": "l32-predict",
+      "title": "Predict: score the session",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. Limit 5 per product.\n\n1. You sold 2 SUM3 at 12 and bought 1 at 9. It settled at 10. Your P&L?\n2. Your CARD trades: buy 2, buy 2, sell 1, buy 3. Your largest absolute position?\n3. Did that sequence breach the limit? (`True`/`False`)\n4. ETF round: you bought C at 7.5, sold A at 3.5 and sold B at 3.5, one each. A settled at 5 and B at 2. Your P&L?\n5. In question 4, how much of your P&L depended on the dice? (Hint: what's your total exposure to A and B?)",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. SUM3 P&L",
+          "call": "q1",
+          "expected": "5.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. largest position",
+          "call": "q2",
+          "expected": "6.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. breach?",
+          "call": "q3",
+          "expected": "True"
+        },
+        {
+          "name": "4. ETF P&L",
+          "call": "q4",
+          "expected": "-0.5",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. exposure to the dice",
+          "call": "q5",
+          "expected": "0.0",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l32-markout-review",
+      "title": "Who traded against you?",
+      "section": "bonus",
+      "spec": "Write `pnl_by_counterparty(trades, settle)`: `trades` is a list of `(counterparty, product, my_side, price, qty)`. Return a dict of counterparty → your total P&L against them (rounded to 2 places), sorted from your **worst** counterparty to your best. Consistent losses to one person mean they know something you don't.",
+      "starter": "def pnl_by_counterparty(trades, settle):\n    ...\n",
+      "hint": "Build the dict, then `dict(sorted(d.items(), key=lambda kv: kv[1]))`.",
+      "tests": [
+        {
+          "call": "pnl_by_counterparty([('Ana', 'CARD', 'BUY', 4.0, 1), ('Ben', 'CARD', 'SELL', 6.5, 1), ('Ana', 'CARD', 'BUY', 3.0, 3), ('Ben', 'SUM3', 'SELL', 12.0, 1)], {'CARD': 2, 'SUM3': 10})",
+          "expected": "{'Ana': -5.0, 'Ben': 6.5}"
+        }
+      ]
+    }
+  ]
+}
