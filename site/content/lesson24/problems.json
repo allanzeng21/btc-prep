@@ -1,0 +1,187 @@
+{
+  "lesson": 24,
+  "problems": [
+    {
+      "id": "l24-flag-moves",
+      "title": "Warm-up: split or bad print?",
+      "section": "practice",
+      "spec": "Write `classify_jumps(prices, threshold=0.4)`: `prices` is a list of floats. For each day `i` (from 1) whose return `prices[i] / prices[i-1] - 1` has absolute value above `threshold`, decide:\n\n- `\"bad print\"` if the **next** day's return is also above the threshold in the opposite direction (the jump reverses);\n- otherwise `\"split\"`.\n\nReturn a list of `(i, label)` tuples. Skip day `i` if it's the reversal of a bad print you already flagged.\n\n```python\nclassify_jumps([100.0, 101.0, 102.0, 51.5, 52.0, 520.0, 52.5, 53.0])\n# [(3, 'split'), (5, 'bad print')]\n```",
+      "starter": "def classify_jumps(prices, threshold=0.4):\n    ...\n",
+      "hint": "Build the list of returns first. Walk with a `while` loop so you can jump `i` forward by 2 after a bad print.",
+      "tests": [
+        {
+          "call": "classify_jumps([100.0, 101.0, 102.0, 51.5, 52.0, 520.0, 52.5, 53.0])",
+          "expected": "[(3, 'split'), (5, 'bad print')]"
+        },
+        {
+          "name": "no jumps",
+          "call": "classify_jumps([10.0, 10.1, 10.2])",
+          "expected": "[]"
+        },
+        {
+          "name": "3-for-1 split at the very end",
+          "call": "classify_jumps([90.0, 91.0, 30.4])",
+          "expected": "[(2, 'split')]"
+        },
+        {
+          "name": "downward bad print",
+          "call": "classify_jumps([50.0, 5.0, 50.5, 51.0])",
+          "expected": "[(1, 'bad print')]"
+        }
+      ]
+    },
+    {
+      "id": "l24-clean",
+      "title": "Warm-up: clean a price frame",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `clean(df)`: `df` has a `date` column of strings and price columns. Return a new frame that:\n\n1. drops exact duplicate rows,\n2. parses `date` and makes it the index, sorted,\n3. forward-fills missing prices (`ffill`).\n\nDon't modify the input.",
+      "starter": "import pandas as pd\n\n\ndef clean(df):\n    ...\n",
+      "tests": [
+        {
+          "name": "duplicates dropped",
+          "call": "len(clean(pd.DataFrame({'date': ['2024-01-03', '2024-01-02', '2024-01-02'], 'A': [2.0, 1.0, 1.0]})))",
+          "expected": "2"
+        },
+        {
+          "name": "sorted by date",
+          "call": "clean(pd.DataFrame({'date': ['2024-01-03', '2024-01-02'], 'A': [2.0, 1.0]}))['A'].tolist()",
+          "expected": "[1.0, 2.0]"
+        },
+        {
+          "name": "index is dates",
+          "call": "str(clean(pd.DataFrame({'date': ['2024-01-02'], 'A': [1.0]})).index[0].date())",
+          "expected": "'2024-01-02'"
+        },
+        {
+          "name": "NaN filled forward",
+          "call": "clean(pd.DataFrame({'date': ['2024-01-02', '2024-01-03', '2024-01-04'], 'A': [1.0, None, 3.0]}))['A'].tolist()",
+          "expected": "[1.0, 1.0, 3.0]"
+        },
+        {
+          "name": "input unchanged",
+          "call": "(lambda d: (len(clean(d)), len(d)))(pd.DataFrame({'date': ['2024-01-02', '2024-01-02'], 'A': [1.0, 1.0]}))",
+          "expected": "(1, 2)"
+        }
+      ]
+    },
+    {
+      "id": "l24-lead-lag",
+      "title": "Warm-up: lead-lag table",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `lead_lag(returns)`: `returns` is a DataFrame of daily returns, one column per asset. For every **ordered** pair of different columns `(x, y)`, compute `returns[x].shift(1).corr(returns[y])`, which is how well x's return yesterday predicts y's return today. Return a list of `(x, y, corr)` tuples with `corr` rounded to 3 places, sorted by **absolute** correlation, largest first.",
+      "starter": "import pandas as pd\n\n\ndef lead_lag(returns):\n    ...\n",
+      "hint": "Two nested loops over `returns.columns`, skipping `x == y`. Sort with `key=lambda t: -abs(t[2])`.",
+      "tests": [
+        {
+          "name": "A leads B",
+          "call": "lead_lag(pd.DataFrame({'A': [1.0, -1.0, 2.0, 0.0, -2.0, 1.0], 'B': [0.0, 1.0, -1.0, 2.0, 0.0, -2.0]}))[0]",
+          "expected": "('A', 'B', 1.0)"
+        },
+        {
+          "name": "number of pairs for 3 assets",
+          "call": "len(lead_lag(pd.DataFrame({'A': [1.0, 2.0, 0.0, 3.0], 'B': [0.0, 1.0, 1.0, 2.0], 'C': [2.0, 0.0, 1.0, 1.0]})))",
+          "expected": "6"
+        },
+        {
+          "name": "corr is a plain float",
+          "call": "type(lead_lag(pd.DataFrame({'A': [1.0, 2.0, 0.0, 3.0], 'B': [0.0, 1.0, 1.0, 2.0]}))[0][2]).__name__",
+          "expected": "'float'"
+        }
+      ]
+    },
+    {
+      "id": "l24-half-life",
+      "title": "Warm-up: half-life of a spread",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `half_life(spread)`: `spread` is a 1-D NumPy array. Estimate φ by regressing `spread[1:]` on `spread[:-1]` **with an intercept** (`np.linalg.lstsq` with a column of ones), then return `(phi, half_life)` where half-life = ln(0.5) / ln(φ). Round both to 3 places, as Python floats. If φ ≥ 1 the spread doesn't revert: return `(phi, float('inf'))`.",
+      "starter": "import numpy as np\n\n\ndef half_life(spread):\n    ...\n",
+      "hint": "`X = np.column_stack([np.ones(len(spread) - 1), spread[:-1]])`, then `coef, *_ = np.linalg.lstsq(X, spread[1:], rcond=None)`; φ is `coef[1]`.",
+      "tests": [
+        {
+          "name": "exact AR(1) with phi 0.5",
+          "call": "half_life(np.array([16.0, 8.0, 4.0, 2.0, 1.0, 0.5]))",
+          "expected": "(0.5, 1.0)"
+        },
+        {
+          "name": "simulated phi 0.9",
+          "call": "abs(half_life(np.fromiter(__import__('itertools').accumulate(np.random.default_rng(4).normal(0, 1, 5000), lambda a, e: 0.9 * a + e), float))[1] - 6.58) < 1.0",
+          "expected": "True"
+        },
+        {
+          "name": "exponential growth doesn't revert",
+          "call": "half_life(1.1 ** np.arange(20.0))[1] == float('inf')",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l24-noise-or-not",
+      "title": "Warm-up: noise or not?",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. Use `True`/`False` or a number.\n\n1. You test 20 lead-lag pairs over 500 days. Under no real effect, a correlation's standard error is about 1/√n. What |corr| corresponds to t = 2? (to 3 places)\n2. One pair shows corr 0.12 over 500 days, in the first half only, and nothing in the second half. Report it as real? (`True`/`False`)\n3. A pair shows corr 0.30 over 500 days, and 0.29 and 0.31 in each half. Its t-stat (corr × √n, to 1 place)?\n4. A spread has φ = 0.99. Its half-life in days (to 1 place)?\n5. Two stocks' **prices** have correlation 0.95 over 3 years. Does that alone show they're linked? (`True`/`False`)",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. |corr| at t = 2",
+          "call": "q1",
+          "expected": "0.08944271909999159",
+          "tol": 0.001
+        },
+        {
+          "name": "2. first-half-only effect",
+          "call": "q2",
+          "expected": "False"
+        },
+        {
+          "name": "3. t-stat",
+          "call": "q3",
+          "expected": "6.708203932499369",
+          "tol": 0.1
+        },
+        {
+          "name": "4. half-life",
+          "call": "q4",
+          "expected": "68.96517412935324",
+          "tol": 0.1
+        },
+        {
+          "name": "5. price correlation",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l24-hedge-ratio",
+      "title": "Hedge ratio and z-score signal",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `pair_signal(y, x, entry=2.0)`: regress price `y` on price `x` with an intercept to get `(a, b)`, form the spread `s = y - a - b * x`, z-score it (`(s - s.mean()) / s.std()`), and return a list with one entry per day: `-1` (sell the spread) when z > `entry`, `1` (buy it) when z < `-entry`, else `0`. Also return `b` rounded to 3 places: return `(round(b, 3), signals)`.",
+      "starter": "import numpy as np\n\n\ndef pair_signal(y, x, entry=2.0):\n    ...\n",
+      "tests": [
+        {
+          "name": "hedge ratio",
+          "call": "pair_signal(np.array([3.0, 5.0, 7.0, 9.0, 11.0]), np.array([1.0, 2.0, 3.0, 4.0, 5.0]))[0]",
+          "expected": "2.0"
+        },
+        {
+          "name": "one rich day",
+          "call": "pair_signal(2 * np.arange(1.0, 21.0) + np.r_[np.zeros(10), 5.0, np.zeros(9)] + np.tile([0.1, -0.1], 10), np.arange(1.0, 21.0))[1]",
+          "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        }
+      ]
+    }
+  ]
+}
