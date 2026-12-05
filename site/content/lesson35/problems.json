@@ -1,0 +1,145 @@
+{
+  "lesson": 35,
+  "problems": [
+    {
+      "id": "l35-kill",
+      "title": "When does the kill switch fire?",
+      "section": "practice",
+      "spec": "Write `kill_index(pnl, kill_loss)`: walk through the P&L series (the peak starts at 0) and return the first index where `peak - pnl[i] > kill_loss`, or `None` if it never fires.\n\n```python\nkill_index([0, 100, 40, -20, 300], 100)   # 3\n```",
+      "starter": "def kill_index(pnl, kill_loss):\n    ...\n",
+      "tests": [
+        {
+          "call": "kill_index([0, 100, 40, -20, 300], 100)",
+          "expected": "3"
+        },
+        {
+          "name": "never fires",
+          "call": "kill_index([0, 50, 10, 60], 100)",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "call": "kill_index([-150, 0], 100)",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l35-widen",
+      "title": "Widening with decay",
+      "section": "practice",
+      "spec": "Write `extra_path(events, widen, decay)`: start with `extra = 0.0`. For each event, `\"fill\"` adds `widen`; anything else multiplies by `decay`. Return the extra after each event, rounded to 2 places (as in the worked example).",
+      "starter": "def extra_path(events, widen, decay):\n    ...\n",
+      "tests": [
+        {
+          "call": "extra_path(['book', 'fill', 'book', 'fill', 'fill', 'book', 'book', 'book'], 2.0, 0.8)",
+          "expected": "[0.0, 2.0, 1.6, 3.6, 5.6, 4.48, 3.58, 2.87]"
+        },
+        {
+          "call": "extra_path(['fill'] * 3, 1.5, 0.5)",
+          "expected": "[1.5, 3.0, 4.5]"
+        },
+        {
+          "call": "extra_path([], 1.0, 0.9)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l35-jumps",
+      "title": "Detect jumps",
+      "section": "practice",
+      "spec": "Write `jump_indices(mids, threshold)`: the indices `i` (from 1) where `abs(mids[i] - mids[i-1]) > threshold`. A bot can pull its quotes for a few events after a jump.",
+      "starter": "def jump_indices(mids, threshold):\n    ...\n",
+      "tests": [
+        {
+          "call": "jump_indices([100, 100.5, 115.5, 115, 114.8, 99.5], 5)",
+          "expected": "[2, 5]"
+        },
+        {
+          "call": "jump_indices([100, 101, 102], 5)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l35-toxicity",
+      "title": "How toxic is the flow?",
+      "section": "practice",
+      "spec": "Write `toxic_share(fills, mids, h)`: `fills` is a list of `(t, my_side, price)`; for each fill with `t + h` inside `mids`, compute the markout (Lesson 27: `mids[t+h] - price` for a BUY, `price - mids[t+h]` for a SELL). Return the fraction of those fills with a **negative** markout, rounded to 4 places, or `None` if none qualify.",
+      "starter": "def toxic_share(fills, mids, h):\n    ...\n",
+      "tests": [
+        {
+          "call": "toxic_share([(0, 'BUY', 100), (1, 'SELL', 101), (2, 'BUY', 99)], [100, 100.5, 99, 98, 98.5], 2)",
+          "expected": "0.6667"
+        },
+        {
+          "call": "toxic_share([(0, 'SELL', 101)], [100, 100, 100], 1)",
+          "expected": "0.0"
+        },
+        {
+          "call": "toxic_share([(5, 'SELL', 101)], [100, 100, 100], 1)",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l35-predict",
+      "title": "Predict: risk controls",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. Fair 10000, skew 0.15, position +20, half 3, extra 0. Your bid?\n2. Same, your ask?\n3. widen 2, decay 0.95: three fills in a row, then 10 quiet book updates. The extra (2 places)?\n4. Kill switch at 800. P&L path 0, 600, 900, 300, 50. At which index does it fire?\n5. True or False: a kill switch that cancels quotes but keeps the position is enough.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. bid",
+          "call": "q1",
+          "expected": "9994.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. ask",
+          "call": "q2",
+          "expected": "10000.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. extra",
+          "call": "q3",
+          "expected": "3.592421635430272",
+          "tol": 0.01
+        },
+        {
+          "name": "4. index",
+          "call": "q4",
+          "expected": "4.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. enough?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l35-compare",
+      "title": "Does v2 pass the check?",
+      "section": "bonus",
+      "spec": "Write `v2_passes(v1, v2)`: each argument is a list of `(final_pnl, max_drawdown)` tuples, one per seed. v2 passes if its **mean** P&L is higher than v1's **and** its **worst** (largest) max drawdown is lower. Return `(passes, mean_gain, dd_cut)` where `mean_gain` = v2 mean − v1 mean and `dd_cut` = v1 worst DD − v2 worst DD, both rounded to 1 place.",
+      "starter": "def v2_passes(v1, v2):\n    ...\n",
+      "tests": [
+        {
+          "call": "v2_passes([(-400, 1500), (200, 900)], [(300, 600), (100, 800)])",
+          "expected": "(True, 300.0, 700.0)"
+        },
+        {
+          "name": "better mean, worse tail",
+          "call": "v2_passes([(100, 500), (100, 500)], [(400, 900), (0, 300)])",
+          "expected": "(False, 100.0, -400.0)"
+        }
+      ]
+    }
+  ]
+}
