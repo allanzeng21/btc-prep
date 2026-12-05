@@ -1,0 +1,179 @@
+{
+  "lesson": 23,
+  "problems": [
+    {
+      "id": "l23-sharpe-se",
+      "title": "How trustworthy is a Sharpe ratio?",
+      "section": "practice",
+      "spec": "For daily returns, the standard error of an annualized Sharpe ratio `sr` estimated from `years` years of data is approximately\n\nSE = √((1 + sr² / 504) / years)\n\n(from SE of the daily Sharpe = √((1 + SR_daily²/2)/n), scaled by √252). Write `sharpe_se(sr, years)`, and `years_needed(sr)`: the smallest **whole** number of years for which `sr > 2 * sharpe_se(sr, years)`.\n\n```python\nround(sharpe_se(1.0, 1), 4)   # 1.001\nyears_needed(1.0)             # 5\n```",
+      "starter": "import math\n\n\ndef sharpe_se(sr, years):\n    ...\n\n\ndef years_needed(sr):\n    ...\n",
+      "hint": "For `years_needed`, count up from 1 until the condition holds.",
+      "tests": [
+        {
+          "call": "round(sharpe_se(1.0, 1), 4)",
+          "expected": "1.001"
+        },
+        {
+          "call": "round(sharpe_se(2.0, 4), 4)",
+          "expected": "0.502"
+        },
+        {
+          "call": "years_needed(1.0)",
+          "expected": "5"
+        },
+        {
+          "call": "years_needed(0.5)",
+          "expected": "17"
+        },
+        {
+          "call": "years_needed(3.0)",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "l23-mean-ci",
+      "title": "A 95% interval for the mean",
+      "section": "practice",
+      "spec": "Write `mean_ci(xs)` returning `(low, high)`, the normal-approximation 95% confidence interval `mean ± 1.96 * s / sqrt(n)`, where `s` is the **sample** standard deviation (divide by n − 1). Round both to 4 places. Use only plain Python (`math`, `statistics` allowed).\n\n```python\nmean_ci([1, 2, 3, 4, 5])   # (1.6141, 4.3859)\n```",
+      "starter": "import math\n\n\ndef mean_ci(xs):\n    ...\n",
+      "hint": "`statistics.stdev` already divides by n − 1.",
+      "tests": [
+        {
+          "call": "mean_ci([1, 2, 3, 4, 5])",
+          "expected": "(1.6141, 4.3859)"
+        },
+        {
+          "call": "mean_ci([10.0, 10.0, 10.0, 12.0])",
+          "expected": "(9.52, 11.48)"
+        }
+      ]
+    },
+    {
+      "id": "l23-bootstrap",
+      "title": "A bootstrap interval",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `bootstrap_ci(data, stat, n_boot, seed)`: resample `data` (a 1-D array) with replacement `n_boot` times using `np.random.default_rng(seed)`, apply `stat` (a function like `np.median`) to each resample, and return the `(2.5th, 97.5th)` percentiles as Python floats.\n\nThe tests check properties rather than exact numbers: the interval contains the statistic of the data, and for the mean it's about as wide as the normal-theory interval.",
+      "starter": "import numpy as np\n\n\ndef bootstrap_ci(data, stat, n_boot, seed):\n    ...\n",
+      "hint": "Loop `n_boot` times over `rng.choice(data, size=len(data), replace=True)`, or draw all at once with `size=(n_boot, len(data))` and apply `stat(..., axis=1)`. The loop version works for any `stat`.",
+      "tests": [
+        {
+          "name": "contains the sample median",
+          "call": "(lambda d: (lambda ci: ci[0] <= float(np.median(d)) <= ci[1])(bootstrap_ci(d, np.median, 2000, 1)))(np.arange(1.0, 101.0) ** 1.5)",
+          "expected": "True"
+        },
+        {
+          "name": "mean interval about as wide as 2 × 1.96 × SE",
+          "call": "bool((lambda d: (lambda ci: 0.8 < (ci[1] - ci[0]) / (2 * 1.96 * d.std(ddof=1) / np.sqrt(len(d))) < 1.2)(bootstrap_ci(d, np.mean, 4000, 2)))(np.sin(np.arange(400.0)) * 10))",
+          "expected": "True"
+        },
+        {
+          "name": "returns two floats",
+          "call": "[type(x).__name__ for x in bootstrap_ci(np.array([1.0, 2.0, 3.0]), np.mean, 100, 3)]",
+          "expected": "['float', 'float']"
+        }
+      ]
+    },
+    {
+      "id": "l23-p-value",
+      "title": "A p-value by hand",
+      "section": "practice",
+      "spec": "Write `p_value(xs)`: the two-sided p-value for \"the true mean is 0\" using the normal approximation. Compute `z = mean / (s / sqrt(n))` with the sample sd `s`, then `p = erfc(|z| / sqrt(2))` (that's 2 × P(Z > |z|) for a standard normal Z; `math.erfc` is built in). Round to 4 places.\n\n```python\np_value([0.02, -0.01, 0.03, 0.01, 0.00, 0.02])   # 0.0522\n```",
+      "starter": "import math\nimport statistics\n\n\ndef p_value(xs):\n    ...\n",
+      "tests": [
+        {
+          "call": "p_value([0.02, -0.01, 0.03, 0.01, 0.00, 0.02])",
+          "expected": "0.0522"
+        },
+        {
+          "call": "p_value([1.0, -1.0, 1.0, -1.0])",
+          "expected": "1.0"
+        },
+        {
+          "call": "p_value([5.0, 5.1, 4.9, 5.0])",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l23-predict-testing",
+      "title": "Predict: testing many ideas",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. Use exact expressions or numbers to 4 places.\n\n1. You test 20 useless signals at p < 0.05. Expected number that \"pass\"?\n2. Probability that **at least one** passes (the tests are independent)?\n3. Bonferroni threshold for 20 tests at an overall 0.05?\n4. By what factor must you multiply your sample size to halve a standard error?\n5. True or False: p = 0.01 means a 99% chance the effect is real.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. expected false passes",
+          "call": "q1",
+          "expected": "1.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. at least one",
+          "call": "q2",
+          "expected": "0.6415140775914581",
+          "tol": 0.0001
+        },
+        {
+          "name": "3. Bonferroni",
+          "call": "q3",
+          "expected": "0.0025",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. factor",
+          "call": "q4",
+          "expected": "4.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. p-value meaning",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l23-welch",
+      "title": "Two strategies: is one better?",
+      "section": "bonus",
+      "packages": [
+        "scipy"
+      ],
+      "spec": "Write `compare(a, b)`: use `scipy.stats.ttest_ind(a, b, equal_var=False)` (Welch's t-test, which doesn't assume equal variances) and return `(t, p)` rounded to 4 places as Python floats.",
+      "starter": "from scipy import stats\n\n\ndef compare(a, b):\n    ...\n",
+      "tests": [
+        {
+          "call": "compare([0.01, 0.02, 0.015, 0.03, 0.01], [0.0, -0.01, 0.005, 0.01, -0.005])",
+          "expected": "(3.3024, 0.0109)"
+        }
+      ]
+    },
+    {
+      "id": "l23-false-discovery",
+      "title": "Simulate the multiple-testing trap",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `fraction_with_false_positive(n_signals, n_days, trials, seed)`: in each of `trials` trials, generate `n_signals` useless signals, each `n_days` of standard normal returns, compute each signal's z = mean / (sd / √n), and record whether **any** |z| > 1.96. Return the fraction of trials with at least one false positive. For 20 signals it should land near 1 − 0.95²⁰ ≈ 0.64.",
+      "starter": "import numpy as np\n\n\ndef fraction_with_false_positive(n_signals, n_days, trials, seed):\n    ...\n",
+      "tests": [
+        {
+          "name": "about 0.64 for 20 signals",
+          "call": "abs(fraction_with_false_positive(20, 250, 2000, 1) - 0.64) < 0.05",
+          "expected": "True"
+        },
+        {
+          "name": "about 0.05 for 1 signal",
+          "call": "abs(fraction_with_false_positive(1, 250, 4000, 2) - 0.05) < 0.015",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}
