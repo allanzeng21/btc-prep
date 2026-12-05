@@ -10,7 +10,7 @@ function loadCodeMirror() {
       import("@codemirror/lang-python"),
       import("@codemirror/view"),
       import("@codemirror/commands"),
-      matchMedia("(prefers-color-scheme: dark)").matches ? import("@codemirror/theme-one-dark") : null,
+      import("@codemirror/theme-one-dark"), // the site is dark-only
     ]).then(([cm, py, view, commands, dark]) => ({ cm, py, view, commands, theme: dark ? [dark.oneDark] : [] }));
   }
   return cmPromise;

@@ -31,6 +31,14 @@ async function loadRepoCsv(base) {
   return [];
 }
 
+// Repo rows merged with this device's rows, oldest first (used by the overview).
+export async function loadDrillRows(base) {
+  const merged = new Map();
+  (await loadRepoCsv(base)).forEach((r) => merged.set(r.date, r));
+  progress.get().drills.forEach((r) => merged.set(r.date, r));
+  return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -83,7 +91,7 @@ export async function renderDrills(container, base) {
   });
 
   container.replaceChildren(
-    el("h1", {}, "Drills"),
+    el("p", { class: "eyebrow" }, "Mental math · probability · confidence intervals"), el("h1", {}, "Drills"),
     el("p", { class: "muted" }, "Log each session's scores. Rows from drills.csv in the repo are shown together with sessions saved on this device."),
     form,
     csvLine,
@@ -113,6 +121,11 @@ export async function renderDrills(container, base) {
     }
     charts.forEach((c) => c.destroy());
     const labels = rows.map((r) => r.date);
+    const css = getComputedStyle(document.documentElement);
+    chartLib.defaults.color = css.getPropertyValue("--muted").trim() || "#8891a1";
+    chartLib.defaults.borderColor = css.getPropertyValue("--line").trim() || "#232a3a";
+    chartLib.defaults.font.family = css.getPropertyValue("--mono").trim() || "monospace";
+    chartLib.defaults.font.size = 11;
     const opts = (yTitle) => ({
       responsive: true,
       maintainAspectRatio: false,
@@ -125,8 +138,8 @@ export async function renderDrills(container, base) {
         data: {
           labels,
           datasets: [
-            { label: "Zetamac round 1", data: rows.map((r) => r.zetamac1), borderColor: "#2563eb", backgroundColor: "#2563eb" },
-            { label: "Zetamac round 2", data: rows.map((r) => r.zetamac2), borderColor: "#0d9488", backgroundColor: "#0d9488" },
+            { label: "Zetamac round 1", data: rows.map((r) => r.zetamac1), borderColor: "#5ab9fc", backgroundColor: "#5ab9fc" },
+            { label: "Zetamac round 2", data: rows.map((r) => r.zetamac2), borderColor: "#4fd1a5", backgroundColor: "#4fd1a5" },
           ],
         },
         options: opts("Zetamac score"),
@@ -136,8 +149,8 @@ export async function renderDrills(container, base) {
         data: {
           labels,
           datasets: [
-            { label: "Probability correct", data: rows.map((r) => r.prob_correct), borderColor: "#7c3aed", backgroundColor: "#7c3aed" },
-            { label: "CI hits", data: rows.map((r) => r.ci_hits), borderColor: "#d97706", backgroundColor: "#d97706" },
+            { label: "Probability correct", data: rows.map((r) => r.prob_correct), borderColor: "#f5b454", backgroundColor: "#f5b454" },
+            { label: "CI hits", data: rows.map((r) => r.ci_hits), borderColor: "#ff8a7a", backgroundColor: "#ff8a7a" },
           ],
         },
         options: opts("Count"),

@@ -1,14 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-radius="sharp">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>btc-prep</title>
+  <title>btc-prep · Python to quant</title>
+  <meta name="description" content="A 40-lesson Python-to-quant course for the Traders at Berkeley trading competition, with in-browser practice problems.">
+  <meta name="theme-color" content="#0a0d14">
+  <meta property="og:title" content="btc-prep · Python to quant">
+  <meta property="og:description" content="A 40-lesson Python-to-quant course for the Traders at Berkeley trading competition.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://allanzeng21.github.io/btc-prep/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131824'/%3E%3Crect x='8' y='13' width='4' height='11' rx='1' fill='%235ab9fc'/%3E%3Crect x='14' y='7' width='4' height='17' rx='1' fill='%235ab9fc'/%3E%3Crect x='20' y='15' width='4' height='9' rx='1' fill='%235ab9fc'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <meta name="robots" content="noindex">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github-dark.min.css">
   <!-- CodeMirror: one pinned copy of each package (jsdelivr +esm bundles pin conflicting versions). -->
   <script type="importmap">
 {
@@ -38,17 +47,18 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
-    <button id="menu-btn" type="button" aria-label="Lessons menu">☰</button>
-    <a class="brand" href="#/">btc-prep</a>
-    <nav class="topnav"><a href="#/drills">Drills</a></nav>
+    <button id="menu-btn" type="button" aria-label="Lessons menu" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+    <a class="brand" href="#/" aria-label="btc-prep overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>btc-prep</a>
+    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/drills">Drills</a></nav>
     <span id="py-status" class="py-status" data-state="idle"></span>
-    <span id="countdown" class="countdown" title="Traders at Berkeley competition, Feb 27–28, 2027"></span>
+    <span id="countdown" class="countdown" title="Days to the Traders at Berkeley competition, Feb 27–28, 2027"></span>
   </header>
   <div id="scrim"></div>
-  <aside id="sidebar">
+  <aside id="sidebar" aria-label="Lessons">
     <div class="meter" id="meter">
-      <div class="meter-text"><span id="meter-count">0 of 40</span> lessons complete</div>
+      <div class="meter-text"><span>Course progress</span><span id="meter-count">0/40</span></div>
       <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
     </div>
     <ol id="lesson-nav"></ol>
@@ -59,6 +69,6 @@
       <input id="import-file" type="file" accept="application/json,.json" hidden>
     </div>
   </aside>
-  <main id="main"><p class="muted">Loading…</p></main>
+  <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
 </body>
 </html>
