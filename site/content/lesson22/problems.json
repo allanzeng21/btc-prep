@@ -1,0 +1,184 @@
+{
+  "lesson": 22,
+  "problems": [
+    {
+      "id": "l22-max-two-dice",
+      "title": "Expected maximum of two dice",
+      "section": "practice",
+      "spec": "Write `expected_max(n_dice)`: the exact expected value of the **largest** of `n_dice` fair dice, as a `Fraction`. Use P(max = k) = (k/6)ⁿ − ((k − 1)/6)ⁿ.\n\n```python\nexpected_max(1)   # Fraction(7, 2)\nexpected_max(2)   # Fraction(161, 36)\n```",
+      "starter": "from fractions import Fraction\n\n\ndef expected_max(n_dice):\n    ...\n",
+      "hint": "`sum(k * (Fraction(k, 6) ** n_dice - Fraction(k - 1, 6) ** n_dice) for k in range(1, 7))`.",
+      "tests": [
+        {
+          "call": "expected_max(1)",
+          "expected": "Fraction(7, 2)"
+        },
+        {
+          "call": "expected_max(2)",
+          "expected": "Fraction(161, 36)"
+        },
+        {
+          "call": "expected_max(3)",
+          "expected": "Fraction(119, 24)"
+        }
+      ]
+    },
+    {
+      "id": "l22-ruin",
+      "title": "Probability of ruin",
+      "section": "practice",
+      "spec": "Write `ruin_prob(start, target, p)`: you bet $1 at a time, winning each bet with probability `p`, starting with `start` dollars. Return the probability you hit $0 before reaching `target`. Use the formula from the Concept section, and handle `p == 0.5` separately (the formula divides by zero there).\n\nThe syllabus question: from $20, aiming for $40, with p = 0.49.",
+      "starter": "def ruin_prob(start, target, p):\n    ...\n",
+      "hint": "With `r = (1 - p) / p`, P(reach target) = `(1 - r**start) / (1 - r**target)`; ruin is 1 minus that. When `p == 0.5`, P(reach target) = `start / target`.",
+      "tests": [
+        {
+          "name": "from $20 to $40 at 49%",
+          "call": "round(ruin_prob(20, 40, 0.49), 4)",
+          "expected": "0.69"
+        },
+        {
+          "name": "fair game",
+          "call": "ruin_prob(20, 40, 0.5)",
+          "expected": "0.5",
+          "tol": 1e-12
+        },
+        {
+          "name": "edge in your favor",
+          "call": "round(ruin_prob(20, 40, 0.51), 4)",
+          "expected": "0.31"
+        },
+        {
+          "name": "from $1 to $10 at 60%",
+          "call": "round(ruin_prob(1, 10, 0.6), 4)",
+          "expected": "0.6608"
+        }
+      ]
+    },
+    {
+      "id": "l22-binomial",
+      "title": "Binomial tail",
+      "section": "practice",
+      "spec": "Write `at_least(n, k, p)`: the probability of **at least** `k` successes in `n` independent tries, each succeeding with probability `p`. Use `math.comb`.\n\n```python\nat_least(10, 7, 0.5)   # 0.171875   (176 / 1024)\n```",
+      "starter": "import math\n\n\ndef at_least(n, k, p):\n    ...\n",
+      "tests": [
+        {
+          "call": "at_least(10, 7, 0.5)",
+          "expected": "0.171875",
+          "tol": 1e-12
+        },
+        {
+          "call": "at_least(5, 0, 0.3)",
+          "expected": "0.9999999999999999",
+          "tol": 1e-12
+        },
+        {
+          "name": "a 55% trader is right on 60+ of 100 trades",
+          "call": "round(at_least(100, 60, 0.55), 4)",
+          "expected": "0.1831"
+        }
+      ]
+    },
+    {
+      "id": "l22-poisson",
+      "title": "Quiet minutes",
+      "section": "practice",
+      "spec": "Trades in a thin stock arrive at an average of `lam` per minute, as a Poisson process. Write `p_trades(lam, k)`: the probability of exactly `k` trades in a minute, and `p_quiet(lam, minutes)`: the probability of **no** trades in a stretch of `minutes` minutes (the rate over m minutes is `lam * m`).\n\n```python\np_trades(3, 0)    # e^-3 ≈ 0.0498\np_quiet(3, 2)     # e^-6\n```",
+      "starter": "import math\n\n\ndef p_trades(lam, k):\n    ...\n\n\ndef p_quiet(lam, minutes):\n    ...\n",
+      "tests": [
+        {
+          "call": "p_trades(3, 0)",
+          "expected": "0.049787068367863944",
+          "tol": 1e-12
+        },
+        {
+          "call": "round(p_trades(3, 3), 6)",
+          "expected": "0.224042"
+        },
+        {
+          "call": "p_quiet(3, 2)",
+          "expected": "0.0024787521766663585",
+          "tol": 1e-12
+        },
+        {
+          "name": "probabilities add to 1",
+          "call": "round(sum(p_trades(2.5, k) for k in range(60)), 9)",
+          "expected": "1.0"
+        }
+      ]
+    },
+    {
+      "id": "l22-predict-variance",
+      "title": "Predict: variance rules",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**, as exact numbers (fractions like `35 / 12` are fine).\n\n1. Var of one fair die roll.\n2. Var of the **sum** of 3 independent dice.\n3. Var(2X + 7) when Var(X) = 3.\n4. Var(X − Y) when X and Y are independent, each with variance 1.\n5. E[min] of 4 independent Uniform(0, 1) draws.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. one die",
+          "call": "q1",
+          "expected": "2.9166666666666665",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. three dice",
+          "call": "q2",
+          "expected": "8.75",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. Var(2X + 7)",
+          "call": "q3",
+          "expected": "12.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. Var(X - Y)",
+          "call": "q4",
+          "expected": "2.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. E[min of 4 uniforms]",
+          "call": "q5",
+          "expected": "0.2",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l22-reroll-value",
+      "title": "Price the reroll game, any number of rerolls",
+      "section": "bonus",
+      "spec": "Write `reroll_value(rerolls, sides=6)`: the exact value (a `Fraction`) of rolling a fair die with `sides` faces where you may reroll up to `rerolls` times and keep the last roll you choose to stop on. Recursion from the lab, generalized.",
+      "starter": "from fractions import Fraction\n\n\ndef reroll_value(rerolls, sides=6):\n    ...\n",
+      "tests": [
+        {
+          "call": "reroll_value(1)",
+          "expected": "Fraction(17, 4)"
+        },
+        {
+          "call": "reroll_value(2)",
+          "expected": "Fraction(14, 3)"
+        },
+        {
+          "call": "reroll_value(1, sides=20)",
+          "expected": "Fraction(13, 1)"
+        }
+      ]
+    },
+    {
+      "id": "l22-cov",
+      "title": "Covariance from the definition",
+      "section": "bonus",
+      "spec": "Two dice are rolled. Let X = the first die and Y = the **sum** of both. Write `cov_first_and_sum()` that enumerates all 36 outcomes and returns Cov(X, Y) = E[XY] − E[X]E[Y] as a `Fraction`. (Then explain why it equals Var(X).)",
+      "starter": "from fractions import Fraction\n\n\ndef cov_first_and_sum():\n    ...\n",
+      "tests": [
+        {
+          "call": "cov_first_and_sum()",
+          "expected": "Fraction(35, 12)"
+        }
+      ]
+    }
+  ]
+}
