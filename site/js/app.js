@@ -117,7 +117,7 @@ function setupProgressButtons() {
 
 async function main_() {
   setupProgressButtons();
-  index = await (await fetch(`${BASE}content/index.json`)).json();
+  index = await (await fetch(`${BASE}content/index.json`, { cache: "no-cache" })).json();
   buildNav();
   progress.onChange(() => {
     nav.querySelectorAll("a").forEach((a) => a.classList.toggle("done", progress.isCompleted(a.dataset.n)));

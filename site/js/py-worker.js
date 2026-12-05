@@ -9,7 +9,7 @@ const loaded = new Set();
 
 async function init(checkerUrl) {
   pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
-  const src = await (await fetch(checkerUrl)).text();
+  const src = await (await fetch(checkerUrl, { cache: "no-cache" })).text();
   pyodide.FS.writeFile("/home/pyodide/checker.py", src);
   pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodide'); import checker");
 }

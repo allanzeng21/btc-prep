@@ -1,0 +1,179 @@
+{
+  "lesson": 19,
+  "problems": [
+    {
+      "id": "l19-loc-iloc",
+      "title": "Predict, then run: loc vs iloc",
+      "section": "practice",
+      "hide_expected": true,
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Given\n\n```python\ns = pd.Series([10.0, 20.0, 30.0, 40.0], index=[3, 1, 2, 0])\n```\n\npredict each value **without running it**. Write numbers as floats (e.g. `20.0`) and lists as lists.",
+      "starter": "import pandas as pd\n\n# s.loc[1]\np1 = ...\n\n# s.iloc[1]\np2 = ...\n\n# s.loc[1:2].tolist()     (label slices include the end)\np3 = ...\n\n# s.iloc[1:2].tolist()\np4 = ...\n\n# s.sort_index().iloc[0]\np5 = ...\n",
+      "tests": [
+        {
+          "name": "s.loc[1]",
+          "call": "p1",
+          "expected": "20.0"
+        },
+        {
+          "name": "s.iloc[1]",
+          "call": "p2",
+          "expected": "20.0"
+        },
+        {
+          "name": "s.loc[1:2]",
+          "call": "p3",
+          "expected": "[20.0, 30.0]"
+        },
+        {
+          "name": "s.iloc[1:2]",
+          "call": "p4",
+          "expected": "[20.0]"
+        },
+        {
+          "name": "s.sort_index().iloc[0]",
+          "call": "p5",
+          "expected": "40.0"
+        }
+      ]
+    },
+    {
+      "id": "l19-align",
+      "title": "Align two calendars",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Two assets trade on different calendars (one has holidays the other doesn't). Write `aligned_returns(a, b)`: `a` and `b` are price Series with DatetimeIndexes. Keep only the dates **both** have, compute simple returns on those dates, drop the first (NaN) row, and return a DataFrame with columns `\"a\"` and `\"b\"`.\n\n```python\nidx = pd.to_datetime([\"2024-01-02\", \"2024-01-03\", \"2024-01-04\", \"2024-01-05\"])\na = pd.Series([100.0, 101.0, 102.0, 103.0], index=idx)\nb = pd.Series([50.0, 51.0, 49.0], index=idx[[0, 2, 3]])\naligned_returns(a, b)\n#                    a     b\n# 2024-01-04  0.020000  0.02\n# 2024-01-05  0.009804 -0.0392...\n```",
+      "starter": "import pandas as pd\n\n\ndef aligned_returns(a, b):\n    ...\n",
+      "hint": "`pd.DataFrame({\"a\": a, \"b\": b}).dropna()` keeps the shared dates. Then `.pct_change().dropna()`.",
+      "tests": [
+        {
+          "call": "(lambda idx: aligned_returns(pd.Series([100.0, 101.0, 102.0, 103.0], index=idx), pd.Series([50.0, 51.0, 49.0], index=idx[[0, 2, 3]])).round(4).values.tolist())(pd.to_datetime(['2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05']))",
+          "expected": "[[0.02, 0.02], [0.0098, -0.0392]]"
+        },
+        {
+          "name": "dates kept",
+          "call": "(lambda idx: aligned_returns(pd.Series([100.0, 101.0, 102.0, 103.0], index=idx), pd.Series([50.0, 51.0, 49.0], index=idx[[0, 2, 3]])).index.strftime('%m-%d').tolist())(pd.to_datetime(['2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05']))",
+          "expected": "['01-04', '01-05']"
+        },
+        {
+          "name": "column names",
+          "call": "(lambda idx: list(aligned_returns(pd.Series([1.0, 2.0], index=idx), pd.Series([3.0, 4.0], index=idx)).columns))(pd.to_datetime(['2024-01-02', '2024-01-03']))",
+          "expected": "['a', 'b']"
+        }
+      ]
+    },
+    {
+      "id": "l19-known-on",
+      "title": "Forward-fill without leaking the future",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Quarterly earnings are dated by the quarter's **end**, but published weeks **later**. Forward-filling from the quarter-end date uses numbers before anyone could see them: a look-ahead leak.\n\nWrite `known_on(values, release_dates, days)`: `values` is a list of numbers, `release_dates` the list of date strings when each was **published**, and `days` a DatetimeIndex. Return a Series on `days` holding the most recent value **published on or before** each day (NaN before the first release).\n\n```python\ndays = pd.date_range(\"2024-03-29\", periods=5, freq=\"7D\")   # Mar 29, Apr 5, 12, 19, 26\nknown_on([1.5], [\"2024-04-25\"], days).tolist()\n# [nan, nan, nan, nan, 1.5]   (not 1.5 from Mar 31 on!)\n```",
+      "starter": "import pandas as pd\n\n\ndef known_on(values, release_dates, days):\n    ...\n",
+      "hint": "Make a Series of `values` indexed by `pd.to_datetime(release_dates)`, then `.reindex(days, method=\"ffill\")`: for each day it takes the last value at or before it.",
+      "tests": [
+        {
+          "call": "known_on([1.5], ['2024-04-25'], pd.date_range('2024-03-29', periods=5, freq='7D')).fillna(-1).tolist()",
+          "expected": "[-1.0, -1.0, -1.0, -1.0, 1.5]"
+        },
+        {
+          "call": "known_on([1.5, 1.8], ['2024-04-25', '2024-07-24'], pd.date_range('2024-04-01', '2024-08-31', freq='MS')).fillna(-1).tolist()",
+          "expected": "[-1.0, 1.5, 1.5, 1.5, 1.8]"
+        },
+        {
+          "name": "released on the day counts",
+          "call": "known_on([2.0], ['2024-05-01'], pd.DatetimeIndex(['2024-05-01'])).tolist()",
+          "expected": "[2.0]"
+        }
+      ]
+    },
+    {
+      "id": "l19-monthly-returns",
+      "title": "Monthly returns with resample",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `monthly_returns(s)`: `s` is a daily price Series with a DatetimeIndex (possibly unsorted). Return the month-over-month returns from each month's **last** price, with the first (NaN) month dropped. Use `resample(\"ME\")`.",
+      "starter": "import pandas as pd\n\n\ndef monthly_returns(s):\n    ...\n",
+      "hint": "Sort first: `s.sort_index().resample(\"ME\").last().pct_change().dropna()`.",
+      "tests": [
+        {
+          "call": "monthly_returns(pd.Series([100.0, 105.0, 110.0, 99.0, 121.0], index=pd.to_datetime(['2024-01-10', '2024-01-31', '2024-02-15', '2024-02-28', '2024-03-05']))).round(4).tolist()",
+          "expected": "[-0.0571, 0.2222]"
+        },
+        {
+          "name": "unsorted input",
+          "call": "monthly_returns(pd.Series([110.0, 100.0], index=pd.to_datetime(['2024-02-01', '2024-01-01']))).round(4).tolist()",
+          "expected": "[0.1]"
+        },
+        {
+          "name": "index is month ends",
+          "call": "monthly_returns(pd.Series([1.0, 2.0, 3.0], index=pd.to_datetime(['2024-01-05', '2024-02-05', '2024-03-05']))).index.strftime('%Y-%m-%d').tolist()",
+          "expected": "['2024-02-29', '2024-03-31']"
+        }
+      ]
+    },
+    {
+      "id": "l19-clean",
+      "title": "Clean a price table",
+      "section": "practice",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `clean(df)`: `df` has columns `date` (strings) and `close`. Drop duplicate dates (keep the first), drop rows whose close is missing or `<= 0`, and return a Series of closes indexed by datetime, **sorted** by date.\n\nThe file `raw.csv` here has one of each problem.",
+      "files": {
+        "raw.csv": "date,close\n2024-01-03,101.5\n2024-01-02,100.0\n2024-01-04,\n2024-01-05,-1\n2024-01-03,101.5\n2024-01-08,103.25\n"
+      },
+      "starter": "import pandas as pd\n\n\ndef clean(df):\n    ...\n",
+      "tests": [
+        {
+          "call": "clean(pd.read_csv('raw.csv')).tolist()",
+          "expected": "[100.0, 101.5, 103.25]"
+        },
+        {
+          "call": "clean(pd.read_csv('raw.csv')).index.strftime('%m-%d').tolist()",
+          "expected": "['01-02', '01-03', '01-08']"
+        }
+      ]
+    },
+    {
+      "id": "l19-drawdown-dates",
+      "title": "When was the worst drawdown?",
+      "section": "bonus",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `worst_drawdown(s)` for a price Series with a DatetimeIndex. Return `(peak_date, trough_date, drawdown)`: the dates (as `\"YYYY-MM-DD\"` strings) of the peak and the later trough with the largest percentage fall, and that fall as a negative float rounded to 4 places. `s.cummax()` gives the running peak.",
+      "starter": "import pandas as pd\n\n\ndef worst_drawdown(s):\n    ...\n",
+      "hint": "`dd = s / s.cummax() - 1`; the trough is `dd.idxmin()`; the peak is the date of the max of `s` **up to** the trough: `s.loc[:trough].idxmax()`.",
+      "tests": [
+        {
+          "call": "worst_drawdown(pd.Series([100.0, 120.0, 90.0, 130.0, 110.0], index=pd.date_range('2024-01-01', periods=5)))",
+          "expected": "('2024-01-02', '2024-01-03', -0.25)"
+        }
+      ]
+    },
+    {
+      "id": "l19-weekday-count",
+      "title": "Which weekdays are missing?",
+      "section": "bonus",
+      "packages": [
+        "pandas"
+      ],
+      "spec": "Write `missing_weekdays(s, start, end)`: return the list of business days (`pd.bdate_range(start, end)`) that are **not** in `s`'s index, as `\"YYYY-MM-DD\"` strings. Use `.difference`.",
+      "starter": "import pandas as pd\n\n\ndef missing_weekdays(s, start, end):\n    ...\n",
+      "tests": [
+        {
+          "call": "missing_weekdays(pd.Series(1.0, index=pd.to_datetime(['2024-07-01', '2024-07-02', '2024-07-05'])), '2024-07-01', '2024-07-05')",
+          "expected": "['2024-07-03', '2024-07-04']"
+        }
+      ]
+    }
+  ]
+}

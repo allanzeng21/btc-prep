@@ -268,7 +268,7 @@ function renderCheck(r, p) {
   const nodes = [];
   const n = r.results.length;
   const ok = r.results.filter((x) => x.passed).length;
-  nodes.push(el("p", { class: r.passed ? "summary pass" : "summary fail" }, r.passed ? `All ${n} tests passed.` : `${ok} of ${n} tests passed.`));
+  nodes.push(el("p", { class: r.passed ? "summary pass" : "summary fail" }, r.passed ? (n === 1 ? "The test passed." : `All ${n} tests passed.`) : `${ok} of ${n} ${n === 1 ? "test" : "tests"} passed.`));
   if (r.error) {
     if (r.friendly) nodes.push(el("p", { class: "err-friendly" }, r.friendly));
     nodes.push(el("pre", { class: "err" }, r.error));
@@ -294,11 +294,11 @@ function renderCheck(r, p) {
 export async function renderLesson(container, meta, base) {
   const nn = String(meta.n).padStart(2, "0");
   const [md, probs] = await Promise.all([
-    fetch(`${base}content/lesson${nn}/lesson.md`).then((r) => {
+    fetch(`${base}content/lesson${nn}/lesson.md`, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`lesson${nn}/lesson.md not found`);
       return r.text();
     }),
-    fetch(`${base}content/lesson${nn}/problems.json`).then((r) => (r.ok ? r.json() : { problems: [] })),
+    fetch(`${base}content/lesson${nn}/problems.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { problems: [] })),
   ]);
   const problems = probs.problems || [];
   const ctx = { problems, onPass: () => updateFooter() };
