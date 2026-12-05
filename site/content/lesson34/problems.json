@@ -1,0 +1,159 @@
+{
+  "lesson": 34,
+  "problems": [
+    {
+      "id": "l34-drawdown",
+      "title": "Max drawdown",
+      "section": "practice",
+      "spec": "Write `max_drawdown(pnl)`: the largest drop from a running peak in the P&L series (the peak starts at 0, before any trading). Return 0 for an empty list.\n\n```python\nmax_drawdown([0, 50, 120, 80, 150, 60, 90, 200, 170])   # 90\n```",
+      "starter": "def max_drawdown(pnl):\n    ...\n",
+      "tests": [
+        {
+          "call": "max_drawdown([0, 50, 120, 80, 150, 60, 90, 200, 170])",
+          "expected": "90.0"
+        },
+        {
+          "name": "losing from the start",
+          "call": "max_drawdown([-10, -30, -5])",
+          "expected": "30.0"
+        },
+        {
+          "name": "only up",
+          "call": "max_drawdown([1, 2, 3])",
+          "expected": "0.0"
+        },
+        {
+          "call": "max_drawdown([])",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l34-ema",
+      "title": "EMA fair value",
+      "section": "practice",
+      "spec": "Write `ema(values, alpha)`: an exponential moving average. The first output is the first value; after that, `e = alpha * x + (1 - alpha) * e`. Return the list, rounded to 4 places.\n\n```python\nema([100, 102, 101, 105], 0.5)   # [100, 101.0, 101.0, 103.0]\n```",
+      "starter": "def ema(values, alpha):\n    ...\n",
+      "tests": [
+        {
+          "call": "ema([100, 102, 101, 105], 0.5)",
+          "expected": "[100, 101.0, 101.0, 103.0]"
+        },
+        {
+          "call": "ema([10.0, 20.0, 20.0], 0.2)",
+          "expected": "[10.0, 12.0, 13.6]"
+        },
+        {
+          "call": "ema([], 0.3)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l34-seed-report",
+      "title": "Summarize across seeds",
+      "section": "practice",
+      "spec": "Write `seed_report(pnls)`: return a dict with `\"n\"`, `\"mean\"`, `\"sd\"` (sample sd, `statistics.stdev`), `\"worst\"`, `\"best\"` and `\"t\"` (mean / (sd / √n)), the floats rounded to 2 places.\n\n```python\nseed_report([100.0, -50.0, 200.0, 30.0])\n```",
+      "starter": "import math\nimport statistics\n\n\ndef seed_report(pnls):\n    ...\n",
+      "tests": [
+        {
+          "call": "seed_report([100.0, -50.0, 200.0, 30.0])",
+          "expected": "{'n': 4, 'mean': 70.0, 'sd': 106.14, 'worst': -50.0, 'best': 200.0, 't': 1.32}"
+        },
+        {
+          "call": "seed_report([10.0, 10.0, 12.0])",
+          "expected": "{'n': 3, 'mean': 10.67, 'sd': 1.15, 'worst': 10.0, 'best': 12.0, 't': 16.0}"
+        }
+      ]
+    },
+    {
+      "id": "l34-replace",
+      "title": "Cancel only what changed",
+      "section": "practice",
+      "spec": "v1 cancels both quotes whenever anything changes. Do better: write `plan(current, want)`. Both are `(bid_price, ask_price)` tuples, with `None` meaning no quote on that side. Return a list of actions, bid side first:\n\n- if a side's price is unchanged: nothing;\n- otherwise `(\"cancel\", side)` if there's a current quote, then `(\"place\", side, price)` if the wanted price isn't `None`.\n\n`side` is `\"bid\"` or `\"ask\"`.\n\n```python\nplan((99, 101), (99, 102))   # [('cancel', 'ask'), ('place', 'ask', 102)]\n```",
+      "starter": "def plan(current, want):\n    ...\n",
+      "tests": [
+        {
+          "call": "plan((99, 101), (99, 102))",
+          "expected": "[('cancel', 'ask'), ('place', 'ask', 102)]"
+        },
+        {
+          "call": "plan((None, None), (98, 102))",
+          "expected": "[('place', 'bid', 98), ('place', 'ask', 102)]"
+        },
+        {
+          "name": "pull the bid at the limit",
+          "call": "plan((99, 101), (None, 101))",
+          "expected": "[('cancel', 'bid')]"
+        },
+        {
+          "name": "nothing changed",
+          "call": "plan((99, 101), (99, 101))",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l34-predict",
+      "title": "Predict: reading bot results",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. 20 seeds, mean P&L 270, sd 466. The t-stat of the mean (1 decimal place)?\n2. Position −20, max position 20, size 5. Do you quote a bid? (`True`/`False`)\n3. Do you quote an ask?\n4. Microprice for 9995 @ 9997 with sizes 30 × 10?\n5. You tried 12 parameter sets on the same 20 seeds and report the best mean. True or False: its t-stat means the same as if you'd tried one.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. t-stat",
+          "call": "q1",
+          "expected": "2.6",
+          "tol": 0.1
+        },
+        {
+          "name": "2. bid?",
+          "call": "q2",
+          "expected": "True"
+        },
+        {
+          "name": "3. ask?",
+          "call": "q3",
+          "expected": "False"
+        },
+        {
+          "name": "4. microprice",
+          "call": "q4",
+          "expected": "9996.5",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. same meaning?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l34-sizes",
+      "title": "Sizes that respect the limit",
+      "section": "bonus",
+      "spec": "Instead of pulling a side at the limit, shrink it. Write `quote_sizes(position, max_pos, size)`: the bid size is the most you can buy without going past `max_pos`, capped at `size`; the ask size likewise for selling. Return `(bid_size, ask_size)`; a 0 means don't quote that side.",
+      "starter": "def quote_sizes(position, max_pos, size):\n    ...\n",
+      "tests": [
+        {
+          "call": "quote_sizes(0, 20, 5)",
+          "expected": "(5, 5)"
+        },
+        {
+          "call": "quote_sizes(17, 20, 5)",
+          "expected": "(3, 5)"
+        },
+        {
+          "call": "quote_sizes(-20, 20, 5)",
+          "expected": "(5, 0)"
+        },
+        {
+          "call": "quote_sizes(22, 20, 5)",
+          "expected": "(0, 5)"
+        }
+      ]
+    }
+  ]
+}
