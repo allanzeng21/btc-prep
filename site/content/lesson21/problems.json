@@ -1,0 +1,127 @@
+{
+  "lesson": 21,
+  "problems": [
+    {
+      "id": "l21-meet",
+      "title": "Timed: meeting for coffee",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Two traders each arrive at a café at a uniformly random time between 9:00 and 10:00, independently. Each waits 15 minutes for the other, then leaves. What is the probability they meet?\n\n*3 minutes, on paper.* Draw the square of arrival times.",
+      "starter": "answer = ...\n",
+      "hint": "Meeting means |x − y| ≤ 1/4 (in hours). The complement is two corner triangles, each with legs 3/4.",
+      "tests": [
+        {
+          "name": "P(meet)",
+          "call": "answer",
+          "expected": "0.4375",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l21-seat",
+      "title": "Timed: the last passenger's seat",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "100 passengers board a 100-seat plane in order, each with an assigned seat. The first has lost their ticket and sits in a uniformly random seat. Everyone after sits in their own seat if it's free, otherwise in a random free seat. What is the probability the last passenger gets their own seat?\n\n*3 minutes.* Try it with 2 and 3 passengers first.",
+      "starter": "answer = ...\n",
+      "hint": "The game is decided the moment someone takes seat 1 or seat 100. Until then, those two are always equally likely to be taken next.",
+      "tests": [
+        {
+          "name": "P(last gets own seat)",
+          "call": "answer",
+          "expected": "0.5",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l21-all-faces",
+      "title": "Timed: see every face",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "You roll a fair die until every face 1–6 has appeared at least once. What is the expected number of rolls? Give it to 2 decimal places (the checker allows ±0.01).\n\n*3 minutes.* Linearity: split the wait into stages.",
+      "starter": "answer = ...\n",
+      "hint": "After seeing k distinct faces, a new face comes with probability (6 − k)/6, so that stage takes 6/(6 − k) rolls on average. Add the stages.",
+      "tests": [
+        {
+          "name": "expected rolls",
+          "call": "answer",
+          "expected": "14.7",
+          "tol": 0.01
+        }
+      ]
+    },
+    {
+      "id": "l21-bayes-coin",
+      "title": "Timed: the two-headed coin",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "A jar has 1,000 coins: 999 fair and 1 with heads on both sides. You pick one at random and flip it 10 times: all heads. What is the probability it's the two-headed coin? (Answer to 4 places; the checker allows ±0.0005.)\n\n*3 minutes.*",
+      "starter": "answer = ...\n",
+      "hint": "Prior odds 1 : 999. Likelihood ratio 1 : (1/2)¹⁰ = 1024 : 1. Posterior odds = 1024 : 999.",
+      "tests": [
+        {
+          "name": "P(two-headed | 10 heads)",
+          "call": "answer",
+          "expected": "0.5061789421651013",
+          "tol": 0.0005
+        }
+      ]
+    },
+    {
+      "id": "l21-adjacent",
+      "title": "Timed: pairs of adjacent cards",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "A shuffled deck of 52 cards is dealt face up in a row. What is the expected number of places where **two adjacent cards have the same rank** (e.g. a 7 next to a 7)? Exact answer.\n\n*3 minutes.* Indicators again.",
+      "starter": "answer = ...\n",
+      "hint": "There are 51 adjacent pairs. For any one pair, given the first card, the second matches its rank with probability 3/51.",
+      "tests": [
+        {
+          "name": "expected matching neighbors",
+          "call": "answer",
+          "expected": "3.0",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l21-acute",
+      "title": "Timed: an acute triangle on a circle",
+      "section": "bonus",
+      "hide_expected": true,
+      "spec": "Three points are chosen uniformly at random on a circle. What is the probability the triangle they form contains the circle's center (equivalently, is acute)?\n\n*3 minutes.*",
+      "starter": "answer = ...\n",
+      "hint": "The center is **outside** exactly when all three points fit in some half circle. For each point, the chance the other two lie in the half circle clockwise from it is 1/4, and those three events can't overlap.",
+      "tests": [
+        {
+          "name": "P(contains center)",
+          "call": "answer",
+          "expected": "0.25",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l21-simulate-hh",
+      "title": "Check a puzzle by simulation",
+      "section": "bonus",
+      "spec": "Write `mean_flips(pattern, n, seed)`: flip a fair coin (`random.Random(seed)`; `rng.random() < 0.5` is heads, written `\"H\"`) until the last `len(pattern)` flips equal `pattern` (a string like `\"HH\"` or `\"HT\"`), and return the average number of flips over `n` games.\n\nThe exact answers are 6 for HH and 4 for HT. Surprised they differ?",
+      "starter": "import random\n\n\ndef mean_flips(pattern, n, seed):\n    ...\n",
+      "hint": "Keep the flips so far as a string and check `s.endswith(pattern)` after each flip.",
+      "tests": [
+        {
+          "name": "HH is about 6",
+          "call": "abs(mean_flips('HH', 40_000, 1) - 6) < 0.15",
+          "expected": "True"
+        },
+        {
+          "name": "HT is about 4",
+          "call": "abs(mean_flips('HT', 40_000, 2) - 4) < 0.1",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}
