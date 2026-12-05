@@ -1,0 +1,324 @@
+// Renders site/content/lessonNN/lesson.md (with ::: directives) and problems.json.
+// Directive grammar is defined in site/CONTENT_FORMAT.md; parseDirectives below
+// mirrors tools/validate_content.py.
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@18.4.0/+esm";
+import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/+esm";
+import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/core.min.js";
+import pythonLang from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/languages/python.min.js";
+import bashLang from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/languages/bash.min.js";
+import { createEditor } from "./editor.js";
+import { runPython, checkPython, warmUp } from "./runner.js";
+import { progress } from "./progress.js";
+
+hljs.registerLanguage("python", pythonLang);
+hljs.registerLanguage("bash", bashLang);
+hljs.registerLanguage("pycon", pythonLang);
+
+const OPEN = /^:::(reveal|hint|lab|placeholder)(?:\s+(.*))?$/;
+const PROBLEMS = /^:::problems\s+(practice|bonus)\s*$/;
+const FENCE = /^(```|~~~)/;
+
+// Turns the markdown text into a tree of {type, arg, children} and {type:"md", text}.
+export function parseDirectives(text) {
+  const root = { type: "root", children: [] };
+  const stack = [root];
+  let buf = [];
+  let inFence = false;
+  const flush = () => {
+    if (buf.length) stack.at(-1).children.push({ type: "md", text: buf.join("\n") });
+    buf = [];
+  };
+  for (const line of text.split("\n")) {
+    if (FENCE.test(line.trim())) inFence = !inFence;
+    if (inFence) {
+      buf.push(line);
+      continue;
+    }
+    const t = line.trim();
+    let m;
+    if ((m = t.match(PROBLEMS))) {
+      flush();
+      stack.at(-1).children.push({ type: "problems", arg: m[1] });
+    } else if ((m = t.match(OPEN))) {
+      flush();
+      const node = { type: m[1], arg: (m[2] || "").trim(), children: [] };
+      stack.at(-1).children.push(node);
+      stack.push(node);
+    } else if (t === ":::" && stack.length > 1) {
+      flush();
+      stack.pop();
+    } else {
+      buf.push(line);
+    }
+  }
+  flush();
+  return root;
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+
+export function renderMarkdown(text) {
+  const div = el("div", { class: "md" });
+  div.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  div.querySelectorAll("pre code").forEach((code) => {
+    const lang = (code.className.match(/language-(\w+)/) || [])[1];
+    if (lang && hljs.getLanguage(lang)) hljs.highlightElement(code);
+    const pre = code.parentElement;
+    pre.classList.add("has-copy");
+    pre.append(copyButton(() => code.textContent));
+  });
+  div.querySelectorAll("a[href^='http']").forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+  return div;
+}
+
+function copyButton(getText, label = "Copy") {
+  const b = el("button", { class: "copy", type: "button", "aria-label": label }, label);
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(getText());
+      b.textContent = "Copied";
+    } catch {
+      b.textContent = "Select & copy manually";
+    }
+    setTimeout(() => (b.textContent = label), 1500);
+  });
+  return b;
+}
+
+function revealBlock(label, bodyNodes) {
+  const body = el("div", { class: "reveal-body", hidden: "" }, ...bodyNodes);
+  const btn = el("button", { class: "reveal-btn", type: "button", "aria-expanded": "false" }, `Reveal: ${label}`);
+  btn.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = `${open ? "Hide" : "Reveal"}: ${label}`;
+  });
+  return el("div", { class: "reveal" }, btn, body);
+}
+
+function hintGroup(hints) {
+  const wrap = el("div", { class: "hints" });
+  const shown = el("div", { class: "hint-list" });
+  let i = 0;
+  const btn = el("button", { class: "reveal-btn", type: "button" });
+  const label = () => (btn.textContent = hints.length === 1 ? "Show hint" : `Show hint ${i + 1} of ${hints.length}`);
+  label();
+  btn.addEventListener("click", () => {
+    const h = el("div", { class: "hint" }, el("strong", {}, `Hint ${i + 1}`), ...hints[i]);
+    shown.append(h);
+    i += 1;
+    if (i >= hints.length) btn.remove();
+    else label();
+  });
+  wrap.append(shown, btn);
+  return wrap;
+}
+
+function renderNodes(children, ctx) {
+  const out = [];
+  for (let k = 0; k < children.length; k++) {
+    const node = children[k];
+    if (node.type === "md") {
+      if (node.text.trim()) out.push(renderMarkdown(node.text));
+    } else if (node.type === "hint") {
+      // group consecutive hints (blank markdown between them doesn't break the group)
+      const group = [renderNodes(node.children, ctx)];
+      while (k + 1 < children.length) {
+        const nx = children[k + 1];
+        if (nx.type === "md" && !nx.text.trim()) k++;
+        else if (nx.type === "hint") {
+          group.push(renderNodes(nx.children, ctx));
+          k++;
+        } else break;
+      }
+      out.push(hintGroup(group));
+    } else if (node.type === "reveal") {
+      out.push(revealBlock(node.arg || "answer", renderNodes(node.children, ctx)));
+    } else if (node.type === "placeholder") {
+      out.push(el("div", { class: "placeholder" }, el("strong", {}, "Missing content"), ...renderNodes(node.children, ctx)));
+    } else if (node.type === "lab") {
+      out.push(labCard(node.arg, renderNodes(node.children, ctx)));
+    } else if (node.type === "problems") {
+      const list = ctx.problems.filter((p) => (p.section || "practice") === node.arg);
+      const box = el("div", { class: "problems" });
+      list.forEach((p, idx) => box.append(problemCard(p, idx + 1, node.arg, ctx)));
+      out.push(box);
+    }
+  }
+  return out;
+}
+
+function labCard(path, body) {
+  const cmd = `uv run python ${path}`;
+  const head = el(
+    "div",
+    { class: "lab-head" },
+    el("div", {}, el("span", { class: "lab-label" }, "Do this lab in VS Code"), " · file ", el("code", {}, path), " ", copyButton(() => path, "Copy path")),
+    el("div", { class: "lab-cmd" }, el("code", {}, cmd), " ", copyButton(() => cmd, "Copy command")),
+  );
+  return el("section", { class: "lab" }, head, ...body);
+}
+
+function problemCard(p, number, section, ctx) {
+  const passed = () => progress.isPassed(p.id);
+  const badge = el("span", { class: "badge" });
+  const setBadge = () => {
+    badge.textContent = passed() ? "✓ Passed" : "Not passed yet";
+    badge.className = "badge" + (passed() ? " ok" : "");
+  };
+  setBadge();
+  const prefix = section === "bonus" ? "B" : "P";
+  const card = el(
+    "article",
+    { class: "problem", id: p.id },
+    el("header", {}, el("h3", {}, `${prefix}${number} · ${p.title}`), badge),
+    renderMarkdown(p.spec),
+  );
+  if (p.packages && p.packages.length) card.append(el("p", { class: "note" }, `Uses: ${p.packages.join(", ")} (loads on first run)`));
+  if (p.files && Object.keys(p.files).length) {
+    card.append(el("p", { class: "note" }, `Files available to your code: ${Object.keys(p.files).join(", ")}`));
+  }
+
+  const editorHost = el("div", { class: "editor" });
+  const output = el("div", { class: "output", "aria-live": "polite" });
+  const runBtn = el("button", { type: "button", class: "btn" }, "Run");
+  const checkBtn = el("button", { type: "button", class: "btn primary" }, "Check");
+  const resetBtn = el("button", { type: "button", class: "btn ghost" }, "Reset");
+  const bar = el("div", { class: "bar" }, runBtn, checkBtn, resetBtn, el("span", { class: "kbd" }, "⌘/Ctrl+Enter runs"));
+  card.append(editorHost, bar, output);
+  if (p.hint) card.append(hintGroup([[renderMarkdown(p.hint)]]));
+
+  let editor = null;
+  const busy = (on) => [runBtn, checkBtn].forEach((b) => (b.disabled = on));
+  const opts = { files: p.files, packages: p.packages };
+
+  async function doRun() {
+    busy(true);
+    warmUp();
+    output.replaceChildren(el("p", { class: "muted" }, "Running…"));
+    try {
+      const r = await runPython(editor.getValue(), opts);
+      output.replaceChildren(...renderRun(r));
+    } catch (err) {
+      output.replaceChildren(el("pre", { class: "err" }, String(err.message || err)));
+    }
+    busy(false);
+  }
+  async function doCheck() {
+    busy(true);
+    output.replaceChildren(el("p", { class: "muted" }, "Checking…"));
+    try {
+      const r = await checkPython(editor.getValue(), p.tests, opts);
+      output.replaceChildren(...renderCheck(r, p));
+      if (r.passed) {
+        progress.markPassed(p.id);
+        setBadge();
+        ctx.onPass && ctx.onPass();
+      }
+    } catch (err) {
+      output.replaceChildren(el("pre", { class: "err" }, String(err.message || err)));
+    }
+    busy(false);
+  }
+  runBtn.addEventListener("click", doRun);
+  checkBtn.addEventListener("click", doCheck);
+  resetBtn.addEventListener("click", () => {
+    if (confirm("Replace your code with the starter code?")) {
+      editor.setValue(p.starter);
+      progress.clearCode(p.id);
+    }
+  });
+  createEditor(editorHost, progress.getCode(p.id) ?? p.starter, (t) => progress.setCode(p.id, t), doRun).then((ed) => (editor = ed));
+  return card;
+}
+
+function timedOutNodes() {
+  return [
+    el("p", { class: "err-friendly" }, "Stopped after 5 seconds. That usually means an infinite loop: check that your while condition can become False (or that a break is reached). Python was restarted; your code is still here."),
+  ];
+}
+
+function renderRun(r) {
+  if (r.timedOut) return timedOutNodes();
+  const nodes = [];
+  if (r.stdout) nodes.push(el("pre", { class: "stdout" }, r.stdout));
+  if (r.error) {
+    if (r.friendly) nodes.push(el("p", { class: "err-friendly" }, r.friendly));
+    nodes.push(el("pre", { class: "err" }, r.error));
+  }
+  if (!nodes.length) nodes.push(el("p", { class: "muted" }, "(no output)"));
+  return nodes;
+}
+
+function renderCheck(r, p) {
+  if (r.timedOut) return timedOutNodes();
+  const nodes = [];
+  const n = r.results.length;
+  const ok = r.results.filter((x) => x.passed).length;
+  nodes.push(el("p", { class: r.passed ? "summary pass" : "summary fail" }, r.passed ? `All ${n} tests passed.` : `${ok} of ${n} tests passed.`));
+  if (r.error) {
+    if (r.friendly) nodes.push(el("p", { class: "err-friendly" }, r.friendly));
+    nodes.push(el("pre", { class: "err" }, r.error));
+  }
+  const list = el("ul", { class: "tests" });
+  for (const t of r.results) {
+    const li = el("li", { class: t.passed ? "pass" : "fail" }, el("span", { class: "mark" }, t.passed ? "✓" : "✗"), el("code", {}, t.name));
+    if (!t.passed) {
+      const hide = t.hide_expected || p.hide_expected;
+      const dl = el("dl");
+      if (!hide && t.expected != null) dl.append(el("dt", {}, "expected"), el("dd", {}, el("pre", {}, String(t.expected))));
+      if (t.actual != null) dl.append(el("dt", {}, "got"), el("dd", {}, el("pre", {}, String(t.actual))));
+      li.append(dl);
+      if (t.message) li.append(el("p", { class: "err-friendly" }, t.message));
+    }
+    list.append(li);
+  }
+  nodes.push(list);
+  if (r.stdout) nodes.push(el("details", {}, el("summary", {}, "Your program's output"), el("pre", { class: "stdout" }, r.stdout)));
+  return nodes;
+}
+
+export async function renderLesson(container, meta, base) {
+  const nn = String(meta.n).padStart(2, "0");
+  const [md, probs] = await Promise.all([
+    fetch(`${base}content/lesson${nn}/lesson.md`).then((r) => {
+      if (!r.ok) throw new Error(`lesson${nn}/lesson.md not found`);
+      return r.text();
+    }),
+    fetch(`${base}content/lesson${nn}/problems.json`).then((r) => (r.ok ? r.json() : { problems: [] })),
+  ]);
+  const problems = probs.problems || [];
+  const ctx = { problems, onPass: () => updateFooter() };
+  const tree = parseDirectives(md);
+  const article = el("article", { class: "lesson" }, ...renderNodes(tree.children, ctx));
+
+  const status = el("p", { class: "muted" });
+  const toggle = el("button", { type: "button", class: "btn primary" });
+  function updateFooter() {
+    const practice = problems.filter((p) => (p.section || "practice") === "practice");
+    const done = practice.filter((p) => progress.isPassed(p.id)).length;
+    status.textContent = `Practice problems passed: ${done} of ${practice.length}. Labs are checked by you in VS Code.`;
+    toggle.textContent = progress.isCompleted(nn) ? "✓ Lesson complete (undo)" : "Mark lesson complete";
+  }
+  toggle.addEventListener("click", () => {
+    progress.setCompleted(nn, !progress.isCompleted(nn));
+    updateFooter();
+  });
+  updateFooter();
+  article.append(el("footer", { class: "lesson-foot" }, status, toggle));
+  container.replaceChildren(article);
+  if (problems.length) warmUp();
+}

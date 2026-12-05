@@ -1,0 +1,443 @@
+"""Validate site/content against site/CONTENT_FORMAT.md.
+
+Usage (from the repo root):
+    uv run python site/tools/validate_content.py                 # everything
+    uv run python site/tools/validate_content.py 7 8             # only lessons 7 and 8
+    uv run python site/tools/validate_content.py --solutions DIR # also require DIR/lessonNN/<id>.py to pass
+
+Every problem's tests are run against its starter code; each test must FAIL
+there (unless the test sets "passes_on_stub": true), so a test that always
+passes is caught. Exit status is 1 if any error was found.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parents[1]
+CONTENT = SITE / "content"
+CHECKER_DIR = SITE / "py"
+TOTAL_LESSONS = 40
+TIMEOUT_S = 20
+
+H2_ORDER = [
+    "Today's plan",
+    "Drill",
+    "Concept",
+    "Worked example",
+    "Practice problems",
+    "Lab",
+    "Check yourself",
+    "Optional bonus",
+    "Answer key",
+]
+DIRECTIVES = {"reveal", "hint", "lab", "placeholder"}
+ALLOWED_PACKAGES = {"numpy", "pandas", "scipy"}
+PROBLEM_KEYS = {"id", "title", "section", "spec", "starter", "tests", "hint", "packages", "files", "hide_expected"}
+REQUIRED_PROBLEM_KEYS = {"id", "title", "section", "spec", "starter", "tests"}
+TEST_KEYS = {"name", "call", "expected", "raises", "stdout", "tol", "hide_expected", "passes_on_stub"}
+ID_RE = re.compile(r"^l(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*$")
+LAB_PATH_RE = re.compile(r"^lessons/lesson(\d\d)/[a-z0-9_]+\.py$")
+FENCE_RE = re.compile(r"^(```|~~~)")
+OPEN_RE = re.compile(r"^:::([a-z]+)(?:\s+(.*))?$")
+PROBLEMS_RE = re.compile(r"^:::problems\s+(\S+)\s*$")
+
+
+class Report:
+    def __init__(self):
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+        self.notes: list[str] = []
+
+    def err(self, where, msg):
+        self.errors.append(f"{where}: {msg}")
+
+    def warn(self, where, msg):
+        self.warnings.append(f"{where}: {msg}")
+
+
+# ---------------------------------------------------------------- running code
+def run_check(code: str, tests: list, files: dict | None, packages: list) -> dict:
+    """Run checker.check_code in a fresh subprocess with a timeout."""
+    payload = json.dumps({"code": code, "tests": tests, "files": files or {}})
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", __file__, "--_child", str(CHECKER_DIR)],
+                input=payload,
+                capture_output=True,
+                text=True,
+                timeout=TIMEOUT_S,
+                cwd=tmp,
+            )
+        except subprocess.TimeoutExpired:
+            return {"timeout": True}
+    if proc.returncode != 0:
+        return {"crash": proc.stderr[-2000:]}
+    return json.loads(proc.stdout)
+
+
+def _child(checker_dir: str):
+    sys.path.insert(0, checker_dir)
+    import checker  # noqa: PLC0415
+
+    data = json.loads(sys.stdin.read())
+    out = checker.check_code(data["code"], data["tests"], data["files"])
+    sys.stdout = sys.__stdout__
+    print(json.dumps(out, default=repr))
+
+
+# ------------------------------------------------------------- lesson.md rules
+def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report):
+    where = f"lesson{nn}/lesson.md"
+    lines = text.split("\n")
+    first = lines[0].strip() if lines else ""
+    want_title = f"# Lesson {int(nn)} · {meta['title']}"
+    if first != want_title:
+        rep.err(where, f"first line must be exactly {want_title!r}, found {first!r}")
+
+    in_fence = False
+    stack: list[tuple[str, int]] = []
+    h2s: list[tuple[str, int]] = []
+    problem_markers: list[str] = []
+    labs: list[str] = []
+    placeholders = 0
+    answer_key_line = None
+    answer_key_outside: list[int] = []
+    reveal_in_answer_key = 0
+    fence_open_line = 0
+
+    for i, raw in enumerate(lines, start=1):
+        line = raw.strip()
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            fence_open_line = i
+            if answer_key_line and not stack:
+                answer_key_outside.append(i)
+            continue
+        if in_fence:
+            continue
+        if raw.startswith("## "):
+            if stack:
+                rep.err(where, f"line {i}: heading inside an open :::{stack[-1][0]} block (opened line {stack[-1][1]})")
+            h2s.append((raw[3:].strip(), i))
+            if raw[3:].strip() == "Answer key":
+                answer_key_line = i
+            continue
+        if raw.startswith("# ") and i != 1:
+            rep.err(where, f"line {i}: only line 1 may be a level-1 heading")
+        m = PROBLEMS_RE.match(line)
+        if m:
+            if m.group(1) not in ("practice", "bonus"):
+                rep.err(where, f"line {i}: :::problems takes 'practice' or 'bonus', not {m.group(1)!r}")
+            if stack:
+                rep.err(where, f"line {i}: :::problems may not be inside a block")
+            problem_markers.append(m.group(1))
+            continue
+        if line == ":::":
+            if not stack:
+                rep.err(where, f"line {i}: closing ::: with no open block")
+            else:
+                stack.pop()
+            continue
+        m = OPEN_RE.match(line)
+        if m and line.startswith(":::"):
+            kind, arg = m.group(1), (m.group(2) or "").strip()
+            if kind not in DIRECTIVES:
+                rep.err(where, f"line {i}: unknown directive :::{kind}")
+                continue
+            if kind == "lab":
+                labs.append(arg)
+                lm = LAB_PATH_RE.match(arg)
+                if not lm or lm.group(1) != nn:
+                    rep.err(where, f"line {i}: :::lab needs a path like lessons/lesson{nn}/name.py, got {arg!r}")
+                if stack:
+                    rep.err(where, f"line {i}: :::lab may not be nested")
+            elif kind == "reveal" and not arg:
+                rep.err(where, f"line {i}: :::reveal needs a button label, e.g. ':::reveal Drill answers'")
+            elif kind in ("hint", "placeholder") and arg:
+                rep.err(where, f"line {i}: :::{kind} takes no argument")
+            if kind in ("reveal", "hint", "placeholder") and stack and stack[-1][0] != "lab":
+                rep.err(where, f"line {i}: :::{kind} may only be nested inside :::lab")
+            if kind == "placeholder":
+                placeholders += 1
+            if kind == "reveal" and answer_key_line and not stack:
+                reveal_in_answer_key += 1
+            stack.append((kind, i))
+            continue
+        if line.startswith(":::"):
+            rep.err(where, f"line {i}: malformed directive {line!r}")
+            continue
+        if answer_key_line and not stack and line:
+            answer_key_outside.append(i)
+
+    if in_fence:
+        rep.err(where, f"code fence opened on line {fence_open_line} is never closed")
+    for kind, ln in stack:
+        rep.err(where, f":::{kind} opened on line {ln} is never closed")
+
+    names = [h for h, _ in h2s]
+    if names != H2_ORDER:
+        rep.err(where, f"level-2 headings must be exactly {H2_ORDER} in order; found {names}")
+    if problem_markers.count("practice") != 1:
+        rep.err(where, "needs exactly one ':::problems practice' line (under ## Practice problems)")
+    has_bonus = any(p.get("section") == "bonus" for p in problems)
+    if problem_markers.count("bonus") > 1 or (has_bonus and problem_markers.count("bonus") != 1):
+        rep.err(where, "bonus problems exist, so exactly one ':::problems bonus' line is required")
+    if not has_bonus and "bonus" in problem_markers:
+        rep.err(where, "':::problems bonus' is present but problems.json has no bonus problems")
+    if not labs:
+        rep.err(where, "needs at least one :::lab block under ## Lab")
+    if answer_key_line is None:
+        pass
+    else:
+        if reveal_in_answer_key == 0:
+            rep.err(where, "## Answer key must contain :::reveal blocks")
+        if answer_key_outside:
+            rep.err(where, f"everything under ## Answer key must be inside :::reveal blocks (stray lines: {answer_key_outside[:5]})")
+    # sections must appear under the right heading
+    sec_of_line = {}
+    for idx, (h, ln) in enumerate(h2s):
+        end = h2s[idx + 1][1] if idx + 1 < len(h2s) else len(lines) + 1
+        sec_of_line[h] = (ln, end)
+    if "Practice problems" in sec_of_line:
+        a, b = sec_of_line["Practice problems"]
+        if not any(PROBLEMS_RE.match(l.strip()) and "practice" in l for l in lines[a:b - 1]):
+            rep.err(where, "':::problems practice' must be under ## Practice problems")
+    if "Lab" in sec_of_line:
+        a, b = sec_of_line["Lab"]
+        if not any(l.strip().startswith(":::lab ") for l in lines[a:b - 1]):
+            rep.err(where, ":::lab must be under ## Lab")
+    if placeholders:
+        rep.warn(where, f"{placeholders} :::placeholder block(s) (content still missing)")
+    return placeholders
+
+
+# ---------------------------------------------------------- problems.json rules
+def check_problems(nn: str, data, rep: Report, seen_ids: set) -> list:
+    where = f"lesson{nn}/problems.json"
+    if not isinstance(data, dict) or set(data) != {"lesson", "problems"}:
+        rep.err(where, 'top level must be {"lesson": N, "problems": [...]}')
+        return []
+    if data["lesson"] != int(nn):
+        rep.err(where, f'"lesson" must be {int(nn)}')
+    probs = data["problems"]
+    if not isinstance(probs, list):
+        rep.err(where, '"problems" must be a list')
+        return []
+    good = []
+    for k, p in enumerate(probs):
+        w = f"{where} problem #{k + 1}"
+        if not isinstance(p, dict):
+            rep.err(w, "must be an object")
+            continue
+        missing = REQUIRED_PROBLEM_KEYS - set(p)
+        extra = set(p) - PROBLEM_KEYS
+        if missing:
+            rep.err(w, f"missing keys {sorted(missing)}")
+            continue
+        if extra:
+            rep.err(w, f"unknown keys {sorted(extra)}")
+        pid = p["id"]
+        w = f"{where} [{pid}]"
+        m = ID_RE.match(str(pid))
+        if not m or m.group(1) != nn:
+            rep.err(w, f"id must look like l{nn}-short-name (lowercase, digits, hyphens)")
+        if pid in seen_ids:
+            rep.err(w, "duplicate id")
+        seen_ids.add(pid)
+        for key in ("title", "spec", "starter"):
+            if not isinstance(p[key], str) or not p[key].strip():
+                rep.err(w, f'"{key}" must be a non-empty string')
+        if p["section"] not in ("practice", "bonus"):
+            rep.err(w, '"section" must be "practice" or "bonus"')
+        if "hint" in p and (not isinstance(p["hint"], str) or not p["hint"].strip()):
+            rep.err(w, '"hint" must be one non-empty string (at most one hint per problem)')
+        pk = p.get("packages", [])
+        if not isinstance(pk, list) or not set(pk) <= ALLOWED_PACKAGES:
+            rep.err(w, f'"packages" must be a list drawn from {sorted(ALLOWED_PACKAGES)}')
+        fl = p.get("files", {})
+        if not isinstance(fl, dict) or not all(isinstance(a, str) and isinstance(b, str) for a, b in fl.items()):
+            rep.err(w, '"files" must map file names to text')
+        if "hide_expected" in p and not isinstance(p["hide_expected"], bool):
+            rep.err(w, '"hide_expected" must be true or false')
+        try:
+            compile(p["starter"], "<starter>", "exec")
+        except SyntaxError as exc:
+            rep.err(w, f"starter code has a syntax error: {exc}")
+        tests = p["tests"]
+        if not isinstance(tests, list) or not tests:
+            rep.err(w, '"tests" must be a non-empty list')
+            continue
+        ok_tests = True
+        for j, t in enumerate(tests):
+            tw = f"{w} test #{j + 1}"
+            if not isinstance(t, dict):
+                rep.err(tw, "must be an object")
+                ok_tests = False
+                continue
+            extra = set(t) - TEST_KEYS
+            if extra:
+                rep.err(tw, f"unknown keys {sorted(extra)}")
+            if not ({"expected", "raises", "stdout"} & set(t)):
+                rep.err(tw, 'needs "expected", "raises" or "stdout"')
+                ok_tests = False
+            if "call" not in t and ({"expected", "raises"} & set(t)):
+                rep.err(tw, '"expected"/"raises" need a "call"')
+                ok_tests = False
+            if "raises" in t and "expected" in t:
+                rep.err(tw, 'use "raises" or "expected", not both')
+            if "call" in t:
+                try:
+                    compile(t["call"], "<call>", "eval")
+                except SyntaxError as exc:
+                    rep.err(tw, f'"call" is not a valid expression: {exc}')
+                    ok_tests = False
+            if "expected" in t:
+                sys.path.insert(0, str(CHECKER_DIR))
+                import checker  # noqa: PLC0415
+
+                try:
+                    eval(t["expected"], dict(checker.EXPECTED_GLOBALS))
+                except Exception as exc:  # noqa: BLE001
+                    rep.err(tw, f'"expected" must be a Python literal (or Decimal(...)): {exc}')
+                    ok_tests = False
+            for key in ("stdout", "raises", "name"):
+                if key in t and not isinstance(t[key], str):
+                    rep.err(tw, f'"{key}" must be a string')
+        if ok_tests:
+            good.append(p)
+    practice = sum(1 for p in probs if isinstance(p, dict) and p.get("section") == "practice")
+    bonus = sum(1 for p in probs if isinstance(p, dict) and p.get("section") == "bonus")
+    if not 4 <= practice <= 5:
+        rep.err(where, f"needs 4 or 5 practice problems, found {practice}")
+    if bonus > 2:
+        rep.err(where, f"at most 2 bonus problems, found {bonus}")
+    return good
+
+
+def run_problem_tests(nn: str, problems: list, rep: Report, solutions: Path | None, counts: dict):
+    for p in problems:
+        w = f"lesson{nn}/problems.json [{p['id']}]"
+        res = run_check(p["starter"], p["tests"], p.get("files"), p.get("packages", []))
+        if res.get("timeout"):
+            rep.err(w, "starter code timed out")
+            continue
+        if res.get("crash"):
+            rep.err(w, f"checker crashed on starter: {res['crash']}")
+            continue
+        if res["passed"]:
+            rep.err(w, "all tests PASS on the starter code; the tests can't tell a stub from a solution")
+        for t, r in zip(p["tests"], res["results"]):
+            if r["passed"] and not t.get("passes_on_stub"):
+                rep.err(w, f"test {r['name']!r} passes on the starter code (fix it, or mark \"passes_on_stub\": true)")
+        if solutions:
+            sol = solutions / f"lesson{nn}" / f"{p['id']}.py"
+            if not sol.exists():
+                counts["missing_solution"].append(p["id"])
+                continue
+            res = run_check(sol.read_text(), p["tests"], p.get("files"), p.get("packages", []))
+            if res.get("timeout") or res.get("crash") or not res["passed"]:
+                detail = res.get("crash") or ("timeout" if res.get("timeout") else
+                                              [(r["name"], r["expected"], r["actual"], r["message"]) for r in res["results"] if not r["passed"]] or res.get("error"))
+                rep.err(w, f"private solution FAILS: {detail}")
+            else:
+                counts["verified"] += 1
+
+
+# ------------------------------------------------------------------------ main
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("lessons", nargs="*", type=int, help="only these lesson numbers")
+    ap.add_argument("--solutions", type=Path, help="folder with lessonNN/<problem-id>.py private solutions")
+    ap.add_argument("--no-run", action="store_true", help="skip running tests (structure checks only)")
+    args = ap.parse_args(argv)
+    rep = Report()
+
+    try:
+        index = json.loads((CONTENT / "index.json").read_text())
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR content/index.json: {exc}")
+        return 1
+    lessons = index.get("lessons") if isinstance(index, dict) else None
+    if not isinstance(lessons, list) or [l.get("n") for l in lessons] != list(range(1, TOTAL_LESSONS + 1)):
+        rep.err("content/index.json", f'"lessons" must list n = 1..{TOTAL_LESSONS} in order')
+        lessons = lessons if isinstance(lessons, list) else []
+    for l in lessons:
+        if set(l) != {"n", "title", "phase", "available"} or not isinstance(l.get("available"), bool) \
+                or not isinstance(l.get("title"), str) or not isinstance(l.get("phase"), str):
+            rep.err("content/index.json", f"lesson entry {l} must have exactly n, title, phase, available(bool)")
+
+    seen_ids: set = set()
+    counts = {"verified": 0, "missing_solution": []}
+    placeholder_lessons = []
+    checked = 0
+    for meta in lessons:
+        n = meta.get("n")
+        nn = f"{n:02d}" if isinstance(n, int) else "??"
+        folder = CONTENT / f"lesson{nn}"
+        if not meta.get("available"):
+            continue
+        if args.lessons and n not in args.lessons:
+            # still collect ids for duplicate detection
+            pj = folder / "problems.json"
+            if pj.exists():
+                try:
+                    seen_ids.update(p.get("id") for p in json.loads(pj.read_text()).get("problems", []))
+                except Exception:  # noqa: BLE001
+                    pass
+            continue
+        if not folder.is_dir():
+            rep.err(f"lesson{nn}", "marked available in index.json but the folder is missing")
+            continue
+        checked += 1
+        try:
+            data = json.loads((folder / "problems.json").read_text())
+        except FileNotFoundError:
+            rep.err(f"lesson{nn}", "problems.json is missing")
+            data = None
+        except json.JSONDecodeError as exc:
+            rep.err(f"lesson{nn}/problems.json", f"invalid JSON: {exc}")
+            data = None
+        problems = check_problems(nn, data, rep, seen_ids) if data is not None else []
+        try:
+            text = (folder / "lesson.md").read_text()
+        except FileNotFoundError:
+            rep.err(f"lesson{nn}", "lesson.md is missing")
+            continue
+        if check_lesson_md(nn, text, meta, data.get("problems", []) if isinstance(data, dict) else [], rep):
+            placeholder_lessons.append(n)
+        if not args.no_run:
+            run_problem_tests(nn, problems, rep, args.solutions, counts)
+
+    for folder in sorted(CONTENT.glob("lesson*")):
+        m = re.fullmatch(r"lesson(\d\d)", folder.name)
+        if not m or not any(l.get("n") == int(m.group(1)) and l.get("available") for l in lessons):
+            rep.warn(folder.name, "folder exists but is not an available lesson in index.json")
+
+    for w in rep.warnings:
+        print("WARN ", w)
+    for e in rep.errors:
+        print("ERROR", e)
+    summary = f"{checked} lesson(s) checked, {len(rep.errors)} error(s), {len(rep.warnings)} warning(s)"
+    if placeholder_lessons:
+        summary += f"; placeholders in lessons {placeholder_lessons}"
+    if args.solutions:
+        summary += f"; {counts['verified']} problem(s) verified against private solutions"
+        if counts["missing_solution"]:
+            summary += f"; no solution for {counts['missing_solution']}"
+    print(summary)
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--_child":
+        _child(sys.argv[2])
+    else:
+        sys.exit(main())

@@ -1,0 +1,181 @@
+{
+  "lesson": 4,
+  "problems": [
+    {
+      "id": "l04-clean-symbol",
+      "title": "Clean a ticker",
+      "section": "practice",
+      "spec": "Write `clean_symbol(raw)`: return the ticker with the spaces at both ends removed, in uppercase.\n\n```python\nclean_symbol(\"  aapl \")   # 'AAPL'\nclean_symbol(\"Msft\")      # 'MSFT'\n```",
+      "starter": "def clean_symbol(raw):\n    ...\n",
+      "hint": "String methods return a new string, and you can chain them: `raw.strip().upper()` reads left to right.",
+      "tests": [
+        {
+          "call": "clean_symbol(\"  aapl \")",
+          "expected": "'AAPL'"
+        },
+        {
+          "call": "clean_symbol(\"Msft\")",
+          "expected": "'MSFT'"
+        },
+        {
+          "call": "clean_symbol(\"NVDA\")",
+          "expected": "'NVDA'"
+        }
+      ]
+    },
+    {
+      "id": "l04-running-max",
+      "title": "Running maximum",
+      "section": "practice",
+      "spec": "Write `running_max(prices)`: return a **new** list where item `i` is the highest price seen up to and including index `i`.\n\n```python\nrunning_max([100, 102, 101, 105, 103])  # [100, 102, 102, 105, 105]\nrunning_max([50])                        # [50]\nrunning_max([])                          # []\n```",
+      "starter": "def running_max(prices):\n    ...\n",
+      "hint": "Start with an empty list `out`. Keep a variable `best` holding the highest price so far, and append `best` on every pass of the loop. Handle the empty list first.",
+      "tests": [
+        {
+          "call": "running_max([100, 102, 101, 105, 103])",
+          "expected": "[100, 102, 102, 105, 105]"
+        },
+        {
+          "call": "running_max([50])",
+          "expected": "[50]"
+        },
+        {
+          "call": "running_max([])",
+          "expected": "[]"
+        },
+        {
+          "call": "running_max([5, 4, 3])",
+          "expected": "[5, 5, 5]"
+        }
+      ]
+    },
+    {
+      "id": "l04-predict-aliasing",
+      "title": "Predict, then run: aliasing",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "For each snippet, **predict** the value asked for, without running it. Write your prediction as a Python value in place of `...` (a list like `[1, 2]`, a string like `'abc'`, or `None`). Then press Check. If you miss one, run the snippet with `print` and work out why.",
+      "starter": "# Snippet 1\n#   a = [10, 20, 30]\n#   b = a\n#   b[0] = 99\n# What is a?\np1 = ...\n\n# Snippet 2\n#   a = [10, 20, 30]\n#   c = a.copy()\n#   c.append(40)\n# What is a?\np2 = ...\n\n# Snippet 3\n#   s = \"TSLA\"\n#   t = s.lower()\n# What is s?\np3 = ...\n\n# Snippet 4\n#   x = [1, 2]\n#   y = x.append(3)\n# What is y?\np4 = ...\n\n# Snippet 5\n#   prices = [100, 101, 102, 103]\n#   recent = prices[1:3]\n#   recent[0] = 0\n# What is prices?\np5 = ...\n",
+      "tests": [
+        {
+          "name": "Snippet 1",
+          "call": "p1",
+          "expected": "[99, 20, 30]"
+        },
+        {
+          "name": "Snippet 2",
+          "call": "p2",
+          "expected": "[10, 20, 30]"
+        },
+        {
+          "name": "Snippet 3",
+          "call": "p3",
+          "expected": "'TSLA'"
+        },
+        {
+          "name": "Snippet 4",
+          "call": "p4",
+          "expected": "None"
+        },
+        {
+          "name": "Snippet 5",
+          "call": "p5",
+          "expected": "[100, 101, 102, 103]"
+        }
+      ]
+    },
+    {
+      "id": "l04-vwap-fills",
+      "title": "VWAP of a list of fills",
+      "section": "practice",
+      "spec": "`fills` is a list of `[qty, price]` lists. Write `vwap(fills)`: return the volume-weighted average price, `sum(qty * price) / sum(qty)`. Return `None` if `fills` is empty.\n\n```python\nvwap([[100, 10.0], [300, 12.0]])      # 11.5\nvwap([[200, 189.50], [200, 190.50]])  # 190.0\nvwap([])                              # None\n```",
+      "starter": "def vwap(fills):\n    ...\n",
+      "hint": "Loop with `for fill in fills:` and keep two running totals. `fill[0]` is the qty and `fill[1]` is the price. Put the empty-list guard clause first.",
+      "tests": [
+        {
+          "call": "vwap([[100, 10.0], [300, 12.0]])",
+          "expected": "11.5"
+        },
+        {
+          "call": "vwap([[200, 189.50], [200, 190.50]])",
+          "expected": "190.0"
+        },
+        {
+          "call": "vwap([[50, 99.0]])",
+          "expected": "99.0"
+        },
+        {
+          "call": "vwap([])",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l04-fix-add-fill",
+      "title": "Find and fix the bug",
+      "section": "practice",
+      "spec": "This function is meant to start a **new** book each time it is called without one. It doesn't. Run it to see the bug, then fix it so the two calls below give `['BUY 10 AAPL']` and then `['SELL 5 MSFT']`. Keep the name and the two parameters.",
+      "starter": "def add_fill(fill, book=[]):\n    book.append(fill)\n    return book\n\n\nprint(add_fill(\"BUY 10 AAPL\"))\nprint(add_fill(\"SELL 5 MSFT\"))\n",
+      "hint": "A default value is made once, when `def` runs. Use `book=None`, and create the list inside the function when `book is None`.",
+      "tests": [
+        {
+          "name": "program output",
+          "stdout": "['BUY 10 AAPL']\n['SELL 5 MSFT']\n"
+        },
+        {
+          "call": "add_fill(\"X\")",
+          "expected": "['X']"
+        },
+        {
+          "call": "add_fill(\"Y\", [\"X\"])",
+          "expected": "['X', 'Y']",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l04-format-order",
+      "title": "Format an order",
+      "section": "bonus",
+      "spec": "The reverse of the lab. Write `format_order(order)`, where `order` is `[side, qty, symbol, price]`. Return the text with the price to 2 decimals.\n\n```python\nformat_order(['BUY', 100, 'AAPL', 189.5])    # 'BUY 100 AAPL @ 189.50'\nformat_order(['SELL', 50, 'MSFT', 410.25])   # 'SELL 50 MSFT @ 410.25'\n```",
+      "starter": "def format_order(order):\n    ...\n",
+      "tests": [
+        {
+          "call": "format_order(['BUY', 100, 'AAPL', 189.5])",
+          "expected": "'BUY 100 AAPL @ 189.50'"
+        },
+        {
+          "call": "format_order(['SELL', 50, 'MSFT', 410.25])",
+          "expected": "'SELL 50 MSFT @ 410.25'"
+        },
+        {
+          "call": "format_order(['BUY', 1, 'X', 3])",
+          "expected": "'BUY 1 X @ 3.00'"
+        }
+      ]
+    },
+    {
+      "id": "l04-max-drawdown",
+      "title": "Maximum drawdown",
+      "section": "bonus",
+      "spec": "Write `max_drawdown(prices)`: the largest drop from an earlier peak to a later price. Return `0` if the price never falls.\n\n```python\nmax_drawdown([100, 110, 104, 120, 90, 95])  # 30\nmax_drawdown([100, 101, 102])               # 0\n```",
+      "starter": "def max_drawdown(prices):\n    ...\n",
+      "hint": "Track the running peak as in `running_max`. At each price, `peak - price` is the current drawdown; keep the biggest one.",
+      "tests": [
+        {
+          "call": "max_drawdown([100, 110, 104, 120, 90, 95])",
+          "expected": "30"
+        },
+        {
+          "call": "max_drawdown([100, 101, 102])",
+          "expected": "0"
+        },
+        {
+          "call": "max_drawdown([50, 40, 45, 30, 60, 20])",
+          "expected": "40"
+        }
+      ]
+    }
+  ]
+}

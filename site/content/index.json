@@ -1,0 +1,244 @@
+{
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Setup, how Python runs, types",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 2,
+      "title": "Control flow",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 3,
+      "title": "Functions",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 4,
+      "title": "Strings and lists",
+      "phase": "Phase 1 · Python",
+      "available": true
+    },
+    {
+      "n": 5,
+      "title": "Dicts, sets, tuples",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 6,
+      "title": "Files, errors, modules",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 7,
+      "title": "Higher-order functions, recursion",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 8,
+      "title": "Classes and dataclasses",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 9,
+      "title": "Tooling + Checkpoint 1",
+      "phase": "Phase 1 · Python",
+      "available": false
+    },
+    {
+      "n": 10,
+      "title": "Complexity and Big-O",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 11,
+      "title": "Lists, stacks, queues, hash tables",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 12,
+      "title": "Sorting, binary search, bisect",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 13,
+      "title": "Heaps and the order book",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 14,
+      "title": "Graphs and currency arbitrage",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 15,
+      "title": "Generators, event loops, asyncio",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 16,
+      "title": "Checkpoint 2: matching engine",
+      "phase": "Phase 2 · CS for trading systems",
+      "available": false
+    },
+    {
+      "n": 17,
+      "title": "NumPy and vectorization",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 18,
+      "title": "Linear algebra and regression",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 19,
+      "title": "pandas I",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 20,
+      "title": "pandas II and plotting",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 21,
+      "title": "Probability I: expected value, conditioning, Bayes",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 22,
+      "title": "Probability II: distributions, variance, order statistics",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 23,
+      "title": "Statistics: CLT, intervals, tests, bootstrap",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 24,
+      "title": "Checkpoint 3: timed research challenge",
+      "phase": "Phase 3 · Data, probability, statistics",
+      "available": false
+    },
+    {
+      "n": 25,
+      "title": "Market microstructure",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 26,
+      "title": "Market making I: fair value and quoting",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 27,
+      "title": "Market making II: inventory and adverse selection",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 28,
+      "title": "Betting, sizing, game theory, auctions",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 29,
+      "title": "Options I: payoffs, parity, no-arbitrage bounds",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 30,
+      "title": "Options II: Black-Scholes, Greeks, hedging",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 31,
+      "title": "Arbitrage: ETFs, baskets, pairs",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 32,
+      "title": "Checkpoint 4: live market-making game",
+      "phase": "Phase 4 · Trading theory",
+      "available": false
+    },
+    {
+      "n": 33,
+      "title": "Simulated exchange and bot framework",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 34,
+      "title": "Market-making bot v1",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 35,
+      "title": "Bot v2: informed flow, limits, risk",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 36,
+      "title": "Backtesting honestly and quick signal research",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 37,
+      "title": "Regression and ML for research rounds",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 38,
+      "title": "Mock research challenge 2",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 39,
+      "title": "Options and arbitrage case practice",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    },
+    {
+      "n": 40,
+      "title": "Full mock competition + review",
+      "phase": "Phase 5 · Competition build and mocks",
+      "available": false
+    }
+  ]
+}
