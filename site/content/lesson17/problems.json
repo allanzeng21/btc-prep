@@ -1,0 +1,191 @@
+{
+  "lesson": 17,
+  "problems": [
+    {
+      "id": "l17-broadcast-shapes",
+      "title": "Five broadcasting shape puzzles",
+      "section": "practice",
+      "hide_expected": true,
+      "packages": [
+        "numpy"
+      ],
+      "spec": "For each pair of shapes combined with `+`, write the result's shape as a tuple, e.g. `(3, 4)`, or the string `\"error\"` if they don't broadcast. Work it out by the right-to-left rule before checking.\n\n- a: `(3, 1)` and `(1, 4)`\n- b: `(5,)` and `(5, 1)`\n- c: `(2, 3)` and `(3,)`\n- d: `(2, 3)` and `(2,)`\n- e: `(4, 1, 3)` and `(2, 1)`",
+      "starter": "a = ...\nb = ...\nc = ...\nd = ...\ne = ...\n",
+      "tests": [
+        {
+          "name": "a",
+          "call": "a",
+          "expected": "(3, 4)"
+        },
+        {
+          "name": "b",
+          "call": "b",
+          "expected": "(5, 5)"
+        },
+        {
+          "name": "c",
+          "call": "c",
+          "expected": "(2, 3)"
+        },
+        {
+          "name": "d",
+          "call": "d",
+          "expected": "'error'"
+        },
+        {
+          "name": "e",
+          "call": "e",
+          "expected": "(4, 2, 3)"
+        }
+      ]
+    },
+    {
+      "id": "l17-zscore",
+      "title": "z-score every column without a loop",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `zscore(X)`: `X` is a 2-D array (rows are days, columns are stocks). Return an array of the same shape where each column has its mean subtracted and is divided by its standard deviation (`np.std`'s default). No loops: use `axis=0` and broadcasting.\n\n```python\nzscore(np.array([[1.0, 2.0], [3.0, 6.0]]))\n# array([[-1., -1.],\n#        [ 1.,  1.]])\n```",
+      "starter": "import numpy as np\n\n\ndef zscore(X):\n    ...\n",
+      "tests": [
+        {
+          "call": "zscore(np.array([[1.0, 2.0], [3.0, 6.0]])).tolist()",
+          "expected": "[[-1.0, -1.0], [1.0, 1.0]]"
+        },
+        {
+          "call": "zscore(np.array([[1.0], [2.0], [3.0], [4.0]])).round(4).tolist()",
+          "expected": "[[-1.3416], [-0.4472], [0.4472], [1.3416]]"
+        },
+        {
+          "name": "each column has mean 0 and std 1",
+          "call": "(lambda Z: (bool(np.allclose(Z.mean(axis=0), 0)), bool(np.allclose(Z.std(axis=0), 1))))(zscore(np.arange(12.0).reshape(4, 3) ** 2))",
+          "expected": "(True, True)"
+        }
+      ]
+    },
+    {
+      "id": "l17-dice-sim",
+      "title": "Simulate three dice, vectorized",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `prob_at_least(k, n, seed)`: roll three dice `n` times with `np.random.default_rng(seed)` and return the fraction of games whose sum is at least `k`, as a float. One call to `rng.integers` with shape `(n, 3)`; no loops.\n\nThe exact answer for `k = 15` is 20/216 ≈ 0.0926; with 200,000 games your estimate should land within 0.005 of it.",
+      "starter": "import numpy as np\n\n\ndef prob_at_least(k, n, seed):\n    ...\n",
+      "hint": "`rolls = rng.integers(1, 7, size=(n, 3))`, then `float((rolls.sum(axis=1) >= k).mean())`.",
+      "tests": [
+        {
+          "name": "close to 20/216 for k = 15",
+          "call": "abs(prob_at_least(15, 200_000, seed=1) - 20 / 216) < 0.005",
+          "expected": "True"
+        },
+        {
+          "name": "k = 3 always happens",
+          "call": "prob_at_least(3, 1000, seed=2)",
+          "expected": "1.0"
+        },
+        {
+          "name": "k = 19 never happens",
+          "call": "prob_at_least(19, 1000, seed=3)",
+          "expected": "0.0"
+        },
+        {
+          "name": "same seed, same answer",
+          "call": "prob_at_least(12, 5000, seed=4) == prob_at_least(12, 5000, seed=4)",
+          "expected": "True",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l17-up-down",
+      "title": "Up days and down days with masks",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `up_down(returns)` for a 1-D array of daily returns. Return a tuple of three Python floats: `(average up-day return, average down-day return, fraction of up days)`. A day is up if its return is `> 0` and down if `< 0`; zero days count in the fraction's denominator but in neither average.\n\n```python\nup_down(np.array([0.02, -0.01, 0.0, 0.04, -0.03]))   # (0.03, -0.02, 0.4)\n```",
+      "starter": "import numpy as np\n\n\ndef up_down(returns):\n    ...\n",
+      "hint": "`returns[returns > 0].mean()` is the average up day. Wrap each result in `float(...)` to turn NumPy scalars into Python floats.",
+      "tests": [
+        {
+          "call": "up_down(np.array([0.02, -0.01, 0.0, 0.04, -0.03]))",
+          "expected": "(0.03, -0.02, 0.4)",
+          "tol": 1e-12
+        },
+        {
+          "call": "up_down(np.array([0.01, -0.01]))",
+          "expected": "(0.01, -0.01, 0.5)",
+          "tol": 1e-12
+        }
+      ]
+    },
+    {
+      "id": "l17-returns-matrix",
+      "title": "Returns for many stocks at once",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `returns_and_best(prices)`: `prices` is a `(days, stocks)` array. Return a tuple `(returns, best)` where `returns` is the `(days - 1, stocks)` array of simple returns and `best` is the **column index** (a Python int) of the stock with the highest total return from the first day to the last.\n\n```python\nP = np.array([[100.0, 50.0, 20.0], [110.0, 45.0, 21.0], [121.0, 60.0, 19.0]])\nreturns_and_best(P)[1]   # 0   (100 -> 121 is +21%, just beating 50 -> 60 at +20%)\n```",
+      "starter": "import numpy as np\n\n\ndef returns_and_best(prices):\n    ...\n",
+      "hint": "Total return per column is `prices[-1] / prices[0] - 1`; `np.argmax` gives the index of the largest. Wrap it in `int(...)`.",
+      "tests": [
+        {
+          "call": "returns_and_best(np.array([[100.0, 50.0, 20.0], [110.0, 45.0, 21.0], [121.0, 60.0, 19.0]]))[0].round(4).tolist()",
+          "expected": "[[0.1, -0.1, 0.05], [0.1, 0.3333, -0.0952]]"
+        },
+        {
+          "call": "returns_and_best(np.array([[100.0, 50.0, 20.0], [110.0, 45.0, 21.0], [121.0, 60.0, 19.0]]))[1]",
+          "expected": "0"
+        },
+        {
+          "call": "returns_and_best(np.array([[10.0, 10.0], [9.0, 12.0]]))[1]",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "l17-drawdown",
+      "title": "Max drawdown without a loop",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `max_drawdown(equity)`: the largest drop from a running peak, as a positive float, for a 1-D array of account values. `np.maximum.accumulate(equity)` gives the running peak at each day in one call.\n\n```python\nmax_drawdown(np.array([100.0, 120.0, 90.0, 130.0, 110.0]))   # 30.0\n```",
+      "starter": "import numpy as np\n\n\ndef max_drawdown(equity):\n    ...\n",
+      "tests": [
+        {
+          "call": "max_drawdown(np.array([100.0, 120.0, 90.0, 130.0, 110.0]))",
+          "expected": "30.0"
+        },
+        {
+          "call": "max_drawdown(np.array([1.0, 2.0, 3.0]))",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l17-cov-by-hand",
+      "title": "Covariance matrix by hand",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `cov_matrix(R)` for a `(days, stocks)` array of returns: center each column (subtract its mean), then return `Xc.T @ Xc / (days - 1)`. `@` is matrix multiplication. It should match `np.cov(R, rowvar=False)`.",
+      "starter": "import numpy as np\n\n\ndef cov_matrix(R):\n    ...\n",
+      "tests": [
+        {
+          "call": "cov_matrix(np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 7.0]])).round(6).tolist()",
+          "expected": "[[1.0, 2.5], [2.5, 6.333333]]"
+        },
+        {
+          "name": "matches np.cov",
+          "call": "bool(np.allclose(cov_matrix(np.arange(20.0).reshape(5, 4) ** 1.5), np.cov(np.arange(20.0).reshape(5, 4) ** 1.5, rowvar=False)))",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}
