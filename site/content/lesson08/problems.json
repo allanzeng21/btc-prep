@@ -1,0 +1,208 @@
+{
+  "lesson": 8,
+  "problems": [
+    {
+      "id": "l08-quote-class",
+      "title": "A Quote class",
+      "section": "practice",
+      "spec": "Write a class `Quote` with `__init__(self, bid, ask)` storing `bid` and `ask`, and two methods:\n\n- `mid()` returns `(bid + ask) / 2`\n- `spread()` returns `ask - bid`\n\n```python\nq = Quote(99.0, 101.0)\nq.bid       # 99.0\nq.mid()     # 100.0\nq.spread()  # 2.0\n```",
+      "starter": "class Quote:\n    ...\n",
+      "tests": [
+        {
+          "call": "Quote(99.0, 101.0).bid",
+          "expected": "99.0"
+        },
+        {
+          "call": "Quote(99.0, 101.0).mid()",
+          "expected": "100.0"
+        },
+        {
+          "call": "Quote(99.0, 101.0).spread()",
+          "expected": "2.0"
+        },
+        {
+          "call": "Quote(10.0, 10.5).mid()",
+          "expected": "10.25"
+        }
+      ]
+    },
+    {
+      "id": "l08-fill-dataclass",
+      "title": "A Fill dataclass with properties",
+      "section": "practice",
+      "spec": "Write a `@dataclass` called `Fill` with fields `side: str`, `qty: int`, `symbol: str`, `price: float`, plus two properties:\n\n- `notional`: `qty * price`\n- `signed_qty`: `qty` for `\"BUY\"`, `-qty` for `\"SELL\"`\n\n```python\nf = Fill(\"SELL\", 50, \"MSFT\", 410.0)\nf.notional     # 20500.0\nf.signed_qty   # -50\nf == Fill(\"SELL\", 50, \"MSFT\", 410.0)   # True\n```",
+      "starter": "from dataclasses import dataclass\n\n\n# your dataclass here\n",
+      "tests": [
+        {
+          "call": "Fill('SELL', 50, 'MSFT', 410.0).notional",
+          "expected": "20500.0"
+        },
+        {
+          "call": "Fill('SELL', 50, 'MSFT', 410.0).signed_qty",
+          "expected": "-50"
+        },
+        {
+          "call": "Fill('BUY', 7, 'X', 2.0).signed_qty",
+          "expected": "7"
+        },
+        {
+          "call": "Fill('SELL', 50, 'MSFT', 410.0) == Fill('SELL', 50, 'MSFT', 410.0)",
+          "expected": "True"
+        },
+        {
+          "call": "repr(Fill('BUY', 1, 'A', 2.5))",
+          "expected": "\"Fill(side='BUY', qty=1, symbol='A', price=2.5)\""
+        }
+      ]
+    },
+    {
+      "id": "l08-position-limit",
+      "title": "Enforce a position limit",
+      "section": "practice",
+      "spec": "Write a class `LimitedPosition` with `__init__(self, limit)`, a `qty` attribute starting at 0, and a method `trade(self, signed_qty)` that adds `signed_qty` to `qty` and returns the new `qty`, **unless** the result would be beyond the limit in either direction (`abs(new) > limit`). In that case, raise `ValueError` and leave `qty` unchanged.\n\n```python\np = LimitedPosition(100)\np.trade(60)     # 60\np.trade(30)     # 90\np.trade(20)     # ValueError (110 > 100); p.qty is still 90\np.trade(-190)   # -100\n```",
+      "starter": "class LimitedPosition:\n    ...\n",
+      "hint": "Compute `new = self.qty + signed_qty` first, check it, and only then assign `self.qty = new`.",
+      "tests": [
+        {
+          "call": "(lambda p: [p.trade(60), p.trade(30)])(LimitedPosition(100))",
+          "expected": "[60, 90]"
+        },
+        {
+          "name": "p = LimitedPosition(100); p.trade(90)",
+          "call": "(p := LimitedPosition(100)).trade(90)",
+          "expected": "90"
+        },
+        {
+          "name": "p.trade(20) is rejected",
+          "call": "p.trade(20)",
+          "raises": "ValueError"
+        },
+        {
+          "name": "p.qty after the rejected trade",
+          "call": "p.qty",
+          "expected": "90"
+        },
+        {
+          "name": "p.trade(-190)",
+          "call": "p.trade(-190)",
+          "expected": "-100"
+        }
+      ]
+    },
+    {
+      "id": "l08-money-repr",
+      "title": "Write __repr__ and __eq__ yourself",
+      "section": "practice",
+      "spec": "Without `@dataclass`, write a class `Money` that stores an integer number of `cents`, with:\n\n- `__repr__` returning text like `Money($1.50)` (dollars with 2 decimals)\n- `__eq__(self, other)` returning `True` when both have the same `cents`\n- `__add__(self, other)` returning a new `Money` with the cents added (this makes `a + b` work)\n\n```python\nrepr(Money(150))              # 'Money($1.50)'\nMoney(150) == Money(150)      # True\nMoney(150) + Money(275)       # Money($4.25)\n```",
+      "starter": "class Money:\n    ...\n",
+      "tests": [
+        {
+          "call": "repr(Money(150))",
+          "expected": "'Money($1.50)'"
+        },
+        {
+          "call": "repr(Money(123456))",
+          "expected": "'Money($1,234.56)'"
+        },
+        {
+          "call": "Money(150) == Money(150)",
+          "expected": "True"
+        },
+        {
+          "call": "Money(150) == Money(151)",
+          "expected": "False"
+        },
+        {
+          "call": "repr(Money(150) + Money(275))",
+          "expected": "'Money($4.25)'"
+        }
+      ]
+    },
+    {
+      "id": "l08-predict-classes",
+      "title": "Predict, then run: objects",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Given:\n\n```python\nclass P:\n    def __init__(self, x):\n        self.x = x\n\n@dataclass\nclass D:\n    x: int\n```\n\nPredict each value **without running it** and write it in place of `...`.",
+      "starter": "# P(1) == P(1)\np1 = ...\n\n# D(1) == D(1)\np2 = ...\n\n# a = P(1); b = a; b.x = 5; what is a.x?\np3 = ...\n\n# repr(D(3))   (write the exact string)\np4 = ...\n\n# a = D(1); b = D(1); b.x = 5; what is a.x?\np5 = ...\n",
+      "tests": [
+        {
+          "name": "P(1) == P(1)",
+          "call": "p1",
+          "expected": "False"
+        },
+        {
+          "name": "D(1) == D(1)",
+          "call": "p2",
+          "expected": "True"
+        },
+        {
+          "name": "alias then change",
+          "call": "p3",
+          "expected": "5"
+        },
+        {
+          "name": "repr(D(3))",
+          "call": "p4",
+          "expected": "'D(x=3)'"
+        },
+        {
+          "name": "separate objects",
+          "call": "p5",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "l08-side-enum",
+      "title": "An Enum for order side",
+      "section": "bonus",
+      "spec": "An **enum** is a fixed set of named constants, so a typo like `\"BYU\"` becomes an error instead of a silent bug. Write:\n\n```python\nfrom enum import Enum\n\nclass Side(Enum):\n    BUY = 1\n    SELL = -1\n```\n\nand a function `signed(side, qty)` returning `qty * side.value`. Also write `parse_side(text)` that returns `Side.BUY` or `Side.SELL` for `\"buy\"`/`\"sell\"` in any case (hint: `Side[text.upper()]` looks a member up by name).",
+      "starter": "from enum import Enum\n\n\n# Side, signed and parse_side here\n",
+      "tests": [
+        {
+          "call": "signed(Side.SELL, 40)",
+          "expected": "-40"
+        },
+        {
+          "call": "signed(Side.BUY, 7)",
+          "expected": "7"
+        },
+        {
+          "call": "parse_side('sell') is Side.SELL",
+          "expected": "True"
+        },
+        {
+          "call": "parse_side('BYU')",
+          "raises": "KeyError"
+        }
+      ]
+    },
+    {
+      "id": "l08-book-composition",
+      "title": "A tiny book by composition",
+      "section": "bonus",
+      "spec": "Write a class `BidBook` that **contains** a list of bid prices (don't inherit from `list`). Methods:\n\n- `add(price)` stores a bid\n- `best()` returns the highest bid, or `None` if empty\n- `__len__(self)` returns how many bids are stored (this makes `len(book)` work)\n\n```python\nb = BidBook()\nb.best()    # None\nb.add(99.5); b.add(100.0); b.add(99.0)\nb.best()    # 100.0\nlen(b)      # 3\n```",
+      "starter": "class BidBook:\n    ...\n",
+      "tests": [
+        {
+          "call": "BidBook().best()",
+          "expected": "None"
+        },
+        {
+          "call": "(lambda b: (b.add(99.5), b.add(100.0), b.add(99.0), b.best())[3])(BidBook())",
+          "expected": "100.0"
+        },
+        {
+          "call": "(lambda b: (b.add(1.0), b.add(2.0), len(b))[2])(BidBook())",
+          "expected": "2"
+        },
+        {
+          "call": "isinstance(BidBook(), list)",
+          "expected": "False",
+          "passes_on_stub": true
+        }
+      ]
+    }
+  ]
+}

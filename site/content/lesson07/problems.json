@@ -1,0 +1,143 @@
+{
+  "lesson": 7,
+  "problems": [
+    {
+      "id": "l07-sort-by-notional",
+      "title": "Sort fills by notional",
+      "section": "practice",
+      "spec": "Fills are tuples `(side, qty, symbol, price)`. Write `by_notional(fills)` that returns a **new** list sorted by `qty * price`, largest first. Use `sorted` with `key=` and a lambda.\n\n```python\nby_notional([(\"BUY\", 10, \"A\", 5.0), (\"SELL\", 1, \"B\", 100.0), (\"BUY\", 2, \"C\", 1.0)])\n# [('SELL', 1, 'B', 100.0), ('BUY', 10, 'A', 5.0), ('BUY', 2, 'C', 1.0)]\n```",
+      "starter": "def by_notional(fills):\n    ...\n",
+      "tests": [
+        {
+          "call": "by_notional([('BUY', 10, 'A', 5.0), ('SELL', 1, 'B', 100.0), ('BUY', 2, 'C', 1.0)])",
+          "expected": "[('SELL', 1, 'B', 100.0), ('BUY', 10, 'A', 5.0), ('BUY', 2, 'C', 1.0)]"
+        },
+        {
+          "call": "by_notional([])",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l07-returns-comprehension",
+      "title": "Returns with a comprehension",
+      "section": "practice",
+      "spec": "Write `simple_returns(prices)` that returns the list of period returns `prices[i] / prices[i - 1] - 1` for `i` from 1 to the end, **using one list comprehension**.\n\n```python\nsimple_returns([100, 110, 99])   # [0.10000000000000009, -0.09999999999999998]  (≈ [0.1, -0.1])\nsimple_returns([100])            # []\n```",
+      "starter": "def simple_returns(prices):\n    ...\n",
+      "hint": "`[... for i in range(1, len(prices))]`",
+      "tests": [
+        {
+          "call": "simple_returns([100, 110, 99])",
+          "expected": "[0.10000000000000009, -0.09999999999999998]"
+        },
+        {
+          "call": "simple_returns([50, 50, 75, 60])",
+          "expected": "[0.0, 0.5, -0.19999999999999996]"
+        },
+        {
+          "call": "simple_returns([100])",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l07-pnl-tracker",
+      "title": "A closure that tracks running P&L",
+      "section": "practice",
+      "spec": "Write `make_tracker()` that returns a function `add(pnl)`. Each call to `add` adds `pnl` to a running total and **returns the new total**. Each tracker has its own total.\n\n```python\nadd = make_tracker()\nadd(100)    # 100\nadd(-30)    # 70\nother = make_tracker()\nother(5)    # 5   (separate total)\n```",
+      "starter": "def make_tracker():\n    ...\n",
+      "hint": "Inside `make_tracker`, set `total = 0`, define `add` inside it with `nonlocal total`, and `return add` (no parentheses).",
+      "tests": [
+        {
+          "call": "(lambda add: [add(100), add(-30), add(5)])(make_tracker())",
+          "expected": "[100, 70, 75]"
+        },
+        {
+          "call": "(lambda a, b: [a(10), b(1), a(10), b(1)])(make_tracker(), make_tracker())",
+          "expected": "[10, 1, 20, 2]"
+        }
+      ]
+    },
+    {
+      "id": "l07-nested-sum",
+      "title": "Recursive sum of a nested list",
+      "section": "practice",
+      "spec": "Write `nested_sum(items)` that adds up every number in a list whose items may themselves be lists, nested to any depth. Use recursion and `isinstance(x, list)`.\n\n```python\nnested_sum([1, [2, 3], [[4], 5]])   # 15\nnested_sum([])                      # 0\n```",
+      "starter": "def nested_sum(items):\n    ...\n",
+      "hint": "Loop over the items: if an item is a list, add `nested_sum(item)`; otherwise add the item itself.",
+      "tests": [
+        {
+          "call": "nested_sum([1, [2, 3], [[4], 5]])",
+          "expected": "15"
+        },
+        {
+          "call": "nested_sum([[[[10]]], -3])",
+          "expected": "7"
+        },
+        {
+          "call": "nested_sum([])",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l07-count-if",
+      "title": "Pass a function in",
+      "section": "practice",
+      "spec": "Write `count_if(items, test)`: return how many items make `test(item)` true. `test` is a function you're given.\n\n```python\ncount_if([5, -2, 7, 0], lambda x: x > 0)            # 2\ncount_if([\"AAPL\", \"MU\", \"GOOGL\"], lambda s: len(s) <= 4)   # 2\n```",
+      "starter": "def count_if(items, test):\n    ...\n",
+      "tests": [
+        {
+          "call": "count_if([5, -2, 7, 0], lambda x: x > 0)",
+          "expected": "2"
+        },
+        {
+          "call": "count_if(['AAPL', 'MU', 'GOOGL'], lambda s: len(s) <= 4)",
+          "expected": "2"
+        },
+        {
+          "call": "count_if([], lambda x: True)",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l07-stairs",
+      "title": "Paths with a cache",
+      "section": "bonus",
+      "spec": "A price moves up 1 tick or up 2 ticks at each step. Write `paths(n)`: the number of different step sequences that move it up exactly `n` ticks. Use recursion with `@lru_cache` so `paths(80)` is instant.\n\n```python\npaths(1)   # 1\npaths(4)   # 5\n```",
+      "starter": "from functools import lru_cache\n\n\ndef paths(n):\n    ...\n",
+      "tests": [
+        {
+          "call": "paths(1)",
+          "expected": "1"
+        },
+        {
+          "call": "paths(4)",
+          "expected": "5"
+        },
+        {
+          "call": "paths(80)",
+          "expected": "37889062373143906"
+        }
+      ]
+    },
+    {
+      "id": "l07-compose",
+      "title": "Compose two functions",
+      "section": "bonus",
+      "spec": "Write `compose(f, g)` returning a new function `h` with `h(x) == f(g(x))`.\n\n```python\nto_bps = lambda r: r * 10000\npct = lambda x: x / 100\ncompose(to_bps, pct)(0.25)   # 25.0  (0.25% is 25 bps)\n```",
+      "starter": "def compose(f, g):\n    ...\n",
+      "tests": [
+        {
+          "call": "compose(lambda r: r * 10000, lambda x: x / 100)(0.25)",
+          "expected": "25.0"
+        },
+        {
+          "call": "compose(len, str.strip)('  abc ')",
+          "expected": "3"
+        }
+      ]
+    }
+  ]
+}

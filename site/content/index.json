@@ -40,13 +40,13 @@
       "n": 7,
       "title": "Higher-order functions, recursion",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 8,
       "title": "Classes and dataclasses",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 9,
