@@ -1,0 +1,173 @@
+{
+  "lesson": 27,
+  "problems": [
+    {
+      "id": "l27-skew",
+      "title": "Skewed quotes with a position limit",
+      "section": "practice",
+      "spec": "Write `skewed_quote(fair, half, pos, skew, limit)`: center = `fair - skew * pos`; bid = center − half, ask = center + half, both rounded to 2 places. Position limit: if `pos >= limit`, don't quote a bid (use `None`); if `pos <= -limit`, don't quote an ask. Return `(bid, ask)`.\n\n```python\nskewed_quote(100, 0.5, -20, 0.05, 50)   # (100.5, 101.5)\nskewed_quote(100, 0.5, 50, 0.05, 50)    # (None, 98.0)\n```",
+      "starter": "def skewed_quote(fair, half, pos, skew, limit):\n    ...\n",
+      "tests": [
+        {
+          "name": "short: quotes move up",
+          "call": "skewed_quote(100, 0.5, -20, 0.05, 50)",
+          "expected": "(100.5, 101.5)"
+        },
+        {
+          "name": "flat",
+          "call": "skewed_quote(100, 0.5, 0, 0.05, 50)",
+          "expected": "(99.5, 100.5)"
+        },
+        {
+          "name": "at the long limit",
+          "call": "skewed_quote(100, 0.5, 50, 0.05, 50)",
+          "expected": "(None, 98.0)"
+        },
+        {
+          "name": "past the short limit",
+          "call": "skewed_quote(100, 0.5, -60, 0.05, 50)",
+          "expected": "(102.5, None)"
+        }
+      ]
+    },
+    {
+      "id": "l27-gm",
+      "title": "Glosten-Milgrom quotes",
+      "section": "practice",
+      "spec": "Generalize the worked example. The value is `low` with probability `1 - p_high` and `high` with probability `p_high`. A fraction `alpha` of traders are informed (they buy if the value is high, sell if low); the rest buy or sell 50/50. Write `gm_quotes(low, high, p_high, alpha)` returning `(bid, ask)` = (E[value | a sell], E[value | a buy]), each rounded to 4 places.\n\n```python\ngm_quotes(90, 110, 0.5, 0.3)   # (97.0, 103.0)\n```",
+      "starter": "def gm_quotes(low, high, p_high, alpha):\n    ...\n",
+      "hint": "P(buy | high) = α + (1 − α)/2 and P(buy | low) = (1 − α)/2. Then Bayes: P(high | buy) = P(buy | high)·p_high / P(buy). Sells are the mirror image.",
+      "tests": [
+        {
+          "call": "gm_quotes(90, 110, 0.5, 0.3)",
+          "expected": "(97.0, 103.0)"
+        },
+        {
+          "name": "no informed traders",
+          "call": "gm_quotes(90, 110, 0.5, 0.0)",
+          "expected": "(100.0, 100.0)"
+        },
+        {
+          "name": "lopsided prior",
+          "call": "gm_quotes(0, 100, 0.8, 0.5)",
+          "expected": "(57.1429, 92.3077)"
+        }
+      ]
+    },
+    {
+      "id": "l27-markout",
+      "title": "Markouts",
+      "section": "practice",
+      "spec": "`mids` is a list of mid prices, one per time step. `fills` is a list of `(t, my_side, price)` where `my_side` is `\"BUY\"` or `\"SELL\"` (**your** side). Write `avg_markout(fills, mids, h)`: for each fill whose `t + h` is inside `mids`, the markout is `mids[t + h] - price` for a buy and `price - mids[t + h]` for a sell. Return the average, rounded to 4 places, or `None` if no fill qualifies.\n\n```python\nmids = [100, 100.2, 100.5, 100.9, 101.0]\navg_markout([(0, 'SELL', 100.1), (1, 'SELL', 100.3)], mids, 2)   # -0.5\n```",
+      "starter": "def avg_markout(fills, mids, h):\n    ...\n",
+      "tests": [
+        {
+          "name": "sold into a rally",
+          "call": "avg_markout([(0, 'SELL', 100.1), (1, 'SELL', 100.3)], [100, 100.2, 100.5, 100.9, 101.0], 2)",
+          "expected": "-0.5"
+        },
+        {
+          "name": "good fills",
+          "call": "avg_markout([(0, 'BUY', 99.9), (2, 'SELL', 100.6)], [100, 100.1, 100.5, 100.2, 100.0], 1)",
+          "expected": "0.3"
+        },
+        {
+          "name": "skip fills past the end",
+          "call": "avg_markout([(0, 'BUY', 99.0), (3, 'BUY', 99.0)], [100, 100, 100, 100], 2)",
+          "expected": "1.0"
+        },
+        {
+          "name": "nothing qualifies",
+          "call": "avg_markout([(3, 'BUY', 99.0)], [100, 100, 100, 100], 2)",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l27-update-fair",
+      "title": "Learn from fills",
+      "section": "practice",
+      "spec": "Write `replay_fair(fair, fills, learn)`: start from `fair`. For each taker action in `fills` (`\"buy\"` = the taker bought from you, `\"sell\"` = the taker sold to you), move fair up by `learn` after a buy and down after a sell. Return the list of fair values **after** each fill, rounded to 2 places.\n\n```python\nreplay_fair(100, ['buy', 'buy', 'sell'], 0.15)   # [100.15, 100.3, 100.15]\n```",
+      "starter": "def replay_fair(fair, fills, learn):\n    ...\n",
+      "tests": [
+        {
+          "call": "replay_fair(100, ['buy', 'buy', 'sell'], 0.15)",
+          "expected": "[100.15, 100.3, 100.15]"
+        },
+        {
+          "call": "replay_fair(50, [], 1)",
+          "expected": "[]"
+        },
+        {
+          "call": "replay_fair(10, ['sell'] * 4, 0.25)",
+          "expected": "[9.75, 9.5, 9.25, 9.0]"
+        }
+      ]
+    },
+    {
+      "id": "l27-predict",
+      "title": "Predict: inventory and information",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. Fair 50, half-spread 1, skew 0.1 per unit, position +30. Your ask?\n2. Same, your bid?\n3. Glosten-Milgrom with values 90/110 (50/50) and α = 0.5: the ask?\n4. You've been filled on the bid 6 times in a row. True or False: the best response is to buy more because the price is cheap.\n5. You're short 10 at an average price of 101. The mid is now 103. Your unrealized P&L?",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. ask",
+          "call": "q1",
+          "expected": "48.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. bid",
+          "call": "q2",
+          "expected": "46.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. GM ask",
+          "call": "q3",
+          "expected": "105.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. buy more?",
+          "call": "q4",
+          "expected": "False"
+        },
+        {
+          "name": "5. unrealized P&L",
+          "call": "q5",
+          "expected": "-20.0",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l27-runs",
+      "title": "Spot runs in the flow",
+      "section": "bonus",
+      "spec": "Write `longest_run(sides)`: the length of the longest run of consecutive equal entries in `sides` (a list like `['buy', 'buy', 'sell', ...]`), and `run_alerts(sides, n)`: the indices at which a run reaches length `n` or more (every index from the n-th element of the run on).\n\n```python\nrun_alerts(['b', 'b', 'b', 's', 'b', 'b', 'b', 'b'], 3)   # [2, 6, 7]\n```",
+      "starter": "def longest_run(sides):\n    ...\n\n\ndef run_alerts(sides, n):\n    ...\n",
+      "tests": [
+        {
+          "call": "longest_run(['b', 'b', 'b', 's', 'b', 'b', 'b', 'b'])",
+          "expected": "4"
+        },
+        {
+          "call": "longest_run([])",
+          "expected": "0"
+        },
+        {
+          "call": "run_alerts(['b', 'b', 'b', 's', 'b', 'b', 'b', 'b'], 3)",
+          "expected": "[2, 6, 7]"
+        },
+        {
+          "call": "run_alerts(['b', 's', 'b', 's'], 2)",
+          "expected": "[]"
+        }
+      ]
+    }
+  ]
+}
