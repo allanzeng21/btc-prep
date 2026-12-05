@@ -1,0 +1,163 @@
+{
+  "lesson": 5,
+  "problems": [
+    {
+      "id": "l05-count-symbols",
+      "title": "Count trades per symbol",
+      "section": "practice",
+      "spec": "`fills` is a list of tuples `(side, qty, symbol, price)`. Write `count_symbols(fills)` that returns a dict mapping each symbol to how many fills it had. Don't use `Counter` here; practice the `.get` pattern.\n\n```python\ncount_symbols([(\"BUY\", 10, \"AAPL\", 1.0), (\"SELL\", 5, \"AAPL\", 1.1), (\"BUY\", 1, \"MSFT\", 2.0)])\n# {'AAPL': 2, 'MSFT': 1}\ncount_symbols([])   # {}\n```",
+      "starter": "def count_symbols(fills):\n    ...\n",
+      "hint": "Start with `counts = {}`. Unpack each fill (or use `fill[2]` for the symbol) and do `counts[symbol] = counts.get(symbol, 0) + 1`.",
+      "tests": [
+        {
+          "call": "count_symbols([('BUY', 10, 'AAPL', 1.0), ('SELL', 5, 'AAPL', 1.1), ('BUY', 1, 'MSFT', 2.0)])",
+          "expected": "{'AAPL': 2, 'MSFT': 1}"
+        },
+        {
+          "call": "count_symbols([('BUY', 1, 'X', 1.0)] * 4)",
+          "expected": "{'X': 4}"
+        },
+        {
+          "call": "count_symbols([])",
+          "expected": "{}"
+        }
+      ]
+    },
+    {
+      "id": "l05-new-symbols",
+      "title": "Traded today but not yesterday",
+      "section": "practice",
+      "spec": "Write `new_symbols(today, yesterday)`. Both are lists of symbols (with repeats). Return a **sorted list** of the symbols that appear in `today` but not in `yesterday`, each once.\n\n```python\nnew_symbols([\"AAPL\", \"NVDA\", \"MSFT\", \"NVDA\"], [\"AAPL\", \"TSLA\"])   # ['MSFT', 'NVDA']\nnew_symbols([\"AAPL\"], [\"AAPL\"])                                    # []\n```",
+      "starter": "def new_symbols(today, yesterday):\n    ...\n",
+      "hint": "Turn both lists into sets, subtract, then `sorted(...)` the result.",
+      "tests": [
+        {
+          "call": "new_symbols(['AAPL', 'NVDA', 'MSFT', 'NVDA'], ['AAPL', 'TSLA'])",
+          "expected": "['MSFT', 'NVDA']"
+        },
+        {
+          "call": "new_symbols(['AAPL'], ['AAPL'])",
+          "expected": "[]"
+        },
+        {
+          "call": "new_symbols(['Z', 'B', 'A'], [])",
+          "expected": "['A', 'B', 'Z']"
+        }
+      ]
+    },
+    {
+      "id": "l05-group-fills",
+      "title": "Group fills by symbol",
+      "section": "practice",
+      "spec": "Write `group_fills(fills)` for fills `(side, qty, symbol, price)`. Return a dict mapping each symbol to a **list of `(qty, price)` tuples**, in the order the fills appear.\n\n```python\ngroup_fills([(\"BUY\", 10, \"AAPL\", 189.5), (\"BUY\", 5, \"MSFT\", 410.0), (\"SELL\", 4, \"AAPL\", 190.0)])\n# {'AAPL': [(10, 189.5), (4, 190.0)], 'MSFT': [(5, 410.0)]}\n```",
+      "starter": "def group_fills(fills):\n    ...\n",
+      "hint": "If the symbol isn't a key yet, set `groups[symbol] = []`. Then `groups[symbol].append((qty, price))`. Note the double parentheses: you're appending one tuple.",
+      "tests": [
+        {
+          "call": "group_fills([('BUY', 10, 'AAPL', 189.5), ('BUY', 5, 'MSFT', 410.0), ('SELL', 4, 'AAPL', 190.0)])",
+          "expected": "{'AAPL': [(10, 189.5), (4, 190.0)], 'MSFT': [(5, 410.0)]}"
+        },
+        {
+          "call": "group_fills([])",
+          "expected": "{}"
+        }
+      ]
+    },
+    {
+      "id": "l05-mid-lookup",
+      "title": "Look up a mid price",
+      "section": "practice",
+      "spec": "`quotes` maps a symbol to a `(bid, ask)` tuple. Write `mid(quotes, symbol)` returning `(bid + ask) / 2`, or `None` if the symbol isn't in `quotes`.\n\n```python\nquotes = {\"AAPL\": (189.50, 189.52), \"MSFT\": (410.00, 410.10)}\nmid(quotes, \"AAPL\")   # 189.51\nmid(quotes, \"NVDA\")   # None\n```",
+      "starter": "def mid(quotes, symbol):\n    ...\n",
+      "tests": [
+        {
+          "call": "mid({'AAPL': (189.50, 189.52), 'MSFT': (410.00, 410.10)}, 'AAPL')",
+          "expected": "189.51"
+        },
+        {
+          "call": "mid({'AAPL': (189.50, 189.52), 'MSFT': (410.00, 410.10)}, 'MSFT')",
+          "expected": "410.05"
+        },
+        {
+          "call": "mid({'AAPL': (189.50, 189.52)}, 'NVDA')",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l05-predict-containers",
+      "title": "Predict, then run: containers",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each value **without running it** and write it in place of `...`.",
+      "starter": "# What is len({1, 2, 2, 3, 3, 3})?\np1 = ...\n\n# d = {\"a\": 1}\n# What is d.get(\"b\", 0)?\np2 = ...\n\n# d = {\"a\": 1}\n# d[\"a\"] += 1\n# What is d[\"a\"]?\np3 = ...\n\n# Is \"AAPL\" in {\"AAPL\": 5, \"MSFT\": 6}? (True or False)\np4 = ...\n\n# Is 5 in {\"AAPL\": 5, \"MSFT\": 6}? (True or False)\np5 = ...\n\n# What is sorted({\"b\": 2, \"a\": 1})?\np6 = ...\n",
+      "tests": [
+        {
+          "name": "len of the set",
+          "call": "p1",
+          "expected": "3"
+        },
+        {
+          "name": "d.get with default",
+          "call": "p2",
+          "expected": "0"
+        },
+        {
+          "name": "after +=",
+          "call": "p3",
+          "expected": "2"
+        },
+        {
+          "name": "key in dict",
+          "call": "p4",
+          "expected": "True"
+        },
+        {
+          "name": "value in dict",
+          "call": "p5",
+          "expected": "False"
+        },
+        {
+          "name": "sorted(dict)",
+          "call": "p6",
+          "expected": "['a', 'b']"
+        }
+      ]
+    },
+    {
+      "id": "l05-top-symbols",
+      "title": "Most-traded symbols with Counter",
+      "section": "bonus",
+      "spec": "Write `top_symbols(symbols, n)` that returns the `n` most common symbols as a list of `(symbol, count)` tuples, most common first. Use `collections.Counter`.\n\n```python\ntop_symbols([\"A\", \"B\", \"A\", \"C\", \"A\", \"B\"], 2)   # [('A', 3), ('B', 2)]\n```",
+      "starter": "from collections import Counter\n\n\ndef top_symbols(symbols, n):\n    ...\n",
+      "tests": [
+        {
+          "call": "top_symbols(['A', 'B', 'A', 'C', 'A', 'B'], 2)",
+          "expected": "[('A', 3), ('B', 2)]"
+        },
+        {
+          "call": "top_symbols(['X'], 1)",
+          "expected": "[('X', 1)]"
+        }
+      ]
+    },
+    {
+      "id": "l05-volume-by-symbol",
+      "title": "Shares traded per symbol with defaultdict",
+      "section": "bonus",
+      "spec": "Write `volume_by_symbol(fills)` returning a plain dict of total shares traded per symbol (buys and sells both count as volume). Use `defaultdict(int)`, then convert with `dict(...)` before returning.\n\n```python\nvolume_by_symbol([(\"BUY\", 10, \"A\", 1.0), (\"SELL\", 4, \"A\", 1.0), (\"BUY\", 7, \"B\", 2.0)])\n# {'A': 14, 'B': 7}\n```",
+      "starter": "from collections import defaultdict\n\n\ndef volume_by_symbol(fills):\n    ...\n",
+      "tests": [
+        {
+          "call": "volume_by_symbol([('BUY', 10, 'A', 1.0), ('SELL', 4, 'A', 1.0), ('BUY', 7, 'B', 2.0)])",
+          "expected": "{'A': 14, 'B': 7}"
+        },
+        {
+          "call": "volume_by_symbol([])",
+          "expected": "{}"
+        }
+      ]
+    }
+  ]
+}

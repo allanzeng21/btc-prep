@@ -1,0 +1,170 @@
+{
+  "lesson": 6,
+  "problems": [
+    {
+      "id": "l06-count-lines",
+      "title": "Count non-blank lines",
+      "section": "practice",
+      "spec": "Write `count_lines(path)` that opens the file with `with open(...)` and returns how many lines are **not** blank (a line with only spaces counts as blank).\n\nThe file `notes.txt` exists here; it has 4 lines with text and 2 blank ones.\n\n```python\ncount_lines(\"notes.txt\")   # 4\n```",
+      "files": {
+        "notes.txt": "buy AAPL\n\nsell MSFT\n   \nhold NVDA\nwatch TSLA\n",
+        "empty.txt": ""
+      },
+      "starter": "def count_lines(path):\n    ...\n",
+      "hint": "`line.strip()` is `\"\"` for a blank line, and `\"\"` is falsy, so `if line.strip():` means \"if the line has text\".",
+      "tests": [
+        {
+          "call": "count_lines('notes.txt')",
+          "expected": "4"
+        },
+        {
+          "call": "count_lines('empty.txt')",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l06-safe-float",
+      "title": "Convert or fall back",
+      "section": "practice",
+      "spec": "Write `safe_float(text, default=None)` that returns `float(text)`, or `default` if the text can't be converted. Use try/except and catch only `ValueError`.\n\n```python\nsafe_float(\"189.50\")      # 189.5\nsafe_float(\"25O.00\")      # None\nsafe_float(\"n/a\", 0.0)    # 0.0\n```",
+      "starter": "def safe_float(text, default=None):\n    ...\n",
+      "tests": [
+        {
+          "call": "safe_float('189.50')",
+          "expected": "189.5"
+        },
+        {
+          "call": "safe_float(' 42 ')",
+          "expected": "42.0"
+        },
+        {
+          "call": "safe_float('25O.00')",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "call": "safe_float('n/a', 0.0)",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l06-load-fills",
+      "title": "Load fills with csv.DictReader",
+      "section": "practice",
+      "spec": "Write `load_fills(path)` that reads a CSV with columns `side,qty,symbol,price` using `csv.DictReader`, and returns a list of tuples `(side, qty, symbol, price)` with `qty` as an int and `price` as a float.\n\nThe file `fills.csv` exists here:\n\n```\nside,qty,symbol,price\nBUY,100,AAPL,189.50\nSELL,40,AAPL,190.00\nBUY,25,NVDA,140.10\n```",
+      "files": {
+        "fills.csv": "side,qty,symbol,price\nBUY,100,AAPL,189.50\nSELL,40,AAPL,190.00\nBUY,25,NVDA,140.10\n",
+        "header_only.csv": "side,qty,symbol,price\n"
+      },
+      "starter": "import csv\n\n\ndef load_fills(path):\n    ...\n",
+      "hint": "`with open(path, newline=\"\") as f:` then `for row in csv.DictReader(f):` and build each tuple from `row[\"side\"]`, `int(row[\"qty\"])`, and so on.",
+      "tests": [
+        {
+          "call": "load_fills('fills.csv')",
+          "expected": "[('BUY', 100, 'AAPL', 189.5), ('SELL', 40, 'AAPL', 190.0), ('BUY', 25, 'NVDA', 140.1)]"
+        },
+        {
+          "call": "load_fills('header_only.csv')",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l06-load-config",
+      "title": "A config loader that fails loudly",
+      "section": "practice",
+      "spec": "Write `load_config(path)` that loads a JSON file and returns the dict. A valid config **must** have the keys `\"symbol\"` and `\"max_position\"`. If one is missing, raise `ValueError` with a message naming the missing key, e.g. `config.json is missing 'max_position'`.\n\nFiles here: `good.json` (valid) and `bad.json` (no `max_position`). A missing file should raise `FileNotFoundError`; `open` already does that for you.",
+      "files": {
+        "good.json": "{\"symbol\": \"AAPL\", \"max_position\": 500, \"fee\": 0.005}",
+        "bad.json": "{\"symbol\": \"AAPL\"}"
+      },
+      "starter": "import json\n\n\ndef load_config(path):\n    ...\n",
+      "hint": "After `json.load`, loop over the required keys and `raise ValueError(...)` for the first one that isn't `in` the dict.",
+      "tests": [
+        {
+          "call": "load_config('good.json')",
+          "expected": "{'symbol': 'AAPL', 'max_position': 500, 'fee': 0.005}"
+        },
+        {
+          "call": "load_config('bad.json')",
+          "raises": "ValueError"
+        },
+        {
+          "call": "load_config('nope.json')",
+          "raises": "FileNotFoundError"
+        }
+      ]
+    },
+    {
+      "id": "l06-predict-errors",
+      "title": "Predict, then run: try/except",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Given this function:\n\n```python\ndef f(x):\n    try:\n        return int(x)\n    except ValueError:\n        return -1\n```\n\nPredict each value **without running it** and write it in place of `...`. For the last one, write the name of the error as a string, e.g. `\"KeyError\"`.",
+      "starter": "# f(\"12\")\np1 = ...\n\n# f(\" 7 \")   (spaces around the 7)\np2 = ...\n\n# f(\"1.5\")\np3 = ...\n\n# f(\"\")\np4 = ...\n\n# Which error does {\"a\": 1}[\"b\"] raise?\np5 = ...\n",
+      "tests": [
+        {
+          "name": "f(\"12\")",
+          "call": "p1",
+          "expected": "12"
+        },
+        {
+          "name": "f(\" 7 \")",
+          "call": "p2",
+          "expected": "7"
+        },
+        {
+          "name": "f(\"1.5\")",
+          "call": "p3",
+          "expected": "-1"
+        },
+        {
+          "name": "f(\"\")",
+          "call": "p4",
+          "expected": "-1"
+        },
+        {
+          "name": "missing dict key",
+          "call": "p5",
+          "expected": "'KeyError'"
+        }
+      ]
+    },
+    {
+      "id": "l06-roundtrip-json",
+      "title": "Save and reload positions",
+      "section": "bonus",
+      "spec": "Write `save_positions(path, positions)` that writes the dict to a JSON file (sorted keys, indent 2), and `load_positions(path)` that reads it back. Loading what you saved must give an equal dict.\n\n```python\nsave_positions(\"pos.json\", {\"NVDA\": 25, \"AAPL\": 60})\nload_positions(\"pos.json\")   # {'AAPL': 60, 'NVDA': 25}\n```",
+      "starter": "import json\n\n\ndef save_positions(path, positions):\n    ...\n\n\ndef load_positions(path):\n    ...\n",
+      "tests": [
+        {
+          "call": "(save_positions('pos.json', {'NVDA': 25, 'AAPL': 60}), load_positions('pos.json'))[1]",
+          "expected": "{'AAPL': 60, 'NVDA': 25}"
+        },
+        {
+          "call": "(save_positions('pos.json', {'NVDA': 25, 'AAPL': 60}), open('pos.json').read())[1]",
+          "expected": "'{\\n  \"AAPL\": 60,\\n  \"NVDA\": 25\\n}'"
+        }
+      ]
+    },
+    {
+      "id": "l06-clean-rows",
+      "title": "Clean rows and keep an error log",
+      "section": "bonus",
+      "spec": "Write `clean_prices(lines)`: `lines` is a list of strings. Return a tuple `(prices, errors)`: `prices` is the list of floats that parsed and are positive; `errors` is a list of messages `\"line N: <text>\"` (N counted from 1, text stripped) for every line that didn't.\n\n```python\nclean_prices([\"189.5\", \"oops\", \" 190 \", \"-3\"])\n# ([189.5, 190.0], ['line 2: oops', 'line 4: -3'])\n```",
+      "starter": "def clean_prices(lines):\n    ...\n",
+      "tests": [
+        {
+          "call": "clean_prices(['189.5', 'oops', ' 190 ', '-3'])",
+          "expected": "([189.5, 190.0], ['line 2: oops', 'line 4: -3'])"
+        },
+        {
+          "call": "clean_prices([])",
+          "expected": "([], [])"
+        }
+      ]
+    }
+  ]
+}

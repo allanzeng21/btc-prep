@@ -28,13 +28,13 @@
       "n": 5,
       "title": "Dicts, sets, tuples",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 6,
       "title": "Files, errors, modules",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 7,
