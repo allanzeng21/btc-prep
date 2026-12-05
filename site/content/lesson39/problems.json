@@ -1,0 +1,139 @@
+{
+  "lesson": 39,
+  "problems": [
+    {
+      "id": "l39-book-delta",
+      "title": "Net delta of a book",
+      "section": "practice",
+      "spec": "Write `hedge_for(book, shares=0.0)`: `book` is a list of `(kind, quantity, delta_per_option)` (1 share per option; negative quantity = short). Return `(net_delta, hedge)` where `net_delta` includes the `shares` you already hold and `hedge` is the number of shares to trade to reach zero, both rounded to 2 places.",
+      "starter": "def hedge_for(book, shares=0.0):\n    ...\n",
+      "tests": [
+        {
+          "call": "hedge_for([('call', -10, 0.60), ('call', 5, 0.35), ('put', -4, -0.40)])",
+          "expected": "(-2.65, 2.65)"
+        },
+        {
+          "call": "hedge_for([('call', -10, 0.60)], shares=6.0)",
+          "expected": "(0.0, 0.0)"
+        },
+        {
+          "call": "hedge_for([])",
+          "expected": "(0.0, 0.0)"
+        }
+      ]
+    },
+    {
+      "id": "l39-limit",
+      "title": "Hedge only past the limit",
+      "section": "practice",
+      "spec": "Write `hedge_trades(deltas, limit)`: `deltas` is the option book's delta over time (before stock). You start with 0 shares. At each step, if |option delta + shares| > `limit`, trade shares to make the total exactly 0. Return the list of share trades made (0 when you don't trade), rounded to 2 places.\n\n```python\nhedge_trades([-1.0, -2.5, -2.8, -1.0], 2)   # [0, 2.5, 0, 0]\n```",
+      "starter": "def hedge_trades(deltas, limit):\n    ...\n",
+      "tests": [
+        {
+          "call": "hedge_trades([-1.0, -2.5, -2.8, -1.0], 2)",
+          "expected": "[0, 2.5, 0, 0]"
+        },
+        {
+          "call": "hedge_trades([3.0, 3.5, 0.0, -0.5], 2)",
+          "expected": "[-3.0, 0, 3.0, 0]"
+        },
+        {
+          "call": "hedge_trades([0.5, -0.5], 1)",
+          "expected": "[0, 0]"
+        }
+      ]
+    },
+    {
+      "id": "l39-threshold",
+      "title": "Pick the arbitrage threshold",
+      "section": "practice",
+      "spec": "Write `min_threshold(legs, cost_per_leg, margin=0.0)`: the smallest gap worth trading, the cost of trading every leg once plus a safety `margin`, rounded to 4 places. (The exit is a new trade the other way, which pays the same cost and collects the opposite gap.) Then `worth_it(gap, legs, cost_per_leg, margin=0.0)`: `True` if `abs(gap)` exceeds that threshold.",
+      "starter": "def min_threshold(legs, cost_per_leg, margin=0.0):\n    ...\n\n\ndef worth_it(gap, legs, cost_per_leg, margin=0.0):\n    ...\n",
+      "tests": [
+        {
+          "call": "min_threshold(3, 0.03)",
+          "expected": "0.09"
+        },
+        {
+          "call": "min_threshold(4, 0.01, margin=0.02)",
+          "expected": "0.06"
+        },
+        {
+          "call": "worth_it(0.15, 3, 0.03)",
+          "expected": "True"
+        },
+        {
+          "call": "worth_it(-0.25, 3, 0.03)",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l39-news",
+      "title": "Move fair value on news",
+      "section": "practice",
+      "spec": "Write `fair_path(start, events, learn)`: `events` is a list of `(\"news\", size)`, `(\"buy\", 0)` (a taker bought from you) or `(\"sell\", 0)`. News moves fair value by `size` immediately; a taker buy moves it up by `learn`, a taker sell down by `learn`. Return the fair value after each event, rounded to 2 places.",
+      "starter": "def fair_path(start, events, learn):\n    ...\n",
+      "tests": [
+        {
+          "call": "fair_path(100, [('buy', 0), ('news', 3.5), ('sell', 0), ('news', -2)], 0.2)",
+          "expected": "[100.2, 103.7, 103.5, 101.5]"
+        },
+        {
+          "call": "fair_path(50, [], 1)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l39-predict",
+      "title": "Predict: case decisions",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. You're long 8 puts with delta −0.25 each. Shares to buy (+) or sell (−) to be neutral?\n2. ETF = A + B, 3 legs, 0.04 per leg. The cost of one trade across all legs?\n3. Your vol estimate is 25%. Realized vol turns out 15%. Were you better off long or short the options you hedged? (`\"long\"` or `\"short\"`)\n4. Headline: very bad news. Your old market is 99 @ 101. Which of these is better: `\"keep\"`, `\"move down\"` or `\"move up\"`?\n5. True or False: with a delta limit of 3, a net delta of +2.9 requires a hedge.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. hedge",
+          "call": "q1",
+          "expected": "2",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. threshold",
+          "call": "q2",
+          "expected": "0.12",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. long or short",
+          "call": "q3",
+          "expected": "'short'"
+        },
+        {
+          "name": "4. quotes",
+          "call": "q4",
+          "expected": "'move down'"
+        },
+        {
+          "name": "5. hedge needed?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l39-round-sheet",
+      "title": "Round-by-round P&L sheet",
+      "section": "bonus",
+      "spec": "Write `round_sheet(results)`: `results` maps a round name to a list of per-seed (or per-session) P&Ls. Return a list of `(round, mean, worst, share_positive)` sorted by **mean, worst first**, with mean and worst rounded to 2 places and the share of positive results rounded to 2 places.",
+      "starter": "def round_sheet(results):\n    ...\n",
+      "tests": [
+        {
+          "call": "round_sheet({'options': [9.0, -2.0, 12.0], 'etf': [13.0, 8.0, 15.0], 'news': [-200.0, 110.0, 40.0]})",
+          "expected": "[('news', -16.67, -200.0, 0.67), ('options', 6.33, -2.0, 0.67), ('etf', 12.0, 8.0, 1.0)]"
+        }
+      ]
+    }
+  ]
+}
