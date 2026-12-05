@@ -1,0 +1,181 @@
+{
+  "lesson": 13,
+  "problems": [
+    {
+      "id": "l13-k-largest",
+      "title": "k largest trades in a stream",
+      "section": "practice",
+      "spec": "Write `k_largest(sizes, k)` returning the `k` largest trade sizes, largest first, using a **min-heap of size k**: push each size, and whenever the heap holds more than `k`, pop the smallest. That's O(n log k), and it works on a stream too big to sort.\n\n```python\nk_largest([5, 1, 9, 3, 7, 9, 2], 3)   # [9, 9, 7]\n```\n\nIf there are fewer than `k` sizes, return them all, largest first.",
+      "starter": "import heapq\n\n\ndef k_largest(sizes, k):\n    ...\n",
+      "hint": "After the loop the heap holds the k largest in heap order. `sorted(heap, reverse=True)` puts them largest first, and sorting only k items is cheap.",
+      "tests": [
+        {
+          "call": "k_largest([5, 1, 9, 3, 7, 9, 2], 3)",
+          "expected": "[9, 9, 7]"
+        },
+        {
+          "call": "k_largest([4, 2], 5)",
+          "expected": "[4, 2]"
+        },
+        {
+          "call": "k_largest([], 2)",
+          "expected": "[]"
+        },
+        {
+          "name": "200,000 sizes",
+          "call": "k_largest([(i * 7919) % 100_003 for i in range(200_000)], 4)",
+          "expected": "[100002, 100002, 100001, 100001]"
+        }
+      ]
+    },
+    {
+      "id": "l13-running-median",
+      "title": "Running median with two heaps",
+      "section": "practice",
+      "spec": "A standard interview question. Write `running_medians(prices)` returning the median after each price arrives. Keep two heaps: `low` (a max-heap of the smaller half, stored negated) and `high` (a min-heap of the larger half), with `len(low) == len(high)` or one more in `low`. The median is `-low[0]`, or the average of `-low[0]` and `high[0]` when the sizes are equal.\n\n```python\nrunning_medians([5, 15, 1, 3])   # [5, 10.0, 5, 4.0]\n```",
+      "starter": "import heapq\n\n\ndef running_medians(prices):\n    ...\n",
+      "hint": "For each price: push `-price` onto `low`; then move `low`'s largest to `high` (`heappush(high, -heappop(low))`); then if `high` is bigger than `low`, move `high`'s smallest back. That keeps both rules true.",
+      "tests": [
+        {
+          "call": "running_medians([5, 15, 1, 3])",
+          "expected": "[5, 10.0, 5, 4.0]"
+        },
+        {
+          "call": "running_medians([2, 2, 2])",
+          "expected": "[2, 2.0, 2]"
+        },
+        {
+          "call": "running_medians([])",
+          "expected": "[]"
+        },
+        {
+          "name": "100,000 prices, last median",
+          "call": "running_medians([(i * 7919) % 10_007 for i in range(100_000)])[-1]",
+          "expected": "5003.0"
+        }
+      ]
+    },
+    {
+      "id": "l13-merge-heap",
+      "title": "Merge sorted streams with heapq.merge",
+      "section": "practice",
+      "spec": "`heapq.merge(*lists)` does the k-way heap merge from the worked example for you, lazily. Write `merge_times(streams)` that takes a list of sorted lists of timestamps and returns one sorted list, using `heapq.merge`.\n\n```python\nmerge_times([[1, 4, 9], [2, 3], [5]])   # [1, 2, 3, 4, 5, 9]\n```",
+      "starter": "import heapq\n\n\ndef merge_times(streams):\n    ...\n",
+      "hint": "`heapq.merge(*streams)` unpacks the list of lists into separate arguments, and it returns an iterator, so wrap it in `list(...)`.",
+      "tests": [
+        {
+          "call": "merge_times([[1, 4, 9], [2, 3], [5]])",
+          "expected": "[1, 2, 3, 4, 5, 9]"
+        },
+        {
+          "call": "merge_times([])",
+          "expected": "[]"
+        },
+        {
+          "call": "merge_times([[], [1, 1]])",
+          "expected": "[1, 1]"
+        }
+      ]
+    },
+    {
+      "id": "l13-predict-heap",
+      "title": "Predict, then run: heapq",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each value **without running it**.\n\n```python\nimport heapq\nh = []\nfor x in [7, 2, 9, 4]:\n    heapq.heappush(h, x)\n```",
+      "starter": "# h[0]\np1 = ...\n\n# heapq.heappop(h), then heapq.heappop(h)   (write both as a list)\np2 = ...\n\n# b = []; push (-99.5, \"x\") and (-99.9, \"y\"); what is -b[0][0]?\np3 = ...\n\n# heapq.nsmallest(2, [5, 3, 8, 1])\np4 = ...\n\n# Is a heap's list always sorted? True or False\np5 = ...\n",
+      "tests": [
+        {
+          "name": "h[0]",
+          "call": "p1",
+          "expected": "2"
+        },
+        {
+          "name": "two pops",
+          "call": "p2",
+          "expected": "[2, 4]"
+        },
+        {
+          "name": "negated max-heap",
+          "call": "p3",
+          "expected": "99.9"
+        },
+        {
+          "name": "nsmallest",
+          "call": "p4",
+          "expected": "[1, 3]"
+        },
+        {
+          "name": "always sorted?",
+          "call": "p5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l13-schedule",
+      "title": "A timer queue",
+      "section": "practice",
+      "spec": "A trading bot schedules actions: `(time, name)` pairs added in any order. Write `run_schedule(events)` returning the names in time order, with ties broken by the order they were added. Use a heap of `(time, sequence_number, name)` where `sequence_number` counts up as you push, so ties never compare the names.\n\n```python\nrun_schedule([(5, \"hedge\"), (1, \"quote\"), (5, \"cancel\"), (3, \"log\")])\n# ['quote', 'log', 'hedge', 'cancel']\n```",
+      "starter": "import heapq\n\n\ndef run_schedule(events):\n    ...\n",
+      "tests": [
+        {
+          "call": "run_schedule([(5, 'hedge'), (1, 'quote'), (5, 'cancel'), (3, 'log')])",
+          "expected": "['quote', 'log', 'hedge', 'cancel']"
+        },
+        {
+          "call": "run_schedule([])",
+          "expected": "[]"
+        },
+        {
+          "call": "run_schedule([(2, 'b'), (2, 'a')])",
+          "expected": "['b', 'a']"
+        }
+      ]
+    },
+    {
+      "id": "l13-kth-smallest-matrix",
+      "title": "Cheapest k fills across venues",
+      "section": "bonus",
+      "spec": "Each venue offers shares at rising prices: `venues` is a list of sorted price lists (one share per price). Write `cheapest_total(venues, k)`: the total cost of buying the `k` cheapest shares overall. Use a heap holding one candidate per venue, as in the worked example. Assume at least `k` shares exist.\n\n```python\ncheapest_total([[10.0, 10.5, 11.0], [10.2, 10.3], [9.9]], 4)   # 40.4   (9.9 + 10.0 + 10.2 + 10.3)\n```",
+      "starter": "import heapq\n\n\ndef cheapest_total(venues, k):\n    ...\n",
+      "tests": [
+        {
+          "call": "cheapest_total([[10.0, 10.5, 11.0], [10.2, 10.3], [9.9]], 4)",
+          "expected": "40.4",
+          "tol": 1e-09
+        },
+        {
+          "call": "cheapest_total([[1.0, 2.0]], 2)",
+          "expected": "3.0",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l13-heap-check",
+      "title": "Is it a heap?",
+      "section": "bonus",
+      "spec": "Write `is_min_heap(xs)`: `True` if the list satisfies the heap rule, i.e. every item at index `i` is `<=` its children at `2*i + 1` and `2*i + 2` (when those exist).\n\n```python\nis_min_heap([1, 3, 2, 7, 4, 5])   # True\nis_min_heap([1, 3, 2, 0])         # False   (0 is below 3)\n```",
+      "starter": "def is_min_heap(xs):\n    ...\n",
+      "tests": [
+        {
+          "call": "is_min_heap([1, 3, 2, 7, 4, 5])",
+          "expected": "True"
+        },
+        {
+          "call": "is_min_heap([1, 3, 2, 0])",
+          "expected": "False"
+        },
+        {
+          "call": "is_min_heap([])",
+          "expected": "True"
+        },
+        {
+          "call": "is_min_heap([2, 2, 2])",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}

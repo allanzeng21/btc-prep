@@ -70,13 +70,13 @@
       "n": 12,
       "title": "Sorting, binary search, bisect",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 13,
       "title": "Heaps and the order book",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 14,
