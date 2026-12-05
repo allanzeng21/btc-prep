@@ -1,0 +1,152 @@
+{
+  "lesson": 2,
+  "problems": [
+    {
+      "id": "l02-pnl-labels",
+      "title": "Label each P&L",
+      "section": "practice",
+      "spec": "Loop `pnl` over `range(-150, 151, 50)` (that's -150, -100, …, 150). For each value print `pnl: label`, where the label is `winner` if pnl > 0, `scratch` if it's 0, and `loser` otherwise. Add ` BIG` to the end when the move is more than 100 in either direction.\n\nThe first three lines must be:\n\n```\n-150: loser BIG\n-100: loser\n-50: loser\n```",
+      "starter": "for pnl in range(-150, 151, 50):\n    ...\n",
+      "hint": "Build the label with if/elif/else first. Then use a second, separate `if pnl > 100 or pnl < -100:` to add `\" BIG\"` with `label += \" BIG\"`.",
+      "tests": [
+        {
+          "name": "printed lines",
+          "stdout": "-150: loser BIG\n-100: loser\n-50: loser\n0: scratch\n50: winner\n100: winner\n150: winner BIG\n"
+        }
+      ]
+    },
+    {
+      "id": "l02-fizzbuzz",
+      "title": "FizzBuzz",
+      "section": "practice",
+      "spec": "The classic first interview question. For `n` from 1 to 15, print `FizzBuzz` if n is divisible by both 3 and 5, `Fizz` if only by 3, `Buzz` if only by 5, and otherwise the number itself. One per line.",
+      "starter": "for n in range(1, 16):\n    ...\n",
+      "hint": "\"Divisible by 3\" means `n % 3 == 0`. Check the both-3-and-5 case **first**; otherwise the `Fizz` branch catches 15.",
+      "tests": [
+        {
+          "name": "printed lines",
+          "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n"
+        }
+      ]
+    },
+    {
+      "id": "l02-doubling",
+      "title": "How long to double?",
+      "section": "practice",
+      "spec": "You invest $1,000 at 5% a year. Use a `while` loop to count how many whole years it takes for the balance to reach at least $2,000. Keep the count in `years` and print:\n\n```\nDoubled after 15 years: $2,078.93\n```",
+      "starter": "balance = 1000.0\nyears = 0\n\n# your while loop here\n\n# print the line here\n",
+      "hint": "Loop `while balance < 2000:`, and inside it multiply the balance by 1.05 and add 1 to `years`.",
+      "tests": [
+        {
+          "call": "years",
+          "expected": "15"
+        },
+        {
+          "call": "balance",
+          "expected": "2078.9281794113685",
+          "tol": 0.005
+        },
+        {
+          "name": "printed line",
+          "stdout": "Doubled after 15 years: $2,078.93\n"
+        }
+      ]
+    },
+    {
+      "id": "l02-two-sixes",
+      "title": "Rolls until two sixes in a row",
+      "section": "practice",
+      "spec": "Simulate a die with `random.randint(1, 6)` after `random.seed(42)`. Keep rolling until you get **two sixes in a row**, counting every roll in `rolls`. Then print `Two sixes in a row after N rolls`.\n\n(On average this takes 42 rolls. Your seeded run gives one specific number.)",
+      "starter": "import random\n\nrandom.seed(42)\nrolls = 0\nprev = 0\n\n# your loop here\n\n# print the line here\n",
+      "hint": "Use `while True:` with a `break` when `roll == 6 and prev == 6`. Update `prev = roll` at the end of each pass.",
+      "tests": [
+        {
+          "call": "rolls",
+          "expected": "12"
+        },
+        {
+          "name": "printed line",
+          "stdout": "Two sixes in a row after 12 rolls\n"
+        }
+      ]
+    },
+    {
+      "id": "l02-predict-flow",
+      "title": "Predict, then run: truthiness and range",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each value **without running it**, then write it in place of `...` (`True`/`False`, a number, or a string in quotes).",
+      "starter": "# Is \"0\" truthy? (True or False)\np1 = ...\n\n# Is 0.0 truthy?\np2 = ...\n\n# How many numbers does range(2, 10, 3) produce?\np3 = ...\n\n# What is total after:\n#   total = 0\n#   for i in range(1, 5):\n#       total += i\np4 = ...\n\n# What is printed by:\n#   x = 7\n#   if x > 5:\n#       print(\"big\")\n#   elif x > 3:\n#       print(\"medium\")\n#   else:\n#       print(\"small\")\np5 = ...\n\n# How many times does \"hi\" print?\n#   n = 10\n#   while n > 0:\n#       print(\"hi\")\n#       n = n - 3\np6 = ...\n",
+      "tests": [
+        {
+          "name": "\"0\" truthy?",
+          "call": "p1",
+          "expected": "True"
+        },
+        {
+          "name": "0.0 truthy?",
+          "call": "p2",
+          "expected": "False"
+        },
+        {
+          "name": "len of range(2, 10, 3)",
+          "call": "p3",
+          "expected": "3"
+        },
+        {
+          "name": "total",
+          "call": "p4",
+          "expected": "10"
+        },
+        {
+          "name": "if/elif output",
+          "call": "p5",
+          "expected": "'big'"
+        },
+        {
+          "name": "while count",
+          "call": "p6",
+          "expected": "4"
+        }
+      ]
+    },
+    {
+      "id": "l02-three-dice",
+      "title": "Three dice summing to 10",
+      "section": "bonus",
+      "spec": "A loop can sit inside another loop. Use three nested `for` loops over 1–6 to visit all 216 outcomes of three dice. Count how many sum to 10 in `count`, then print `count` and the probability to 3 decimals:\n\n```\n27 of 216 = 0.125\n```",
+      "starter": "count = 0\n\n# three nested loops here\n\n# print the line here\n",
+      "tests": [
+        {
+          "call": "count",
+          "expected": "27"
+        },
+        {
+          "name": "printed line",
+          "stdout": "27 of 216 = 0.125\n"
+        }
+      ]
+    },
+    {
+      "id": "l02-collatz",
+      "title": "Collatz steps",
+      "section": "bonus",
+      "spec": "Start with `n = 27`. Repeat: if n is even, halve it (`n // 2`); if odd, make it `3 * n + 1`. Stop when n reaches 1. Count the steps in `steps` and track the largest value seen in `peak`. Print `27 reaches 1 after 111 steps (peak 9232)`.",
+      "starter": "n = 27\nsteps = 0\npeak = n\n\n# your loop here\n",
+      "tests": [
+        {
+          "call": "steps",
+          "expected": "111"
+        },
+        {
+          "call": "peak",
+          "expected": "9232"
+        },
+        {
+          "name": "printed line",
+          "stdout": "27 reaches 1 after 111 steps (peak 9232)\n"
+        }
+      ]
+    }
+  ]
+}

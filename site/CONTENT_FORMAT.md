@@ -131,10 +131,12 @@ order, in the same namespace. Every test is one of:
 | `{"stdout": "Total: 3\n"}` | the whole program printed exactly that |
 
 - `expected` is Python source for a literal: numbers, strings, `True/False/None`, lists, tuples,
-  dicts, sets, plus `Decimal('1.10')`, `Fraction(1, 3)`, `inf`, `nan`. It is a string in JSON:
+  dicts, sets, plus `Decimal('1.10')`, `Fraction(1, 3)`, `inf`, `nan`, and the type names
+  `int`, `float`, `str`, `bool`, `list`, `dict` (for "what does type(x) give?"). It is a string in JSON:
   `"expected": "[100, 102, 102]"`, `"expected": "'AAPL'"`, `"expected": "None"`.
 - Comparison: types must match (a list is not a tuple, `True` is not `1`), except that any real
-  number may stand in for an expected float. Floats compare with tolerance `tol`
+  number may stand in for an expected float (an expected `Decimal` needs a `Decimal`, and an
+  expected int needs an int). Floats compare with tolerance `tol`
   (default `1e-9`, relative and absolute); set `"tol": 0.01` when a rounded answer is fine.
 - stdout comparison ignores trailing spaces on each line and trailing blank lines.
 - Optional per test: `"name"` (label shown instead of the call), `"hide_expected": true`,

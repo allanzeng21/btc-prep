@@ -36,6 +36,12 @@ EXPECTED_GLOBALS = {
     "set": set,
     "frozenset": frozenset,
     "tuple": tuple,
+    "int": int,
+    "float": float,
+    "str": str,
+    "bool": bool,
+    "list": list,
+    "dict": dict,
 }
 
 
@@ -138,9 +144,8 @@ def _values_equal(actual, expected, tol):
             return False
         if isinstance(expected, numbers.Integral) and not isinstance(actual, numbers.Integral):
             return False
-        if isinstance(expected, Decimal) or isinstance(actual, Decimal):
-            if isinstance(expected, Decimal) and isinstance(actual, Decimal):
-                return actual == expected
+        if isinstance(expected, Decimal):
+            return isinstance(actual, Decimal) and actual == expected
         try:
             a, e = float(actual), float(expected)
         except (TypeError, ValueError):

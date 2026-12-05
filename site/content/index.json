@@ -4,19 +4,19 @@
       "n": 1,
       "title": "Setup, how Python runs, types",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 2,
       "title": "Control flow",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 3,
       "title": "Functions",
       "phase": "Phase 1 · Python",
-      "available": false
+      "available": true
     },
     {
       "n": 4,

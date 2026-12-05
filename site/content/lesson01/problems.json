@@ -1,0 +1,160 @@
+{
+  "lesson": 1,
+  "problems": [
+    {
+      "id": "l01-bps-to-dollars",
+      "title": "Basis points to dollars",
+      "section": "practice",
+      "spec": "A **basis point** (bp) is one hundredth of a percent: 1 bp = 0.01% = 0.0001. A bank quotes you a fee of 15 bps on a $2,500,000 trade.\n\nSet `dollars` to the fee in dollars (notional × bps ÷ 10000), then print exactly:\n\n```\n15 bps on $2,500,000 = $3,750.00\n```\n\nUse the names `bps` and `notional` inside your f-string rather than typing the numbers into the text.",
+      "starter": "notional = 2500000\nbps = 15\n\ndollars = ...\n\n# print the line here\n",
+      "hint": "`f\"{notional:,}\"` adds commas without decimals; `{dollars:,.2f}` adds commas and 2 decimals.",
+      "tests": [
+        {
+          "call": "dollars",
+          "expected": "3750.0"
+        },
+        {
+          "name": "printed line",
+          "stdout": "15 bps on $2,500,000 = $3,750.00\n"
+        }
+      ]
+    },
+    {
+      "id": "l01-lots",
+      "title": "Round lots and odd shares",
+      "section": "practice",
+      "spec": "Stocks often trade in **round lots** of 100 shares; anything left over is an **odd lot**. With `total_shares = 1375` and `lot_size = 100`, set `full_lots` and `odd_shares` using `//` and `%`, then print exactly:\n\n```\n1375 shares = 13 lots + 75 odd shares\n```",
+      "starter": "total_shares = 1375\nlot_size = 100\n\nfull_lots = ...\nodd_shares = ...\n\n# print the line here\n",
+      "hint": "`//` gives how many whole lots fit; `%` gives what's left over.",
+      "tests": [
+        {
+          "call": "full_lots",
+          "expected": "13"
+        },
+        {
+          "call": "odd_shares",
+          "expected": "75"
+        },
+        {
+          "name": "printed line",
+          "stdout": "1375 shares = 13 lots + 75 odd shares\n"
+        }
+      ]
+    },
+    {
+      "id": "l01-fix-float",
+      "title": "Fix the float error",
+      "section": "practice",
+      "spec": "This code adds two prices and prints `0.30000000000000004`. Rewrite it with `Decimal` so `total` is exactly `Decimal('0.3')` and the program prints `0.3`.",
+      "starter": "a = 0.1\nb = 0.2\ntotal = a + b\nprint(total)\n",
+      "hint": "Add `from decimal import Decimal` at the top and build each Decimal from a **string**: `Decimal(\"0.1\")`. `Decimal(0.1)` copies the float's error.",
+      "tests": [
+        {
+          "call": "total",
+          "expected": "Decimal('0.3')"
+        },
+        {
+          "name": "printed line",
+          "stdout": "0.3\n"
+        }
+      ]
+    },
+    {
+      "id": "l01-predict-types",
+      "title": "Predict, then run: division and types",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each value **without running it**, and write it in place of `...`. For a type, write the type's name, e.g. `int`. Then press Check. If you miss one, try it in the REPL and work out why.",
+      "starter": "# What is 7 / 2 ?\np1 = ...\n\n# What is 7 // 2 ?\np2 = ...\n\n# What is -7 // 2 ?\np3 = ...\n\n# What is 17 % 5 ?\np4 = ...\n\n# What type is 10 / 5 ?  (write int, float, str or bool)\np5 = ...\n\n# x = 5, then y = x, then x = x + 1. What is y?\np6 = ...\n",
+      "tests": [
+        {
+          "name": "7 / 2",
+          "call": "p1",
+          "expected": "3.5"
+        },
+        {
+          "name": "7 // 2",
+          "call": "p2",
+          "expected": "3"
+        },
+        {
+          "name": "-7 // 2",
+          "call": "p3",
+          "expected": "-4"
+        },
+        {
+          "name": "17 % 5",
+          "call": "p4",
+          "expected": "2"
+        },
+        {
+          "name": "type(10 / 5)",
+          "call": "p5",
+          "expected": "float"
+        },
+        {
+          "name": "y after x changes",
+          "call": "p6",
+          "expected": "5"
+        }
+      ]
+    },
+    {
+      "id": "l01-quote-line",
+      "title": "Print a quote",
+      "section": "practice",
+      "spec": "A market maker shows a **bid** (the price they'll buy at) and an **ask** (the price they'll sell at). Using the names given, print exactly these two lines:\n\n```\nNVDA 140.10 x 140.15 (2,500 shares)\nspread: 5.0 cents\n```\n\nThe spread is `ask - bid`, shown in cents with 1 decimal. (Run `print((ask - bid) * 100)` first to see a float error in action; the `.1f` hides it.)",
+      "starter": "symbol = \"NVDA\"\nbid = 140.1\nask = 140.15\nsize = 2500\n\n# print the two lines here\n",
+      "hint": "`{bid:.2f}` shows `140.10`. `{size:,}` shows `2,500`. You can put a calculation inside braces: `{(ask - bid) * 100:.1f}`.",
+      "tests": [
+        {
+          "name": "printed lines",
+          "stdout": "NVDA 140.10 x 140.15 (2,500 shares)\nspread: 5.0 cents\n"
+        }
+      ]
+    },
+    {
+      "id": "l01-time-split",
+      "title": "Seconds to hours, minutes, seconds",
+      "section": "bonus",
+      "spec": "The US market is open 23,400 seconds a day. With `seconds = 23400`, set `hours`, `minutes` and `secs` using only `//` and `%`, and print `6 h 30 m 0 s`. Your code must also work for other values: try `seconds = 3725`, which should print `1 h 2 m 5 s`.",
+      "starter": "seconds = 23400\n\nhours = ...\nminutes = ...\nsecs = ...\n\n# print the line here\n",
+      "hint": "An hour is 3600 seconds. `seconds % 3600` is what's left after taking out whole hours; how many whole minutes fit in that?",
+      "tests": [
+        {
+          "call": "hours",
+          "expected": "6"
+        },
+        {
+          "call": "minutes",
+          "expected": "30"
+        },
+        {
+          "call": "secs",
+          "expected": "0"
+        },
+        {
+          "name": "printed line",
+          "stdout": "6 h 30 m 0 s\n"
+        }
+      ]
+    },
+    {
+      "id": "l01-percent-move",
+      "title": "Percent move",
+      "section": "bonus",
+      "spec": "A stock closed at 250.00 yesterday and 262.50 today. Set `move` to the change as a fraction of yesterday's close (`(today - yesterday) / yesterday`) and print exactly:\n\n```\nMove: +12.50 (5.0%)\n```\n\nThe `+` comes from the format spec: `{x:+.2f}` always shows a sign.",
+      "starter": "yesterday = 250.00\ntoday = 262.50\n\nmove = ...\n\n# print the line here\n",
+      "tests": [
+        {
+          "call": "move",
+          "expected": "0.05"
+        },
+        {
+          "name": "printed line",
+          "stdout": "Move: +12.50 (5.0%)\n"
+        }
+      ]
+    }
+  ]
+}

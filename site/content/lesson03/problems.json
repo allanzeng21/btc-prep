@@ -1,0 +1,204 @@
+{
+  "lesson": 3,
+  "problems": [
+    {
+      "id": "l03-fee-cost",
+      "title": "Fee cost with a default",
+      "section": "practice",
+      "spec": "Write `fee_cost(shares, fee_per_share=0.005)` that **returns** the total fee, `shares * fee_per_share`. The default fee is half a cent per share.\n\n```python\nfee_cost(200)          # 1.0\nfee_cost(1000, 0.01)   # 10.0\n```",
+      "starter": "def fee_cost(shares, fee_per_share=0.005):\n    ...\n",
+      "tests": [
+        {
+          "call": "fee_cost(200)",
+          "expected": "1.0"
+        },
+        {
+          "call": "fee_cost(1000, 0.01)",
+          "expected": "10.0"
+        },
+        {
+          "call": "fee_cost(5000, fee_per_share=0.0035)",
+          "expected": "17.5"
+        },
+        {
+          "call": "fee_cost(0)",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l03-fix-to-bps",
+      "title": "Find and fix: print vs return",
+      "section": "practice",
+      "spec": "`to_bps(rate)` should convert a rate to basis points (`rate * 10000`) so other code can use the number. Right now `to_bps(0.0025) + 5` crashes. Fix it.\n\n```python\nto_bps(0.0025)       # 25.0\nto_bps(0.0025) + 5   # 30.0\n```",
+      "starter": "def to_bps(rate):\n    print(rate * 10000)\n\n\nprint(to_bps(0.0025) + 5)\n",
+      "hint": "The function shows the value instead of handing it back. Which keyword hands a value back?",
+      "tests": [
+        {
+          "call": "to_bps(0.0025)",
+          "expected": "25.0"
+        },
+        {
+          "call": "to_bps(0.0001)",
+          "expected": "1.0"
+        },
+        {
+          "call": "to_bps(0.05) + 5",
+          "expected": "505.0"
+        }
+      ]
+    },
+    {
+      "id": "l03-position-value",
+      "title": "Position value with keyword arguments",
+      "section": "practice",
+      "spec": "Write `position_value(qty, price, multiplier=1)` returning `qty * price * multiplier`. Stock has multiplier 1; a US option contract covers 100 shares, so its multiplier is 100. Give it a docstring and type hints.\n\n```python\nposition_value(300, 25.0)                          # 7500.0\nposition_value(3, 2.5, multiplier=100)             # 750.0\nposition_value(price=2.5, qty=3, multiplier=100)   # 750.0\n```",
+      "starter": "def position_value(qty: int, price: float, multiplier: int = 1) -> float:\n    \"\"\"Return the dollar value of a position.\"\"\"\n    ...\n",
+      "tests": [
+        {
+          "call": "position_value(300, 25.0)",
+          "expected": "7500.0"
+        },
+        {
+          "call": "position_value(3, 2.5, multiplier=100)",
+          "expected": "750.0"
+        },
+        {
+          "call": "position_value(price=2.5, qty=3, multiplier=100)",
+          "expected": "750.0"
+        },
+        {
+          "call": "position_value(-200, 10.0)",
+          "expected": "-2000.0"
+        }
+      ]
+    },
+    {
+      "id": "l03-spread-bps",
+      "title": "Spread in basis points, with guard clauses",
+      "section": "practice",
+      "spec": "Write `spread_bps(bid, ask)`: the spread as a fraction of the mid price, in basis points: `(ask - bid) / mid * 10000`, where `mid = (bid + ask) / 2`.\n\nUse guard clauses: return `None` if `bid <= 0` or if `ask < bid` (a crossed or broken quote).\n\n```python\nspread_bps(99.0, 101.0)    # 200.0\nspread_bps(0, 101.0)       # None\nspread_bps(101.0, 99.0)    # None\n```",
+      "starter": "def spread_bps(bid, ask):\n    ...\n",
+      "hint": "Two `if ...: return None` lines at the top, then compute `mid` and return the formula.",
+      "tests": [
+        {
+          "call": "spread_bps(99.0, 101.0)",
+          "expected": "200.0"
+        },
+        {
+          "call": "spread_bps(189.50, 189.52)",
+          "expected": "1.055353279510856",
+          "tol": 1e-06
+        },
+        {
+          "call": "spread_bps(50.0, 50.0)",
+          "expected": "0.0"
+        },
+        {
+          "call": "spread_bps(0, 101.0)",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "call": "spread_bps(101.0, 99.0)",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l03-predict-functions",
+      "title": "Predict, then run: functions",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each value **without running it** and write it in place of `...`.",
+      "starter": "# def double(x):\n#     x * 2\n# What is double(3)?\np1 = ...\n\n# total = 1\n# def g():\n#     total = 5\n#     return total\n# g()\n# What is total now (outside the function)?\np2 = ...\n\n# What is 2 + 3 * 4 ?\np3 = ...\n\n# What is (2 + 3) * 4 ?\np4 = ...\n\n# def f(a, b=10):\n#     return a - b\n# What is f(3)?\np5 = ...\n\n# What is f(b=1, a=3)?\np6 = ...\n",
+      "tests": [
+        {
+          "name": "double(3)",
+          "call": "p1",
+          "expected": "None"
+        },
+        {
+          "name": "total after g()",
+          "call": "p2",
+          "expected": "1"
+        },
+        {
+          "name": "2 + 3 * 4",
+          "call": "p3",
+          "expected": "14"
+        },
+        {
+          "name": "(2 + 3) * 4",
+          "call": "p4",
+          "expected": "20"
+        },
+        {
+          "name": "f(3)",
+          "call": "p5",
+          "expected": "-7"
+        },
+        {
+          "name": "f(b=1, a=3)",
+          "call": "p6",
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "l03-gross-fees-net",
+      "title": "Split a script into functions",
+      "section": "bonus",
+      "spec": "Rewrite this script as three functions and keep the printed line exactly the same:\n\n```python\nqty = 500\nbuy = 31.20\nsell = 31.85\nfee = 0.0035\ngross = (sell - buy) * qty\nfees = 2 * qty * fee\nnet = gross - fees\nprint(f\"Gross ${gross:,.2f}  Fees ${fees:,.2f}  Net ${net:,.2f}\")\n```\n\n- `gross(qty, buy, sell)` returns the gross P&L.\n- `fees(qty, fee)` returns the round-trip fees.\n- `net(qty, buy, sell, fee)` returns gross minus fees, and must **call the other two**.\n\nThen print the same line using your functions.",
+      "starter": "def gross(qty, buy, sell):\n    ...\n\n\ndef fees(qty, fee):\n    ...\n\n\ndef net(qty, buy, sell, fee):\n    ...\n\n\n# print the line here\n",
+      "tests": [
+        {
+          "call": "gross(500, 31.20, 31.85)",
+          "expected": "325.0000000000011",
+          "tol": 1e-06
+        },
+        {
+          "call": "fees(500, 0.0035)",
+          "expected": "3.5",
+          "tol": 1e-06
+        },
+        {
+          "call": "net(500, 31.20, 31.85, 0.0035)",
+          "expected": "321.5000000000011",
+          "tol": 1e-06
+        },
+        {
+          "call": "net(100, 10.0, 9.0, 0.01)",
+          "expected": "-102.0",
+          "tol": 1e-06
+        },
+        {
+          "name": "printed line",
+          "stdout": "Gross $325.00  Fees $3.50  Net $321.50\n"
+        }
+      ]
+    },
+    {
+      "id": "l03-return-pct",
+      "title": "Return percentage",
+      "section": "bonus",
+      "spec": "Write `return_pct(entry: float, exit_price: float) -> float`: the percent return, e.g. 50 → 52 gives `4.0`. Then use a `for` loop with `range` to print the return for exits 50 to 54 against an entry of 50:\n\n```\nexit 50: 0.0%\nexit 51: 2.0%\n...\n```",
+      "starter": "def return_pct(entry: float, exit_price: float) -> float:\n    ...\n\n\n# loop here\n",
+      "tests": [
+        {
+          "call": "return_pct(50, 52)",
+          "expected": "4.0"
+        },
+        {
+          "call": "return_pct(200, 150)",
+          "expected": "-25.0"
+        },
+        {
+          "name": "printed lines",
+          "stdout": "exit 50: 0.0%\nexit 51: 2.0%\nexit 52: 4.0%\nexit 53: 6.0%\nexit 54: 8.0%\n"
+        }
+      ]
+    }
+  ]
+}
