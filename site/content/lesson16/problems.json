@@ -1,0 +1,192 @@
+{
+  "lesson": 16,
+  "problems": [
+    {
+      "id": "l16-timed-hashing",
+      "title": "Timed 1 (hashing): P&L runs that hit a target",
+      "section": "practice",
+      "spec": "**Timed problem.** `pnl` is a list of daily P&L numbers. Write `count_runs(pnl, target)`: how many **contiguous** runs of days (at least one day long) add up to exactly `target`. It must be O(n): checking every start and end is O(n²) and times out on the last test.\n\n```python\ncount_runs([1, 2, 3], 3)        # 2   ([1, 2] and [3])\ncount_runs([1, -1, 1, -1], 0)   # 4\n```",
+      "starter": "def count_runs(pnl, target):\n    ...\n",
+      "hint": "Keep a running total `s` and a dict counting how often each running total has appeared (start it with `{0: 1}`). A run ending today sums to `target` exactly when an earlier running total equals `s - target`.",
+      "tests": [
+        {
+          "call": "count_runs([1, 2, 3], 3)",
+          "expected": "2"
+        },
+        {
+          "call": "count_runs([1, -1, 1, -1], 0)",
+          "expected": "4"
+        },
+        {
+          "call": "count_runs([5], 4)",
+          "expected": "0"
+        },
+        {
+          "call": "count_runs([], 0)",
+          "expected": "0"
+        },
+        {
+          "name": "100,000 days (must be O(n))",
+          "call": "count_runs([(i % 7) - 3 for i in range(100_000)], 0)",
+          "expected": "1326505102"
+        }
+      ]
+    },
+    {
+      "id": "l16-timed-heaps",
+      "title": "Timed 2 (heaps): most-traded symbols",
+      "section": "practice",
+      "spec": "**Timed problem.** `trades` is a list of `(symbol, qty)`. Write `top_symbols(trades, k)` returning the `k` symbols with the largest **total** quantity, largest first. Break ties alphabetically. Use a dict to total, then a heap (`heapq.nsmallest` or `heapq.nlargest` with a `key=`) so it's O(n + m log k) for m symbols.\n\n```python\ntop_symbols([(\"AAPL\", 100), (\"MSFT\", 300), (\"AAPL\", 250), (\"TSLA\", 300)], 2)\n# ['AAPL', 'MSFT']   (AAPL 350; MSFT and TSLA tie at 300, and MSFT comes first)\n```",
+      "starter": "import heapq\n\n\ndef top_symbols(trades, k):\n    ...\n",
+      "hint": "`heapq.nsmallest(k, totals, key=lambda s: (-totals[s], s))`: the minus makes big totals come first and the symbol breaks ties.",
+      "tests": [
+        {
+          "call": "top_symbols([('AAPL', 100), ('MSFT', 300), ('AAPL', 250), ('TSLA', 300)], 2)",
+          "expected": "['AAPL', 'MSFT']"
+        },
+        {
+          "call": "top_symbols([('X', 1)], 3)",
+          "expected": "['X']"
+        },
+        {
+          "call": "top_symbols([], 2)",
+          "expected": "[]"
+        },
+        {
+          "name": "200,000 trades",
+          "call": "top_symbols([(f'S{i % 5000}', i % 97) for i in range(200_000)], 3)",
+          "expected": "['S1036', 'S1133', 'S1230']"
+        }
+      ]
+    },
+    {
+      "id": "l16-timed-binary-search",
+      "title": "Timed 3 (binary search): smallest batch size",
+      "section": "practice",
+      "spec": "**Timed problem.** Orders of sizes `sizes` must be sent to the exchange **in order**, in at most `batches` batches. Each batch is a run of consecutive orders whose total is at most the batch limit `cap`. Write `min_cap(sizes, batches)`: the smallest `cap` that works.\n\n```python\nmin_cap([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)   # 15   ([1..5], [6, 7], [8], [9], [10])\nmin_cap([3, 2, 2, 4, 1, 4], 3)               # 6\n```\n\nBinary search on the answer: `cap` is somewhere between `max(sizes)` and `sum(sizes)`, and if a cap works, every bigger cap works too.",
+      "starter": "def min_cap(sizes, batches):\n    ...\n",
+      "hint": "Write `fits(cap)`: walk the sizes, starting a new batch whenever adding the next order would exceed `cap`, and check you used at most `batches`. Then binary search for the smallest `cap` where `fits` is True (the `lower_bound` pattern from Lesson 12).",
+      "tests": [
+        {
+          "call": "min_cap([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)",
+          "expected": "15"
+        },
+        {
+          "call": "min_cap([3, 2, 2, 4, 1, 4], 3)",
+          "expected": "6"
+        },
+        {
+          "call": "min_cap([7], 1)",
+          "expected": "7"
+        },
+        {
+          "call": "min_cap([5, 5, 5], 3)",
+          "expected": "5"
+        },
+        {
+          "name": "50,000 orders",
+          "call": "min_cap([(i * 37) % 1000 + 1 for i in range(50_000)], 40)",
+          "expected": "625684"
+        }
+      ]
+    },
+    {
+      "id": "l16-depth",
+      "title": "Aggregate book depth",
+      "section": "practice",
+      "spec": "`orders` is a list of resting orders `(side, price, qty)` with integer tick prices. Write `depth(orders)` returning `(bids, asks)`: each a list of `(price, total_qty)` with one entry per price, **best first** (bids highest first, asks lowest first).\n\n```python\ndepth([(\"BUY\", 9995, 80), (\"SELL\", 10005, 50), (\"BUY\", 9990, 40), (\"SELL\", 10005, 70), (\"BUY\", 9995, 10)])\n# ([(9995, 90), (9990, 40)], [(10005, 120)])\n```",
+      "starter": "def depth(orders):\n    ...\n",
+      "tests": [
+        {
+          "call": "depth([('BUY', 9995, 80), ('SELL', 10005, 50), ('BUY', 9990, 40), ('SELL', 10005, 70), ('BUY', 9995, 10)])",
+          "expected": "([(9995, 90), (9990, 40)], [(10005, 120)])"
+        },
+        {
+          "call": "depth([])",
+          "expected": "([], [])"
+        },
+        {
+          "call": "depth([('SELL', 3, 1), ('SELL', 1, 1), ('SELL', 2, 1)])",
+          "expected": "([], [(1, 1), (2, 1), (3, 1)])"
+        }
+      ]
+    },
+    {
+      "id": "l16-predict-engine",
+      "title": "Predict: what the engine does",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "The book holds asks of 50 @ 10005 (order s2, older) and 70 @ 10005 (s3), and 100 @ 10010 (s1). No bids. Answer **without running code**.",
+      "starter": "# 1. A BUY limit 90 @ 10010 arrives. Which order trades first? (\"s1\", \"s2\" or \"s3\")\nq1 = ...\n\n# 2. At what price (in ticks) does that first trade happen?\nq2 = ...\n\n# 3. Instead, a market BUY for 300 arrives. How many shares trade in total?\nq3 = ...\n\n# 4. After that market order, how many shares of it rest in the book?\nq4 = ...\n\n# 5. Instead, a BUY limit 30 @ 10000 arrives. How many trades happen?\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. who trades first",
+          "call": "q1",
+          "expected": "'s2'"
+        },
+        {
+          "name": "2. trade price",
+          "call": "q2",
+          "expected": "10005"
+        },
+        {
+          "name": "3. market sweep total",
+          "call": "q3",
+          "expected": "220"
+        },
+        {
+          "name": "4. market remainder rests?",
+          "call": "q4",
+          "expected": "0"
+        },
+        {
+          "name": "5. non-crossing limit",
+          "call": "q5",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l16-slippage",
+      "title": "Slippage of a market order",
+      "section": "bonus",
+      "spec": "`asks` is a list of `(price, qty)` levels, best (lowest) first, prices in ticks. Write `market_buy_cost(asks, qty)` returning `(avg_price, unfilled)`: the average price per share filled (a float, in ticks), and how much couldn't be filled. If nothing fills, `avg_price` is `None`.\n\n```python\nmarket_buy_cost([(10005, 50), (10006, 30), (10010, 100)], 100)   # (10006.3, 0)\nmarket_buy_cost([(10005, 50)], 80)                               # (10005.0, 30)\n```",
+      "starter": "def market_buy_cost(asks, qty):\n    ...\n",
+      "tests": [
+        {
+          "call": "market_buy_cost([(10005, 50), (10006, 30), (10010, 100)], 100)",
+          "expected": "(10006.3, 0)"
+        },
+        {
+          "call": "market_buy_cost([(10005, 50)], 80)",
+          "expected": "(10005.0, 30)"
+        },
+        {
+          "call": "market_buy_cost([], 5)",
+          "expected": "(None, 5)"
+        }
+      ]
+    },
+    {
+      "id": "l16-crosses",
+      "title": "Does it cross?",
+      "section": "bonus",
+      "spec": "Write `crosses(side, price, best_bid, best_ask)`: `True` if a limit order would trade immediately. A BUY crosses when there is a best ask and `price >= best_ask`; a SELL crosses when there is a best bid and `price <= best_bid`. Either best may be `None` (empty side).",
+      "starter": "def crosses(side, price, best_bid, best_ask):\n    ...\n",
+      "tests": [
+        {
+          "call": "[crosses('BUY', p, 9995, 10005) for p in (10004, 10005, 10006)]",
+          "expected": "[False, True, True]"
+        },
+        {
+          "call": "[crosses('SELL', p, 9995, 10005) for p in (9994, 9995, 9996)]",
+          "expected": "[True, True, False]"
+        },
+        {
+          "call": "[crosses('BUY', 10**6, 9995, None), crosses('SELL', 0, None, 10005)]",
+          "expected": "[False, False]"
+        }
+      ]
+    }
+  ]
+}
