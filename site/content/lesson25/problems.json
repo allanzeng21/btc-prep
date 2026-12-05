@@ -1,0 +1,202 @@
+{
+  "lesson": 25,
+  "problems": [
+    {
+      "id": "l25-top-of-book",
+      "title": "Top of book",
+      "section": "practice",
+      "spec": "Write `top_of_book(bids, asks)`: `bids` and `asks` are lists of `(price, qty)`, best first. Return a dict with keys `\"spread\"`, `\"mid\"` and `\"micro\"` (the microprice, rounded to 2 places). If either side is empty, return `None`.\n\n```python\ntop_of_book([(99, 500), (98, 200)], [(101, 10), (102, 300)])\n# {'spread': 2, 'mid': 100.0, 'micro': 100.96}\n```",
+      "starter": "def top_of_book(bids, asks):\n    ...\n",
+      "tests": [
+        {
+          "call": "top_of_book([(99, 500), (98, 200)], [(101, 10), (102, 300)])",
+          "expected": "{'spread': 2, 'mid': 100.0, 'micro': 100.96}"
+        },
+        {
+          "name": "balanced book",
+          "call": "top_of_book([(50, 100)], [(52, 100)])",
+          "expected": "{'spread': 2, 'mid': 51.0, 'micro': 51.0}"
+        },
+        {
+          "name": "empty side",
+          "call": "top_of_book([], [(101, 10)])",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l25-maker-taker",
+      "title": "Maker or taker?",
+      "section": "practice",
+      "spec": "Write `classify(side, price, best_bid, best_ask)`. A limit order is a **taker** if it can trade immediately: a BUY with `price >= best_ask`, or a SELL with `price <= best_bid`. Otherwise it's a **maker**. A market order (`price is None`) is always a taker. `best_bid` or `best_ask` may be `None` (an empty side): then nothing can be crossed on that side. Return `\"maker\"` or `\"taker\"`.",
+      "starter": "def classify(side, price, best_bid, best_ask):\n    ...\n",
+      "tests": [
+        {
+          "call": "classify('BUY', 101, 99, 101)",
+          "expected": "'taker'"
+        },
+        {
+          "call": "classify('BUY', 100, 99, 101)",
+          "expected": "'maker'"
+        },
+        {
+          "call": "classify('SELL', 98, 99, 101)",
+          "expected": "'taker'"
+        },
+        {
+          "call": "classify('SELL', 100, 99, 101)",
+          "expected": "'maker'"
+        },
+        {
+          "call": "classify('BUY', None, 99, 101)",
+          "expected": "'taker'"
+        },
+        {
+          "name": "empty ask side",
+          "call": "classify('BUY', 105, 99, None)",
+          "expected": "'maker'"
+        }
+      ]
+    },
+    {
+      "id": "l25-queue",
+      "title": "Queue position",
+      "section": "practice",
+      "spec": "Price-time priority: `queue` is the list of resting orders at one price, oldest first, as `(order_id, qty)`. Write `ahead_of(queue, my_id)`: the total quantity ahead of `my_id`. Then write `filled_after(queue, my_id, traded)`: how much of **your** order is filled after `traded` units trade at this price.\n\n```python\nq = [('a', 300), ('b', 200), ('me', 100), ('c', 50)]\nahead_of(q, 'me')            # 500\nfilled_after(q, 'me', 550)   # 50\n```",
+      "starter": "def ahead_of(queue, my_id):\n    ...\n\n\ndef filled_after(queue, my_id, traded):\n    ...\n",
+      "hint": "`filled_after` = how much of `traded` is left after the orders ahead, capped between 0 and your order's size.",
+      "tests": [
+        {
+          "call": "ahead_of([('a', 300), ('b', 200), ('me', 100), ('c', 50)], 'me')",
+          "expected": "500"
+        },
+        {
+          "call": "filled_after([('a', 300), ('b', 200), ('me', 100), ('c', 50)], 'me', 550)",
+          "expected": "50"
+        },
+        {
+          "name": "not reached",
+          "call": "filled_after([('a', 300), ('b', 200), ('me', 100)], 'me', 400)",
+          "expected": "0"
+        },
+        {
+          "name": "fully filled",
+          "call": "filled_after([('a', 300), ('me', 100)], 'me', 1000)",
+          "expected": "100"
+        },
+        {
+          "name": "front of the queue",
+          "call": "ahead_of([('me', 10), ('x', 5)], 'me')",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l25-round-trip",
+      "title": "The cost of crossing the spread",
+      "section": "practice",
+      "spec": "Write `round_trip(bid, ask, qty, taker_fee)`: the P&L of **buying** `qty` with a market order and immediately **selling** it with another market order, paying `taker_fee` per unit each time. Also write `maker_round_trip(bid, ask, qty, maker_rebate)`: the P&L if instead you **bought at the bid and sold at the ask** with resting orders, collecting `maker_rebate` per unit each time. Round both to 4 places.\n\n```python\nround_trip(99.98, 100.02, 100, 0.003)   # -4.6\nmaker_round_trip(99.98, 100.02, 100, 0.002)    # 4.4\n```",
+      "starter": "def round_trip(bid, ask, qty, taker_fee):\n    ...\n\n\ndef maker_round_trip(bid, ask, qty, maker_rebate):\n    ...\n",
+      "tests": [
+        {
+          "call": "round_trip(99.98, 100.02, 100, 0.003)",
+          "expected": "-4.6"
+        },
+        {
+          "call": "maker_round_trip(99.98, 100.02, 100, 0.002)",
+          "expected": "4.4"
+        },
+        {
+          "name": "no fees",
+          "call": "round_trip(10.0, 10.5, 4, 0.0)",
+          "expected": "-2.0"
+        }
+      ]
+    },
+    {
+      "id": "l25-predict",
+      "title": "Predict: reading the book",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. The book is:\n\n```\n            102   300\n            101    40\n            ------\n     250    100\n      60     99\n```\n\n1. The spread?\n2. The mid?\n3. The microprice (2 places)?\n4. You send a market **buy** for 100. Your average price (2 places)?\n5. After that order, the new best ask?",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. spread",
+          "call": "q1",
+          "expected": "1.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. mid",
+          "call": "q2",
+          "expected": "100.5",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. microprice",
+          "call": "q3",
+          "expected": "100.86206896551724",
+          "tol": 0.005
+        },
+        {
+          "name": "4. average price",
+          "call": "q4",
+          "expected": "101.6",
+          "tol": 0.005
+        },
+        {
+          "name": "5. new best ask",
+          "call": "q5",
+          "expected": "102.0",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l25-rebuild-book",
+      "title": "Rebuild depth from events",
+      "section": "bonus",
+      "spec": "Without a matching engine: write `depth_from_events(events)`. Each event is `('ADD', order_id, side, qty, price)` or `('CANCEL', order_id)`. Assume nothing crosses. Return `(bids, asks)`: lists of `(price, total qty)`, best first (bids high to low, asks low to high). Cancelling an unknown id does nothing.",
+      "starter": "def depth_from_events(events):\n    ...\n",
+      "hint": "Keep `live = {order_id: (side, qty, price)}`. At the end, add up quantities per (side, price) with a dict and sort.",
+      "tests": [
+        {
+          "call": "depth_from_events([('ADD', 'a', 'BUY', 10, 99), ('ADD', 'b', 'BUY', 5, 99), ('ADD', 'c', 'SELL', 7, 101), ('ADD', 'd', 'BUY', 3, 98), ('CANCEL', 'b'), ('ADD', 'e', 'SELL', 2, 102), ('CANCEL', 'zz')])",
+          "expected": "([(99, 10), (98, 3)], [(101, 7), (102, 2)])"
+        },
+        {
+          "call": "depth_from_events([])",
+          "expected": "([], [])"
+        }
+      ]
+    },
+    {
+      "id": "l25-imbalance",
+      "title": "Order-book imbalance",
+      "section": "bonus",
+      "spec": "Write `imbalance(bid_qty, ask_qty)` = (bid_qty − ask_qty) / (bid_qty + ask_qty), between −1 and 1. Then `signal(bid_qty, ask_qty, threshold=0.6)`: `1` (expect the price to go up) if the imbalance is above `threshold`, `-1` if below `-threshold`, else `0`.",
+      "starter": "def imbalance(bid_qty, ask_qty):\n    ...\n\n\ndef signal(bid_qty, ask_qty, threshold=0.6):\n    ...\n",
+      "tests": [
+        {
+          "call": "imbalance(500, 10)",
+          "expected": "0.9607843137254902",
+          "tol": 1e-09
+        },
+        {
+          "call": "signal(500, 10)",
+          "expected": "1"
+        },
+        {
+          "call": "signal(100, 120)",
+          "expected": "0"
+        },
+        {
+          "call": "signal(10, 300)",
+          "expected": "-1"
+        }
+      ]
+    }
+  ]
+}
