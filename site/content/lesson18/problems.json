@@ -1,0 +1,173 @@
+{
+  "lesson": 18,
+  "problems": [
+    {
+      "id": "l18-solve-weights",
+      "title": "Solve for position sizes",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "You hold shares of two stocks priced `p1` and `p2` with betas `b1` and `b2`. Write `sizes(p1, p2, b1, b2, value, exposure)` that returns the share counts `[x1, x2]` (as a Python list of floats) so that\n\n- `p1*x1 + p2*x2 == value` and\n- `b1*p1*x1 + b2*p2*x2 == exposure` (beta-weighted dollars).\n\nUse `np.linalg.solve`.\n\n```python\nsizes(100.0, 50.0, 1.2, 0.8, 10_000.0, 10_000.0)   # [50.0, 100.0]\n```",
+      "starter": "import numpy as np\n\n\ndef sizes(p1, p2, b1, b2, value, exposure):\n    ...\n",
+      "hint": "Rows of `A`: `[p1, p2]` and `[b1 * p1, b2 * p2]`. `b = [value, exposure]`. Then `np.linalg.solve(A, b).tolist()`.",
+      "tests": [
+        {
+          "call": "sizes(100.0, 50.0, 1.2, 0.8, 10_000.0, 10_000.0)",
+          "expected": "[50.0, 99.99999999999999]",
+          "tol": 1e-09
+        },
+        {
+          "name": "market-neutral",
+          "call": "sizes(100.0, 50.0, 1.5, 0.5, 10_000.0, 0.0)",
+          "expected": "[-50.000000000000014, 300.00000000000006]",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l18-ols-beta",
+      "title": "Alpha and beta by least squares",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `alpha_beta(market, stock)`: both are 1-D arrays of returns. Return `(alpha, beta)` as Python floats from `np.linalg.lstsq` with a design matrix of ones and market returns.\n\n```python\nm = np.array([-0.02, -0.01, 0.0, 0.01, 0.03])\nalpha_beta(m, 0.001 + 1.5 * m)   # (0.001, 1.5)   (up to float rounding)\n```",
+      "starter": "import numpy as np\n\n\ndef alpha_beta(market, stock):\n    ...\n",
+      "tests": [
+        {
+          "call": "alpha_beta(np.array([-0.02, -0.01, 0.0, 0.01, 0.03]), 0.001 + 1.5 * np.array([-0.02, -0.01, 0.0, 0.01, 0.03]))",
+          "expected": "(0.0010000000000000009, 1.5)",
+          "tol": 1e-09
+        },
+        {
+          "name": "noisy points",
+          "call": "alpha_beta(np.array([1.0, 2.0, 3.0, 4.0]), np.array([2.0, 2.9, 4.2, 4.9]))",
+          "expected": "(1.0, 0.9999999999999997)",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l18-pc1-share",
+      "title": "How much does PC1 explain?",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `pc1(R)`: `R` is a `(days, stocks)` array of returns. Return a tuple `(share, same_sign)`: the fraction of total variance explained by the first principal component (largest eigenvalue / sum of eigenvalues of the covariance matrix), as a float, and whether every weight of PC1 has the same sign, as a bool. Use `np.cov(R, rowvar=False)` and `np.linalg.eigh`.\n\nThe tests build a one-factor market: 4 stocks that share a common wave plus their own wiggles.",
+      "starter": "import numpy as np\n\n\ndef pc1(R):\n    ...\n",
+      "hint": "`vals, vecs = np.linalg.eigh(C)`; the largest is `vals[-1]` and its vector is `vecs[:, -1]`. Same sign: `bool(np.all(v > 0) or np.all(v < 0))`.",
+      "tests": [
+        {
+          "name": "one-factor market",
+          "call": "(lambda t: (round(pc1(np.outer(np.sin(t), [1.0, 1.2, 0.8, 1.5]) + 0.3 * np.cos(np.outer(t, [2, 3, 5, 7])))[0], 4), pc1(np.outer(np.sin(t), [1.0, 1.2, 0.8, 1.5]) + 0.3 * np.cos(np.outer(t, [2, 3, 5, 7])))[1]))(np.linspace(0, 20, 400))",
+          "expected": "(0.952, True)"
+        },
+        {
+          "name": "two independent stocks, equal variance",
+          "call": "round(pc1(np.column_stack([np.sin(np.linspace(0, 20, 400)), np.cos(np.linspace(0, 20, 400))]))[0], 2)",
+          "expected": "0.52"
+        }
+      ]
+    },
+    {
+      "id": "l18-hedge",
+      "title": "Hedge out beta",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `hedge(market, stock)`: estimate beta as `cov(stock, market) / var(market)` (use `np.cov(stock, market)[0, 1] / np.var(market, ddof=1)`), form `hedged = stock - beta * market`, and return `(beta, vol_before, vol_after)` as floats, where vol is the sample standard deviation (`ddof=1`) times √252.",
+      "starter": "import numpy as np\n\n\ndef hedge(market, stock):\n    ...\n",
+      "tests": [
+        {
+          "call": "(lambda m: tuple(round(v, 4) for v in hedge(m, 2.0 * m + 0.01 * np.cos(np.arange(50.0)))))(0.01 * np.sin(np.arange(50.0)))",
+          "expected": "(2.006, 0.2543, 0.1133)"
+        },
+        {
+          "name": "perfect hedge leaves no risk",
+          "call": "round(hedge(np.array([0.01, -0.02, 0.03]), np.array([0.02, -0.04, 0.06]))[2], 12)",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l18-predict-linalg",
+      "title": "Predict: linear algebra facts",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without running code**, using the exact strings offered.",
+      "starter": "# 1. To fit y = alpha + beta * m, the design matrix needs a column of:\n#    \"ones\" or \"zeros\"\nq1 = ...\n\n# 2. Preferred way to fit least squares:  \"np.linalg.lstsq\" or \"np.linalg.inv\"\nq2 = ...\n\n# 3. np.linalg.eigh returns eigenvalues in which order?  \"ascending\" or \"descending\"\nq3 = ...\n\n# 4. If v is an eigenvector, is -v also one?  True or False\nq4 = ...\n\n# 5. Shape of the covariance matrix of returns with shape (500, 10)?  (a tuple)\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. design matrix",
+          "call": "q1",
+          "expected": "'ones'"
+        },
+        {
+          "name": "2. least squares",
+          "call": "q2",
+          "expected": "'np.linalg.lstsq'"
+        },
+        {
+          "name": "3. eigh order",
+          "call": "q3",
+          "expected": "'ascending'"
+        },
+        {
+          "name": "4. sign of eigenvectors",
+          "call": "q4",
+          "expected": "True"
+        },
+        {
+          "name": "5. covariance shape",
+          "call": "q5",
+          "expected": "(10, 10)"
+        }
+      ]
+    },
+    {
+      "id": "l18-r-squared",
+      "title": "R-squared from residuals",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `r_squared(market, stock)`: fit alpha and beta by lstsq, compute residuals `stock - (alpha + beta * market)`, and return `1 - sum(residuals**2) / sum((stock - stock.mean())**2)` as a float. It's the fraction of the stock's variance the market explains.",
+      "starter": "import numpy as np\n\n\ndef r_squared(market, stock):\n    ...\n",
+      "tests": [
+        {
+          "call": "round(r_squared(np.array([1.0, 2.0, 3.0, 4.0]), np.array([2.0, 2.9, 4.2, 4.9])), 6)",
+          "expected": "0.988142"
+        },
+        {
+          "call": "round(r_squared(np.array([1.0, 2.0, 3.0]), np.array([3.0, 5.0, 7.0])), 6)",
+          "expected": "1.0"
+        }
+      ]
+    },
+    {
+      "id": "l18-ill-conditioned",
+      "title": "Why not invert XᵀX",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `condition_numbers(X)` returning `(cond_X, cond_XtX)` as floats, using `np.linalg.cond`. Then see the squaring for yourself. The test uses two signals that are almost the same.",
+      "starter": "import numpy as np\n\n\ndef condition_numbers(X):\n    ...\n",
+      "tests": [
+        {
+          "name": "cond(XᵀX) is about cond(X) squared",
+          "call": "(lambda c: round(c[1] / c[0] ** 2, 2))(condition_numbers(np.column_stack([np.linspace(0, 1, 50), np.linspace(0, 1, 50) + 1e-4 * np.sin(np.arange(50.0))])))",
+          "expected": "1.0"
+        },
+        {
+          "name": "and it's huge",
+          "call": "condition_numbers(np.column_stack([np.linspace(0, 1, 50), np.linspace(0, 1, 50) + 1e-4 * np.sin(np.arange(50.0))]))[1] > 1e8",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}
