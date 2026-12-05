@@ -1,0 +1,163 @@
+{
+  "lesson": 26,
+  "problems": [
+    {
+      "id": "l26-dice-fair",
+      "title": "Fair value of the dice game",
+      "section": "practice",
+      "spec": "Write `dice_fair(revealed, n_dice=3)`: the fair value and standard deviation of the sum of `n_dice` dice when the dice in `revealed` are already known. Return `(fair, sd)` with `sd` rounded to 3 places. Each unknown die has mean 3.5 and variance 35/12.\n\n```python\ndice_fair([])       # (10.5, 2.958)\ndice_fair([6])      # (13.0, 2.415)\n```",
+      "starter": "import math\n\n\ndef dice_fair(revealed, n_dice=3):\n    ...\n",
+      "tests": [
+        {
+          "call": "dice_fair([])",
+          "expected": "(10.5, 2.958)"
+        },
+        {
+          "call": "dice_fair([6])",
+          "expected": "(13.0, 2.415)"
+        },
+        {
+          "call": "dice_fair([6, 2, 5])",
+          "expected": "(13.0, 0.0)"
+        },
+        {
+          "name": "5 dice, two known",
+          "call": "dice_fair([1, 1], n_dice=5)",
+          "expected": "(12.5, 2.958)"
+        }
+      ]
+    },
+    {
+      "id": "l26-quote",
+      "title": "Quote to the tick",
+      "section": "practice",
+      "spec": "Write `make_quote(fair, sd, k=1.0, tick=1)`: the raw bid is `fair - k * sd` and the raw ask `fair + k * sd`. Round the bid **down** and the ask **up** to a multiple of `tick` (so you never quote tighter than you meant to). If the result has bid == ask, widen the ask by one tick. Return `(bid, ask)`.\n\n```python\nmake_quote(10.5, 2.958)          # (7, 14)\nmake_quote(100.03, 0.015, tick=0.05)   # (100.0, 100.05)\n```\n\nUse `math.floor(x / tick) * tick`, and round the results to 10 decimal places to remove float noise.",
+      "starter": "import math\n\n\ndef make_quote(fair, sd, k=1.0, tick=1):\n    ...\n",
+      "tests": [
+        {
+          "call": "make_quote(10.5, 2.958)",
+          "expected": "(7.0, 14.0)"
+        },
+        {
+          "call": "make_quote(100.03, 0.015, tick=0.05)",
+          "expected": "(100.0, 100.05)"
+        },
+        {
+          "name": "zero uncertainty still has a spread",
+          "call": "make_quote(13, 0)",
+          "expected": "(13.0, 14.0)"
+        },
+        {
+          "name": "wider k",
+          "call": "make_quote(50, 4, k=2)",
+          "expected": "(42.0, 58.0)"
+        }
+      ]
+    },
+    {
+      "id": "l26-pnl",
+      "title": "Mark your trades",
+      "section": "practice",
+      "spec": "You're the market maker. `trades` is a list of `(your_side, price, qty)`: `\"SELL\"` means you sold (someone bought at your ask), `\"BUY\"` means you bought. Write `settle(trades, value)`: return `(position, pnl)`, where `position` is your net quantity (buys minus sells) and `pnl` is your profit when everything settles at `value`, rounded to 2 places.\n\n```python\nsettle([('SELL', 13.5, 1), ('BUY', 10.6, 1), ('SELL', 15.4, 1)], 13)   # (-1, 5.3)\n```",
+      "starter": "def settle(trades, value):\n    ...\n",
+      "hint": "A sale at p makes p − value; a purchase at p makes value − p.",
+      "tests": [
+        {
+          "call": "settle([('SELL', 13.5, 1), ('BUY', 10.6, 1), ('SELL', 15.4, 1)], 13)",
+          "expected": "(-1, 5.3)"
+        },
+        {
+          "call": "settle([], 50)",
+          "expected": "(0, 0.0)"
+        },
+        {
+          "call": "settle([('BUY', 99.5, 10), ('BUY', 99.0, 5), ('SELL', 100.5, 8)], 98.0)",
+          "expected": "(7, 0.0)"
+        }
+      ]
+    },
+    {
+      "id": "l26-hit-prob",
+      "title": "How often are you wrong?",
+      "section": "practice",
+      "spec": "Your fair value is off from the true value by a normal error with standard deviation `sd`. You quote `fair ± h`. A taker who **knows** the true value trades whenever it's outside your quote. Write `p_hit(h, sd)`: the probability you get traded against, rounded to 4 places.\n\nFor a standard normal Z, P(|Z| > z) = `math.erfc(z / math.sqrt(2))`.\n\n```python\np_hit(2.96, 2.96)   # 0.3173  (1 sd each side)\n```",
+      "starter": "import math\n\n\ndef p_hit(h, sd):\n    ...\n",
+      "tests": [
+        {
+          "call": "p_hit(2.96, 2.96)",
+          "expected": "0.3173"
+        },
+        {
+          "call": "p_hit(2, 1)",
+          "expected": "0.0455"
+        },
+        {
+          "call": "p_hit(0.5, 2)",
+          "expected": "0.8026"
+        }
+      ]
+    },
+    {
+      "id": "l26-predict",
+      "title": "Predict: quoting decisions",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. The 3-dice game, after the dice show 4 and 4: fair value?\n2. Same moment: σ to 2 places?\n3. You quote 10 @ 12 on something you think is worth 11, and a pure noise trader buys 5 from you. Expected profit?\n4. Same quote, but the buyer always knows the true value, which is uniform on [8, 14] (they buy only if it's above 12). Your expected profit **given** that they bought (per unit)?\n5. True or False: the tighter market always earns more because it trades more.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. fair value",
+          "call": "q1",
+          "expected": "11.5",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. sd",
+          "call": "q2",
+          "expected": "1.707825127659933",
+          "tol": 0.01
+        },
+        {
+          "name": "3. noise trader",
+          "call": "q3",
+          "expected": "5.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. informed buyer",
+          "call": "q4",
+          "expected": "-1.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. tighter is better",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l26-informed-loss",
+      "title": "Expected loss to an informed trader",
+      "section": "bonus",
+      "spec": "A card is equally likely to be each value in `values`. Your partner **sees** the card and trades 1 unit against your quote only when it's profitable: buys at `ask` if the card is above it, sells at `bid` if below. Write `informed_loss(bid, ask, values)`: your expected **loss** per round, as a `Fraction`.\n\n```python\ninformed_loss(3.5, 7.5, range(1, 11))   # Fraction(9, 10)\n```",
+      "starter": "from fractions import Fraction\n\n\ndef informed_loss(bid, ask, values):\n    ...\n",
+      "hint": "For each card c, the loss is max(c − ask, 0) + max(bid − c, 0). Use `Fraction(str(bid))` so 3.5 stays exact.",
+      "tests": [
+        {
+          "call": "informed_loss(3.5, 7.5, range(1, 11))",
+          "expected": "Fraction(9, 10)"
+        },
+        {
+          "call": "informed_loss(5, 6, range(1, 11))",
+          "expected": "Fraction(2, 1)"
+        },
+        {
+          "name": "never wrong",
+          "call": "informed_loss(0, 11, range(1, 11)) == 0",
+          "expected": "True"
+        }
+      ]
+    }
+  ]
+}
