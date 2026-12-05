@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>btc-prep</title>
   <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css" media="(prefers-color-scheme: light)">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
@@ -42,9 +43,14 @@
     <a class="brand" href="#/">btc-prep</a>
     <nav class="topnav"><a href="#/drills">Drills</a></nav>
     <span id="py-status" class="py-status" data-state="idle"></span>
+    <span id="countdown" class="countdown" title="Traders at Berkeley competition, Feb 27–28, 2027"></span>
   </header>
   <div id="scrim"></div>
   <aside id="sidebar">
+    <div class="meter" id="meter">
+      <div class="meter-text"><span id="meter-count">0 of 40</span> lessons complete</div>
+      <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+    </div>
     <ol id="lesson-nav"></ol>
     <div class="side-tools">
       <a href="#/drills">Drills log</a>

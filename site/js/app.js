@@ -47,6 +47,45 @@ function buildNav() {
     nav.append(li);
   }
   markActive();
+  updateMeter();
+}
+
+function updateMeter() {
+  const avail = index.lessons.filter((l) => l.available);
+  const done = avail.filter((l) => progress.isCompleted(pad(l.n))).length;
+  document.getElementById("meter-count").textContent = `${done} of ${avail.length}`;
+  document.getElementById("meter-fill").style.width = `${avail.length ? (100 * done) / avail.length : 0}%`;
+}
+
+function setCountdown() {
+  const el = document.getElementById("countdown");
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((Date.UTC(2027, 1, 27) - today) / 86400000);
+  el.textContent = days > 0 ? `${days} days to comp` : days === 0 || days === -1 ? "Competition today" : "";
+}
+
+// Previous / next links under a lesson.
+function lessonPager(n) {
+  const avail = index.lessons.filter((l) => l.available);
+  const i = avail.findIndex((l) => l.n === n);
+  const link = (l, dir) => {
+    const a = document.createElement("a");
+    a.className = `pager-${dir}`;
+    a.href = `#/lesson/${pad(l.n)}`;
+    const small = document.createElement("span");
+    small.textContent = dir === "prev" ? "← Previous" : "Next →";
+    const title = document.createElement("strong");
+    title.textContent = `${l.n}. ${l.title}`;
+    a.append(small, title);
+    return a;
+  };
+  const nav_ = document.createElement("nav");
+  nav_.className = "pager";
+  nav_.setAttribute("aria-label", "Lesson navigation");
+  if (i > 0) nav_.append(link(avail[i - 1], "prev"));
+  if (i >= 0 && i < avail.length - 1) nav_.append(link(avail[i + 1], "next"));
+  return nav_;
 }
 
 function markActive() {
@@ -76,6 +115,7 @@ async function route() {
       document.title = `${meta.n}. ${meta.title} · btc-prep`;
       main.replaceChildren(Object.assign(document.createElement("p"), { className: "muted", textContent: "Loading lesson…" }));
       await renderLesson(main, meta, BASE);
+      main.querySelector("article.lesson")?.append(lessonPager(meta.n));
     }
     window.scrollTo(0, 0);
   } catch (err) {
@@ -121,7 +161,9 @@ async function main_() {
   buildNav();
   progress.onChange(() => {
     nav.querySelectorAll("a").forEach((a) => a.classList.toggle("done", progress.isCompleted(a.dataset.n)));
+    updateMeter();
   });
+  setCountdown();
   window.addEventListener("hashchange", route);
   route();
 }

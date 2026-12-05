@@ -73,8 +73,9 @@ export function renderMarkdown(text) {
     const lang = (code.className.match(/language-(\w+)/) || [])[1];
     if (lang && hljs.getLanguage(lang)) hljs.highlightElement(code);
     const pre = code.parentElement;
-    pre.classList.add("has-copy");
-    pre.append(copyButton(() => code.textContent));
+    const wrap = el("div", { class: "codeblock" });
+    pre.replaceWith(wrap);
+    wrap.append(pre, copyButton(() => code.textContent));
   });
   div.querySelectorAll("a[href^='http']").forEach((a) => {
     a.target = "_blank";
