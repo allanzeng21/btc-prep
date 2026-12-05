@@ -1,0 +1,165 @@
+{
+  "lesson": 29,
+  "problems": [
+    {
+      "id": "l29-spread",
+      "title": "Bull call spread: the numbers",
+      "section": "practice",
+      "spec": "You buy a call at strike `k1` for `c1` and sell a call at strike `k2 > k1` for `c2`. Write `bull_spread(k1, c1, k2, c2)` returning a dict with `\"cost\"` (net premium paid), `\"max_profit\"`, `\"max_loss\"` and `\"breakeven\"` (the expiry price where profit is 0), each rounded to 2 places.\n\n```python\nbull_spread(95, 8.53, 105, 3.44)\n# {'cost': 5.09, 'max_profit': 4.91, 'max_loss': 5.09, 'breakeven': 100.09}\n```",
+      "starter": "def bull_spread(k1, c1, k2, c2):\n    ...\n",
+      "tests": [
+        {
+          "call": "bull_spread(95, 8.53, 105, 3.44)",
+          "expected": "{'cost': 5.09, 'max_profit': 4.91, 'max_loss': 5.09, 'breakeven': 100.09}"
+        },
+        {
+          "call": "bull_spread(100, 5.6, 110, 1.98)",
+          "expected": "{'cost': 3.62, 'max_profit': 6.38, 'max_loss': 3.62, 'breakeven': 103.62}"
+        }
+      ]
+    },
+    {
+      "id": "l29-straddle",
+      "title": "Straddle breakevens",
+      "section": "practice",
+      "spec": "Write `straddle_breakevens(k, call, put)`: the two expiry prices at which a long straddle (long call and long put at strike `k`) breaks even, as `(low, high)` rounded to 2 places. Then `straddle_profit(k, call, put, s)`: profit at expiry price `s`, rounded to 2 places.",
+      "starter": "def straddle_breakevens(k, call, put):\n    ...\n\n\ndef straddle_profit(k, call, put, s):\n    ...\n",
+      "tests": [
+        {
+          "call": "straddle_breakevens(100, 5.6, 4.36)",
+          "expected": "(90.04, 109.96)"
+        },
+        {
+          "call": "straddle_profit(100, 5.6, 4.36, 100)",
+          "expected": "-9.96"
+        },
+        {
+          "call": "straddle_profit(100, 5.6, 4.36, 125)",
+          "expected": "15.04"
+        },
+        {
+          "call": "straddle_profit(100, 5.6, 4.36, 92)",
+          "expected": "-1.96"
+        }
+      ]
+    },
+    {
+      "id": "l29-parity",
+      "title": "Put-call parity",
+      "section": "practice",
+      "spec": "Write `parity_put(call, s, k, r, t)`: the put price that put-call parity implies, rounded to 2 places. Then `parity_trade(call, put, s, k, r, t, cost=0.10)`: compute `gap = call - put - (s - k * exp(-r * t))`. Return `\"conversion\"` (sell call, buy put, buy stock) if `gap > cost`, `\"reversal\"` if `gap < -cost`, else `\"none\"`.",
+      "starter": "import math\n\n\ndef parity_put(call, s, k, r, t):\n    ...\n\n\ndef parity_trade(call, put, s, k, r, t, cost=0.10):\n    ...\n",
+      "tests": [
+        {
+          "call": "parity_put(5.60, 100, 100, 0.05, 0.25)",
+          "expected": "4.36"
+        },
+        {
+          "call": "parity_put(12.21, 100, 90, 0.05, 0.25)",
+          "expected": "1.09"
+        },
+        {
+          "name": "planted cheap put",
+          "call": "parity_trade(8.53, 1.80, 100, 95, 0.05, 0.25)",
+          "expected": "'conversion'"
+        },
+        {
+          "name": "fair",
+          "call": "parity_trade(5.60, 4.36, 100, 100, 0.05, 0.25)",
+          "expected": "'none'"
+        },
+        {
+          "name": "call too cheap",
+          "call": "parity_trade(5.00, 4.36, 100, 100, 0.05, 0.25)",
+          "expected": "'reversal'"
+        }
+      ]
+    },
+    {
+      "id": "l29-bounds",
+      "title": "Bounds checker",
+      "section": "practice",
+      "spec": "Write `bound_violations(s, k, r, t, call, put)`: return a list of the names of the bounds that are broken, in this order:\n\n- `\"call below intrinsic\"`: call < max(s − PV(k), 0)\n- `\"call above stock\"`: call > s\n- `\"put below intrinsic\"`: put < max(PV(k) − s, 0)\n- `\"put above PV(K)\"`: put > PV(k)\n\nwhere PV(k) = k·e^(−rt).",
+      "starter": "import math\n\n\ndef bound_violations(s, k, r, t, call, put):\n    ...\n",
+      "tests": [
+        {
+          "name": "all fine",
+          "call": "bound_violations(100, 100, 0.05, 0.25, 5.60, 4.36)",
+          "expected": "[]"
+        },
+        {
+          "name": "deep ITM call too cheap",
+          "call": "bound_violations(100, 80, 0.0, 1.0, 19.0, 0.5)",
+          "expected": "['call below intrinsic']"
+        },
+        {
+          "name": "two problems",
+          "call": "bound_violations(50, 100, 0.0, 1.0, 51.0, 101.0)",
+          "expected": "['call above stock', 'put above PV(K)']"
+        }
+      ]
+    },
+    {
+      "id": "l29-predict",
+      "title": "Predict: payoffs",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. All payoffs are at expiry.\n\n1. Long 1 call K=100, short 2 calls K=110, long 1 call K=120. Payoff at S = 112?\n2. Short a put at K=95 for a premium of 2. **Profit** at S = 90?\n3. Long stock, long put K=95 (a \"protective put\"). Lowest possible payoff?\n4. r = 0, S = 50, K = 50, C = 3. Put price by parity?\n5. Calls at K=100, 105, 110 cost 6, 3.5 and 1.5. The butterfly's price?",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. butterfly payoff",
+          "call": "q1",
+          "expected": "8.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. short put profit",
+          "call": "q2",
+          "expected": "-3.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. protective put floor",
+          "call": "q3",
+          "expected": "95.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. parity put",
+          "call": "q4",
+          "expected": "3.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. butterfly price",
+          "call": "q5",
+          "expected": "0.5",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l29-scan-strikes",
+      "title": "Scan a call chain",
+      "section": "bonus",
+      "spec": "Write `chain_violations(calls)`: `calls` is a list of `(strike, price)` sorted by strike. Return a list of messages:\n\n- `\"monotonic K1/K2\"` for each adjacent pair where the higher strike's call costs **more**;\n- `\"convexity K1/K2/K3\"` for each evenly spaced triple of adjacent strikes whose butterfly price c1 − 2c2 + c3 is negative.\n\nList all monotonic messages first, then convexity ones. Round the butterfly price to 10 places before testing it, so float noise doesn't flag a zero.",
+      "starter": "def chain_violations(calls):\n    ...\n",
+      "tests": [
+        {
+          "call": "chain_violations([(90, 12.21), (95, 8.53), (100, 5.60), (105, 4.20), (110, 1.98)])",
+          "expected": "['convexity 100/105/110']"
+        },
+        {
+          "call": "chain_violations([(90, 5.0), (100, 5.5), (110, 1.0)])",
+          "expected": "['monotonic 90/100', 'convexity 90/100/110']"
+        },
+        {
+          "name": "clean chain",
+          "call": "chain_violations([(90, 12.21), (95, 8.53), (100, 5.60), (105, 3.44), (110, 1.98)])",
+          "expected": "[]"
+        }
+      ]
+    }
+  ]
+}
