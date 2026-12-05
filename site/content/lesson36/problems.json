@@ -1,0 +1,139 @@
+{
+  "lesson": 36,
+  "problems": [
+    {
+      "id": "l36-net",
+      "title": "Net returns with costs",
+      "section": "practice",
+      "spec": "Write `net_returns(positions, returns, cost_bps)` with plain lists: position `positions[t]` is held over `returns[t]`; starting from a position of 0, each change in position costs `abs(change) * cost_bps / 10_000`. Return the list of daily net returns, rounded to 6 places.\n\n```python\nnet_returns([1, 1, -1], [0.01, -0.005, -0.02], 5)   # [0.0095, -0.005, 0.019]\n```",
+      "starter": "def net_returns(positions, returns, cost_bps):\n    ...\n",
+      "tests": [
+        {
+          "call": "net_returns([1, 1, -1], [0.01, -0.005, -0.02], 5)",
+          "expected": "[0.0095, -0.005, 0.019]"
+        },
+        {
+          "call": "net_returns([1, 1, -1, -1, 0, 1], [0.01, -0.005, -0.02, 0.004, 0.01, 0.003], 0)",
+          "expected": "[0.01, -0.005, 0.02, -0.004, 0.0, 0.003]"
+        },
+        {
+          "call": "net_returns([], [], 5)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l36-shift",
+      "title": "Fix the look-ahead",
+      "section": "practice",
+      "spec": "Write `tradable_positions(signal, lag=1)`: the position you can actually hold on day t is the signal from day t − `lag`. Return a list the same length as `signal`, with 0 for the first `lag` days.\n\n```python\ntradable_positions([1, -1, -1, 1])   # [0, 1, -1, -1]\n```",
+      "starter": "def tradable_positions(signal, lag=1):\n    ...\n",
+      "tests": [
+        {
+          "call": "tradable_positions([1, -1, -1, 1])",
+          "expected": "[0, 1, -1, -1]"
+        },
+        {
+          "call": "tradable_positions([1, -1, -1, 1], lag=2)",
+          "expected": "[0, 0, 1, -1]"
+        },
+        {
+          "call": "tradable_positions([1, 1], lag=5)",
+          "expected": "[0, 0]"
+        }
+      ]
+    },
+    {
+      "id": "l36-sharpe",
+      "title": "Annualized Sharpe",
+      "section": "practice",
+      "spec": "Write `sharpe(daily, periods=252)`: mean / sample sd × √periods, rounded to 2 places. Return `0.0` if the sd is 0 or there are fewer than 2 values.",
+      "starter": "import math\nimport statistics\n\n\ndef sharpe(daily, periods=252):\n    ...\n",
+      "tests": [
+        {
+          "call": "sharpe([0.01, -0.005, 0.002, 0.004, -0.001])",
+          "expected": "5.66"
+        },
+        {
+          "call": "sharpe([0.001, 0.001, 0.001])",
+          "expected": "0.0"
+        },
+        {
+          "name": "weekly data",
+          "call": "sharpe([0.01, -0.005, 0.002, 0.004, -0.001], periods=52)",
+          "expected": "2.57"
+        }
+      ]
+    },
+    {
+      "id": "l36-split",
+      "title": "Train, validate, test in time order",
+      "section": "practice",
+      "spec": "Write `time_split(n, train=0.6, valid=0.2)`: return three `range` objects of indices `(train, valid, test)` in **time order**, with no shuffling: the first `int(n * train)` indices, the next `int(n * valid)`, and the rest.\n\n```python\ntime_split(10)   # (range(0, 6), range(6, 8), range(8, 10))\n```",
+      "starter": "def time_split(n, train=0.6, valid=0.2):\n    ...\n",
+      "tests": [
+        {
+          "call": "[(p.start, p.stop) for p in time_split(10)]",
+          "expected": "[(0, 6), (6, 8), (8, 10)]"
+        },
+        {
+          "call": "[(p.start, p.stop) for p in time_split(2000, 0.5, 0.25)]",
+          "expected": "[(0, 1000), (1000, 1500), (1500, 2000)]"
+        },
+        {
+          "name": "covers every index once",
+          "call": "sorted(i for part in time_split(37) for i in part) == list(range(37))",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l36-predict",
+      "title": "Predict: which bias?",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer each with one of the strings `\"look-ahead\"`, `\"survivorship\"`, `\"overfitting\"` or `\"costs\"`.\n\n1. You backtest on the current S&P 500 members over the last 20 years.\n2. Your signal uses the day's closing price and you assume you traded at that same close.\n3. You tried 200 combinations of lookback and threshold and report the best.\n4. Your strategy flips position every day and its gross Sharpe is 1.5.\n5. You use a company's annual earnings on the date of its fiscal year end, though they were published 6 weeks later.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1",
+          "call": "q1",
+          "expected": "'survivorship'"
+        },
+        {
+          "name": "2",
+          "call": "q2",
+          "expected": "'look-ahead'"
+        },
+        {
+          "name": "3",
+          "call": "q3",
+          "expected": "'overfitting'"
+        },
+        {
+          "name": "4",
+          "call": "q4",
+          "expected": "'costs'"
+        },
+        {
+          "name": "5",
+          "call": "q5",
+          "expected": "'look-ahead'"
+        }
+      ]
+    },
+    {
+      "id": "l36-survivors",
+      "title": "Survivorship bias, measured",
+      "section": "bonus",
+      "spec": "`returns` maps a stock to its total return over the period; `alive` is the set of stocks that still exist today. Write `survivor_gap(returns, alive)`: return `(mean_survivors, mean_all, gap)`, each rounded to 4 places, where `gap` = mean_survivors − mean_all.",
+      "starter": "def survivor_gap(returns, alive):\n    ...\n",
+      "tests": [
+        {
+          "call": "survivor_gap({'A': 0.5, 'B': 0.2, 'C': -0.9, 'D': -1.0, 'E': 0.1}, {'A', 'B', 'E'})",
+          "expected": "(0.2667, -0.22, 0.4867)"
+        }
+      ]
+    }
+  ]
+}
