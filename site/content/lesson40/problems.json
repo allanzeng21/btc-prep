@@ -1,0 +1,144 @@
+{
+  "lesson": 40,
+  "problems": [
+    {
+      "id": "l40-drawdown",
+      "title": "Max drawdown",
+      "section": "practice",
+      "spec": "Write `max_drawdown(path)`: the largest fall from a running peak to a later value in a P&L path. Return 0 for an empty path or one that never falls.\n\n```python\nmax_drawdown([0, 120, 80, 200, 50, 90, 260, 150])   # 150\n```",
+      "starter": "def max_drawdown(path):\n    ...\n",
+      "tests": [
+        {
+          "call": "max_drawdown([0, 120, 80, 200, 50, 90, 260, 150])",
+          "expected": "150"
+        },
+        {
+          "call": "max_drawdown([0, 10, 20, 30])",
+          "expected": "0"
+        },
+        {
+          "call": "max_drawdown([0, -50, -20, -80])",
+          "expected": "80"
+        },
+        {
+          "call": "max_drawdown([])",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "l40-regime",
+      "title": "Summarize a regime",
+      "section": "practice",
+      "spec": "Write `regime_summary(pnls, drawdowns, dd_limit)`: return a dict with `\"mean\"` (rounded to 1 place), `\"worst\"`, `\"positive\"` (how many P&Ls are above 0), `\"worst_dd\"` (the largest drawdown) and `\"ok\"` (`True` if `worst_dd <= dd_limit`).",
+      "starter": "def regime_summary(pnls, drawdowns, dd_limit):\n    ...\n",
+      "tests": [
+        {
+          "call": "regime_summary([100.0, -50.0, 300.0, 20.0], [80.0, 400.0, 120.0, 90.0], 500)",
+          "expected": "{'mean': 92.5, 'worst': -50.0, 'positive': 3, 'worst_dd': 400.0, 'ok': True}"
+        },
+        {
+          "call": "regime_summary([10.0, 20.0], [600.0, 50.0], 500)",
+          "expected": "{'mean': 15.0, 'worst': 10.0, 'positive': 2, 'worst_dd': 600.0, 'ok': False}"
+        }
+      ]
+    },
+    {
+      "id": "l40-ready",
+      "title": "Ready or not",
+      "section": "practice",
+      "spec": "Write `verdict(summaries)`: `summaries` maps a regime name to a summary dict from the previous problem. Return `\"READY\"` if every regime is `ok` **and** the mean is positive in every regime; otherwise return `\"NOT READY: \"` followed by the failing regime names in sorted order, joined by `\", \"`.",
+      "starter": "def verdict(summaries):\n    ...\n",
+      "tests": [
+        {
+          "call": "verdict({'calm': {'mean': 500.0, 'ok': True}, 'tough': {'mean': 50.0, 'ok': True}})",
+          "expected": "'READY'"
+        },
+        {
+          "call": "verdict({'calm': {'mean': 85.0, 'ok': True}, 'tough': {'mean': -356.0, 'ok': False}, 'harsh': {'mean': 10.0, 'ok': False}})",
+          "expected": "'NOT READY: harsh, tough'"
+        },
+        {
+          "name": "ok but losing",
+          "call": "verdict({'calm': {'mean': -1.0, 'ok': True}})",
+          "expected": "'NOT READY: calm'"
+        }
+      ]
+    },
+    {
+      "id": "l40-schedule",
+      "title": "Plan the mock",
+      "section": "practice",
+      "spec": "Write `schedule(blocks, start)`: `blocks` is a list of `(name, minutes)`; `start` is a `\"HH:MM\"` string. Return a list of `\"HH:MM-HH:MM name\"` strings, back to back, using 24-hour time.\n\n```python\nschedule([(\"sprint\", 15), (\"research\", 45)], \"09:50\")\n# ['09:50-10:05 sprint', '10:05-10:50 research']\n```",
+      "starter": "def schedule(blocks, start):\n    ...\n",
+      "tests": [
+        {
+          "call": "schedule([('sprint', 15), ('research', 45)], '09:50')",
+          "expected": "['09:50-10:05 sprint', '10:05-10:50 research']"
+        },
+        {
+          "call": "schedule([('bot', 20), ('case', 20), ('review', 20)], '23:30')",
+          "expected": "['23:30-23:50 bot', '23:50-00:10 case', '00:10-00:30 review']"
+        },
+        {
+          "call": "schedule([], '12:00')",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l40-predict",
+      "title": "Predict: competition calls",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. Two dice: the probability the product is even?\n2. A bot's mean P&L is 570 with one drawdown breach in 60 runs; another's is 270 with none. Which do you enter? (`\"first\"` or `\"second\"`)\n3. True or False: after tuning on the held-out seeds, they're still an honest test.\n4. Your research sprint has 10 minutes left and the data is half cleaned. Do you `\"keep cleaning\"` or `\"write the answer\"`?\n5. Expected flips of a fair coin until two heads in a row?",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. product even",
+          "call": "q1",
+          "expected": "0.75",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. which bot",
+          "call": "q2",
+          "expected": "'second'"
+        },
+        {
+          "name": "3. still honest?",
+          "call": "q3",
+          "expected": "False"
+        },
+        {
+          "name": "4. research",
+          "call": "q4",
+          "expected": "'write the answer'"
+        },
+        {
+          "name": "5. flips",
+          "call": "q5",
+          "expected": "6",
+          "tol": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "l40-limit-check",
+      "title": "Position limit audit",
+      "section": "bonus",
+      "spec": "Write `limit_breaches(trades, limit)`: `trades` is a list of signed quantities (positive = buy) in time order, starting flat. Return a list of the trade indices after which `abs(position) > limit`.",
+      "starter": "def limit_breaches(trades, limit):\n    ...\n",
+      "tests": [
+        {
+          "call": "limit_breaches([5, 5, 5, 5, -10, -20, -2], 15)",
+          "expected": "[3]"
+        },
+        {
+          "call": "limit_breaches([1, -1, 1, -1], 1)",
+          "expected": "[]"
+        }
+      ]
+    }
+  ]
+}
