@@ -1,0 +1,173 @@
+{
+  "lesson": 9,
+  "problems": [
+    {
+      "id": "l09-test-spread",
+      "title": "Write a test that catches bugs",
+      "section": "practice",
+      "spec": "`spread(bid, ask)` below is correct. Write `test_spread()` with at least two `assert` lines checking it on different quotes.\n\nCheck runs your test against the correct `spread` (it must pass) and then against two broken versions (it must **fail**, i.e. raise `AssertionError`). Compare floats with a tolerance: `abs(x - y) < 1e-9`.",
+      "starter": "def spread(bid, ask):\n    return ask - bid\n\n\ndef test_spread():\n    ...\n\n\ntest_spread()\nprint(\"test passed\")\n",
+      "hint": "Pick quotes where the bugs give different answers: `assert abs(spread(99.0, 101.0) - 2.0) < 1e-9` catches both `bid - ask` and a halved spread.",
+      "tests": [
+        {
+          "name": "passes on the correct spread",
+          "call": "test_spread()",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "name": "fails when spread returns bid - ask",
+          "call": "(globals().__setitem__('spread', lambda bid, ask: bid - ask), test_spread())",
+          "raises": "AssertionError"
+        },
+        {
+          "name": "fails when spread is halved",
+          "call": "(globals().__setitem__('spread', lambda bid, ask: (ask - bid) / 2), test_spread())",
+          "raises": "AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "l09-test-edge-case",
+      "title": "Test the edge case",
+      "section": "practice",
+      "spec": "`vwap(fills)` returns `None` for an empty list. Write `test_vwap_empty()` asserting exactly that, and `test_vwap_basic()` checking `vwap([[100, 10.0], [300, 12.0]])` is 11.5 (within `1e-9`).\n\nCheck runs your tests on the correct `vwap`, then on a version that forgot the empty-list guard (it crashes with `ZeroDivisionError`) and on one that weights wrongly. Each broken version must make one of your tests fail.",
+      "starter": "def vwap(fills):\n    if fills == []:\n        return None\n    qty = 0\n    notional = 0\n    for q, p in fills:\n        qty += q\n        notional += q * p\n    return notional / qty\n\n\ndef test_vwap_empty():\n    ...\n\n\ndef test_vwap_basic():\n    ...\n",
+      "hint": "`assert vwap([]) is None`. `is None` is the standard way to check for None.",
+      "tests": [
+        {
+          "name": "test_vwap_empty passes on correct code",
+          "call": "test_vwap_empty()",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "name": "test_vwap_basic passes on correct code",
+          "call": "test_vwap_basic()",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "name": "test_vwap_empty catches the missing guard",
+          "call": "(globals().__setitem__('vwap', lambda fills: sum(q * p for q, p in fills) / sum(q for q, p in fills)), test_vwap_empty())",
+          "raises": "Exception"
+        },
+        {
+          "name": "test_vwap_basic catches a simple average",
+          "call": "(globals().__setitem__('vwap', lambda fills: None if fills == [] else sum(p for q, p in fills) / len(fills)), test_vwap_basic())",
+          "raises": "AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "l09-test-raises",
+      "title": "Test that an error is raised",
+      "section": "practice",
+      "spec": "`check_qty(qty)` must raise `ValueError` for `qty <= 0`. Write `test_rejects_zero()` that **passes** when `check_qty(0)` raises `ValueError` and **fails** (raises `AssertionError`) when it doesn't. This is what `pytest.raises` does for you:\n\n```python\ntry:\n    check_qty(0)\nexcept ValueError:\n    return               # good: it raised\nassert False, \"expected ValueError\"\n```\n\nType it yourself rather than pasting, and make sure you understand each line.",
+      "starter": "def check_qty(qty):\n    if qty <= 0:\n        raise ValueError(f\"qty must be positive, got {qty}\")\n    return qty\n\n\ndef test_rejects_zero():\n    ...\n",
+      "tests": [
+        {
+          "name": "passes on the correct check_qty",
+          "call": "test_rejects_zero()",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "name": "fails when check_qty accepts 0",
+          "call": "(globals().__setitem__('check_qty', lambda qty: qty), test_rejects_zero())",
+          "raises": "AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "l09-parse-cli",
+      "title": "Command-line arguments",
+      "section": "practice",
+      "spec": "Write `parse_cli(argv)` for a script run as `tracker.py FILLS [--marks MARKS]`. `argv` is the list of words after the script name (`sys.argv[1:]`). Return a tuple `(fills_path, marks_path)`, with `marks_path` set to `None` when `--marks` isn't given. Raise `ValueError` for anything else: no arguments, `--marks` with nothing after it, or extra words.\n\n```python\nparse_cli([\"fills.csv\"])                          # ('fills.csv', None)\nparse_cli([\"fills.csv\", \"--marks\", \"m.csv\"])      # ('fills.csv', 'm.csv')\nparse_cli([])                                     # ValueError\n```",
+      "starter": "def parse_cli(argv):\n    ...\n",
+      "hint": "Only three lengths are valid shapes: 1 (just the fills), or 3 with `argv[1] == \"--marks\"`. Everything else raises.",
+      "tests": [
+        {
+          "call": "parse_cli(['fills.csv'])",
+          "expected": "('fills.csv', None)"
+        },
+        {
+          "call": "parse_cli(['fills.csv', '--marks', 'm.csv'])",
+          "expected": "('fills.csv', 'm.csv')"
+        },
+        {
+          "call": "parse_cli([])",
+          "raises": "ValueError"
+        },
+        {
+          "call": "parse_cli(['fills.csv', '--marks'])",
+          "raises": "ValueError"
+        },
+        {
+          "call": "parse_cli(['fills.csv', '--prices', 'm.csv'])",
+          "raises": "ValueError"
+        }
+      ]
+    },
+    {
+      "id": "l09-debug-moving-average",
+      "title": "Debug: a moving average that drops a value",
+      "section": "practice",
+      "spec": "`moving_average(prices, window)` should return the average of each run of `window` consecutive prices. For 5 prices and a window of 3 there are 3 averages, but this version returns only 2. Find the bug (print `i` inside the loop, or step through it in your head) and fix it.\n\n```python\nmoving_average([1, 2, 3, 4, 5], 3)   # [2.0, 3.0, 4.0]\nmoving_average([10, 20], 2)          # [15.0]\nmoving_average([10], 2)              # []\n```",
+      "starter": "def moving_average(prices, window):\n    out = []\n    for i in range(len(prices) - window):\n        chunk = prices[i:i + window]\n        out.append(sum(chunk) / window)\n    return out\n\n\nprint(moving_average([1, 2, 3, 4, 5], 3))\n",
+      "hint": "How many starting positions does a window of 3 have in a list of 5? List them: 0, 1, 2. What does `range(len(prices) - window)` give?",
+      "tests": [
+        {
+          "call": "moving_average([1, 2, 3, 4, 5], 3)",
+          "expected": "[2.0, 3.0, 4.0]"
+        },
+        {
+          "call": "moving_average([10, 20], 2)",
+          "expected": "[15.0]"
+        },
+        {
+          "call": "moving_average([10], 2)",
+          "expected": "[]",
+          "passes_on_stub": true
+        },
+        {
+          "call": "moving_average([4, 8, 6, 2], 1)",
+          "expected": "[4.0, 8.0, 6.0, 2.0]"
+        }
+      ]
+    },
+    {
+      "id": "l09-read-marks",
+      "title": "Read a marks file",
+      "section": "bonus",
+      "spec": "Write `read_marks(path)` returning `{symbol: price}` from a CSV with header `symbol,price`. Uppercase and strip the symbols, and convert prices to float. The file `marks.csv` exists here (it has messy spacing and case).",
+      "files": {
+        "marks.csv": "symbol,price\n aapl ,192.00\nMSFT,415.00\ntsla,240.5\n"
+      },
+      "starter": "import csv\n\n\ndef read_marks(path):\n    ...\n",
+      "tests": [
+        {
+          "call": "read_marks('marks.csv')",
+          "expected": "{'AAPL': 192.0, 'MSFT': 415.0, 'TSLA': 240.5}"
+        }
+      ]
+    },
+    {
+      "id": "l09-totals",
+      "title": "Totals across positions",
+      "section": "bonus",
+      "spec": "`positions` maps symbol → `(qty, avg_price, realized)`. Write `totals(positions, marks)` returning `(total_realized, total_unrealized)`, where each position's unrealized P&L is `qty * (mark - avg_price)`.\n\n```python\ntotals({\"A\": (80, 189.875, 20.0), \"T\": (-20, 250.0, 50.0)}, {\"A\": 192.0, \"T\": 240.0})\n# (70.0, 370.0)\n```",
+      "starter": "def totals(positions, marks):\n    ...\n",
+      "tests": [
+        {
+          "call": "totals({'A': (80, 189.875, 20.0), 'T': (-20, 250.0, 50.0)}, {'A': 192.0, 'T': 240.0})",
+          "expected": "(70.0, 370.0)"
+        },
+        {
+          "call": "totals({}, {})",
+          "expected": "(0.0, 0.0)"
+        }
+      ]
+    }
+  ]
+}
