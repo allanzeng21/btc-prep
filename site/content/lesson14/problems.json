@@ -1,0 +1,181 @@
+{
+  "lesson": 14,
+  "problems": [
+    {
+      "id": "l14-build-graph",
+      "title": "Build an adjacency list",
+      "section": "practice",
+      "spec": "Write `build_graph(pairs)`: `pairs` is a list of `(a, b)` connections that work **both ways**. Return a dict from each node to a **sorted** list of its neighbors (no duplicates).\n\n```python\nbuild_graph([(\"USD\", \"EUR\"), (\"EUR\", \"GBP\"), (\"USD\", \"EUR\")])\n# {'USD': ['EUR'], 'EUR': ['GBP', 'USD'], 'GBP': ['EUR']}\n```",
+      "starter": "def build_graph(pairs):\n    ...\n",
+      "hint": "Build a dict of sets first (`g.setdefault(a, set()).add(b)` and the same for `b`), then convert each set to a sorted list.",
+      "tests": [
+        {
+          "call": "build_graph([('USD', 'EUR'), ('EUR', 'GBP'), ('USD', 'EUR')])",
+          "expected": "{'USD': ['EUR'], 'EUR': ['GBP', 'USD'], 'GBP': ['EUR']}"
+        },
+        {
+          "call": "build_graph([])",
+          "expected": "{}"
+        }
+      ]
+    },
+    {
+      "id": "l14-grid-path",
+      "title": "Shortest path in a grid",
+      "section": "practice",
+      "spec": "`grid` is a list of equal-length strings; `.` is open and `#` is a wall. Write `shortest_path(grid)`: the fewest steps (up, down, left, right) from the top-left cell to the bottom-right cell, or `-1` if it can't be reached. Use BFS. Assume both corners are open.\n\n```python\nshortest_path([\n    \"..#\",\n    \"#..\",\n    \"...\",\n])   # 4\n```",
+      "starter": "from collections import deque\n\n\ndef shortest_path(grid):\n    ...\n",
+      "hint": "Nodes are `(row, col)` pairs. For each, try the four neighbors `(r + dr, c + dc)`, skipping ones off the grid, walls, and ones already in `dist`.",
+      "tests": [
+        {
+          "call": "shortest_path(['..#', '#..', '...'])",
+          "expected": "4"
+        },
+        {
+          "call": "shortest_path(['.#', '#.'])",
+          "expected": "-1"
+        },
+        {
+          "call": "shortest_path(['.'])",
+          "expected": "0"
+        },
+        {
+          "name": "200 × 200 open grid",
+          "call": "shortest_path(['.' * 200] * 200)",
+          "expected": "398"
+        }
+      ]
+    },
+    {
+      "id": "l14-rule-cycle",
+      "title": "Do the trading rules contain a cycle?",
+      "section": "practice",
+      "spec": "Each rule says \"when X fires, trigger Y\": `rules` maps a rule name to the list of rules it triggers. A cycle would make the bot loop forever. Write `has_cycle(rules)` using DFS with three states (unvisited, on the current path, done). Some rules may appear only as targets, never as keys; treat them as triggering nothing.\n\n```python\nhas_cycle({\"fill\": [\"hedge\"], \"hedge\": [\"log\"], \"log\": []})          # False\nhas_cycle({\"fill\": [\"hedge\"], \"hedge\": [\"requote\"], \"requote\": [\"fill\"]})   # True\n```",
+      "starter": "def has_cycle(rules):\n    ...\n",
+      "hint": "Use `rules.get(node, [])` so targets without their own entry don't raise `KeyError`. Reaching a node that's \"on the current path\" means a cycle; reaching a \"done\" node is fine.",
+      "tests": [
+        {
+          "call": "has_cycle({'fill': ['hedge'], 'hedge': ['log'], 'log': []})",
+          "expected": "False"
+        },
+        {
+          "call": "has_cycle({'fill': ['hedge'], 'hedge': ['requote'], 'requote': ['fill']})",
+          "expected": "True"
+        },
+        {
+          "name": "a diamond is not a cycle",
+          "call": "has_cycle({'a': ['b', 'c'], 'b': ['d'], 'c': ['d']})",
+          "expected": "False"
+        },
+        {
+          "call": "has_cycle({'x': ['x']})",
+          "expected": "True"
+        },
+        {
+          "call": "has_cycle({})",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l14-hops",
+      "title": "Fewest conversions",
+      "section": "practice",
+      "spec": "`graph` maps each currency to the currencies you can convert it into directly. Write `hops(graph, start, goal)`: the fewest conversions needed, or `-1` if impossible (and 0 if `start == goal`).\n\n```python\ng = {\"USD\": [\"EUR\"], \"EUR\": [\"GBP\", \"CHF\"], \"GBP\": [\"JPY\"], \"CHF\": [], \"JPY\": []}\nhops(g, \"USD\", \"JPY\")   # 3\nhops(g, \"JPY\", \"USD\")   # -1\n```",
+      "starter": "from collections import deque\n\n\ndef hops(graph, start, goal):\n    ...\n",
+      "tests": [
+        {
+          "call": "hops({'USD': ['EUR'], 'EUR': ['GBP', 'CHF'], 'GBP': ['JPY'], 'CHF': [], 'JPY': []}, 'USD', 'JPY')",
+          "expected": "3"
+        },
+        {
+          "call": "hops({'USD': ['EUR'], 'EUR': ['GBP', 'CHF'], 'GBP': ['JPY'], 'CHF': [], 'JPY': []}, 'JPY', 'USD')",
+          "expected": "-1"
+        },
+        {
+          "call": "hops({'USD': []}, 'USD', 'USD')",
+          "expected": "0"
+        },
+        {
+          "name": "a cycle doesn't loop forever",
+          "call": "hops({'A': ['B'], 'B': ['A', 'C'], 'C': []}, 'A', 'C')",
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "l14-predict-logs",
+      "title": "Predict, then run: logs and searches",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Predict each answer **without running code**. Use the exact strings offered.",
+      "starter": "# 1. Sign of -math.log(151.0):  \"positive\" or \"negative\"\nq1 = ...\n\n# 2. A loop's rates multiply to 1.002. The sum of its -log(rate) weights is:\n#    \"positive\" or \"negative\"\nq2 = ...\n\n# 3. To find the fewest steps in an unweighted maze, use:  \"BFS\" or \"DFS\"\nq3 = ...\n\n# 4. Four currencies, every ordered pair has a rate (USD->EUR and EUR->USD both count).\n#    How many edges?  (an int)\nq4 = ...\n\n# 5. Bellman-Ford on V nodes and E edges costs:  \"O(V + E)\" or \"O(V * E)\"\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. sign of -log(151)",
+          "call": "q1",
+          "expected": "'negative'"
+        },
+        {
+          "name": "2. profitable loop weight",
+          "call": "q2",
+          "expected": "'negative'"
+        },
+        {
+          "name": "3. fewest steps",
+          "call": "q3",
+          "expected": "'BFS'"
+        },
+        {
+          "name": "4. edge count",
+          "call": "q4",
+          "expected": "12"
+        },
+        {
+          "name": "5. Bellman-Ford cost",
+          "call": "q5",
+          "expected": "'O(V * E)'"
+        }
+      ]
+    },
+    {
+      "id": "l14-loop-rate",
+      "title": "Is this loop an arbitrage?",
+      "section": "bonus",
+      "spec": "Write `loop_bps(cycle, rates)`: `cycle` is a list of currencies starting and ending with the same one, and `rates[(a, b)]` is the rate from `a` to `b`. Return the loop's profit in basis points, `(product of rates - 1) * 10000`, rounded to 1 decimal place.\n\n```python\nrates = {(\"GBP\", \"JPY\"): 191.9, (\"JPY\", \"USD\"): 0.00661, (\"USD\", \"GBP\"): 0.79}\nloop_bps([\"GBP\", \"JPY\", \"USD\", \"GBP\"], rates)   # 20.8\n```",
+      "starter": "def loop_bps(cycle, rates):\n    ...\n",
+      "tests": [
+        {
+          "call": "loop_bps(['GBP', 'JPY', 'USD', 'GBP'], {('GBP', 'JPY'): 191.9, ('JPY', 'USD'): 0.00661, ('USD', 'GBP'): 0.79})",
+          "expected": "20.8"
+        },
+        {
+          "call": "loop_bps(['USD', 'EUR', 'USD'], {('USD', 'EUR'): 0.92, ('EUR', 'USD'): 1.085})",
+          "expected": "-18.0"
+        }
+      ]
+    },
+    {
+      "id": "l14-bellman-ford",
+      "title": "Bellman-Ford distances",
+      "section": "bonus",
+      "spec": "Write `bellman_ford(nodes, edges, source)` returning a dict of shortest distances from `source` (use `float('inf')` for unreachable nodes), or `None` if a negative cycle is reachable from the source. `edges` is a list of `(a, b, weight)`.\n\n```python\nbellman_ford([\"A\", \"B\", \"C\"], [(\"A\", \"B\", 4), (\"A\", \"C\", 5), (\"C\", \"B\", -2)], \"A\")\n# {'A': 0, 'B': 3, 'C': 5}\n```",
+      "starter": "def bellman_ford(nodes, edges, source):\n    ...\n",
+      "tests": [
+        {
+          "call": "bellman_ford(['A', 'B', 'C'], [('A', 'B', 4), ('A', 'C', 5), ('C', 'B', -2)], 'A')",
+          "expected": "{'A': 0, 'B': 3, 'C': 5}"
+        },
+        {
+          "call": "bellman_ford(['A', 'B', 'C'], [('A', 'B', 1)], 'A')",
+          "expected": "{'A': 0, 'B': 1, 'C': inf}"
+        },
+        {
+          "call": "bellman_ford(['A', 'B'], [('A', 'B', 1), ('B', 'A', -2)], 'A')",
+          "expected": "None",
+          "passes_on_stub": true
+        }
+      ]
+    }
+  ]
+}

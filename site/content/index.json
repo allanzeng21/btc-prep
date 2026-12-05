@@ -82,13 +82,13 @@
       "n": 14,
       "title": "Graphs and currency arbitrage",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 15,
       "title": "Generators, event loops, asyncio",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 16,

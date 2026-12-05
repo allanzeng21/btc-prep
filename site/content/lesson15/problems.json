@@ -1,0 +1,170 @@
+{
+  "lesson": 15,
+  "problems": [
+    {
+      "id": "l15-changes",
+      "title": "A generator that skips repeats",
+      "section": "practice",
+      "spec": "Write a **generator** `changes(prices)` that yields each price that differs from the one before it (the first price is always yielded).\n\n```python\nlist(changes([100, 100, 101, 101, 100]))   # [100, 101, 100]\n```\n\nIt must use `yield`; returning a list fails the last check.",
+      "starter": "def changes(prices):\n    ...\n",
+      "tests": [
+        {
+          "call": "list(changes([100, 100, 101, 101, 100]))",
+          "expected": "[100, 101, 100]"
+        },
+        {
+          "call": "list(changes([]))",
+          "expected": "[]"
+        },
+        {
+          "name": "is a generator",
+          "call": "type(changes([1])).__name__",
+          "expected": "'generator'"
+        }
+      ]
+    },
+    {
+      "id": "l15-running-vwap",
+      "title": "Running VWAP without history",
+      "section": "practice",
+      "spec": "Write a generator `running_vwap(trades)`: `trades` yields `(price, qty)` pairs. After each trade, yield the VWAP of all trades so far. Keep only two running totals (notional and quantity); don't store the trades.\n\n```python\nlist(running_vwap([(10.0, 100), (12.0, 100), (11.0, 200)]))   # [10.0, 11.0, 11.0]\n```",
+      "starter": "def running_vwap(trades):\n    ...\n",
+      "tests": [
+        {
+          "call": "list(running_vwap([(10.0, 100), (12.0, 100), (11.0, 200)]))",
+          "expected": "[10.0, 11.0, 11.0]"
+        },
+        {
+          "name": "works on an endless stream",
+          "call": "(lambda g: [next(g) for _ in range(3)])(running_vwap((100.0 + i, 1) for i in __import__('itertools').count()))",
+          "expected": "[100.0, 100.5, 101.0]"
+        }
+      ]
+    },
+    {
+      "id": "l15-take",
+      "title": "Take from an endless stream",
+      "section": "practice",
+      "spec": "Write `take(n, stream)`: return a list of the first `n` items of any iterable, including an infinite generator. Stop early if the stream runs out. Don't call `list(stream)` first, because on an infinite stream that never returns.\n\n```python\nimport itertools\ntake(3, itertools.count(10))   # [10, 11, 12]\ntake(5, [1, 2])                # [1, 2]\n```",
+      "starter": "def take(n, stream):\n    ...\n",
+      "hint": "`for x in stream:` with a counter, breaking at `n`. Or `itertools.islice(stream, n)` does exactly this.",
+      "tests": [
+        {
+          "call": "take(3, __import__('itertools').count(10))",
+          "expected": "[10, 11, 12]"
+        },
+        {
+          "call": "take(5, [1, 2])",
+          "expected": "[1, 2]"
+        },
+        {
+          "call": "take(0, [1, 2])",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l15-to-ticks",
+      "title": "Prices to integer ticks, exactly",
+      "section": "practice",
+      "spec": "Write `to_ticks(price_text, tick=\"0.01\")` that converts a price **string** to an integer number of ticks, exactly. Use `Decimal` for both, and raise `ValueError` if the price isn't a whole number of ticks.\n\n```python\nto_ticks(\"1.15\")              # 115   (int(1.15 * 100) would give 114)\nto_ticks(\"189.5\", \"0.25\")     # 758\nto_ticks(\"1.153\")             # ValueError: not a multiple of 0.01\n```",
+      "starter": "from decimal import Decimal\n\n\ndef to_ticks(price_text, tick=\"0.01\"):\n    ...\n",
+      "hint": "`q = Decimal(price_text) / Decimal(tick)`. It's a whole number exactly when `q == q.to_integral_value()`; then `return int(q)`.",
+      "tests": [
+        {
+          "call": "to_ticks('1.15')",
+          "expected": "115"
+        },
+        {
+          "call": "to_ticks('0.29')",
+          "expected": "29"
+        },
+        {
+          "call": "to_ticks('189.5', '0.25')",
+          "expected": "758"
+        },
+        {
+          "call": "to_ticks('1.153')",
+          "raises": "ValueError"
+        },
+        {
+          "call": "[to_ticks(f'{c / 100:.2f}') for c in (1, 7, 57, 99)]",
+          "expected": "[1, 7, 57, 99]"
+        }
+      ]
+    },
+    {
+      "id": "l15-predict-async",
+      "title": "Predict: generators, async and floats",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer each **without running code**, using the exact strings offered.",
+      "starter": "# 1. time.sleep(1) inside an async def pauses:  \"this task\" or \"the whole event loop\"\nq1 = ...\n\n# 2. await asyncio.sleep(1) pauses:  \"this task\" or \"the whole event loop\"\nq2 = ...\n\n# 3. 0.1 + 0.2 == 0.3   (True or False)\nq3 = ...\n\n# 4. g = (x for x in [1, 2]); list(g); what is list(g) the second time?\nq4 = ...\n\n# 5. Calling next() on a used-up generator raises which error?  (a string)\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. time.sleep in async",
+          "call": "q1",
+          "expected": "'the whole event loop'"
+        },
+        {
+          "name": "2. asyncio.sleep",
+          "call": "q2",
+          "expected": "'this task'"
+        },
+        {
+          "name": "3. float sum",
+          "call": "q3",
+          "expected": "False"
+        },
+        {
+          "name": "4. reuse a generator",
+          "call": "q4",
+          "expected": "[]"
+        },
+        {
+          "name": "5. exhausted next()",
+          "call": "q5",
+          "expected": "'StopIteration'"
+        }
+      ]
+    },
+    {
+      "id": "l15-event-bus",
+      "title": "An event dispatcher",
+      "section": "bonus",
+      "spec": "Write a class `EventBus` with:\n\n- `on(event, handler)`: register a function for an event name (several handlers per event are allowed)\n- `emit(event, data)`: call every handler for that event, in registration order, with `data`; return the list of their return values (`[]` if none)\n\n```python\nbus = EventBus()\nbus.on(\"fill\", lambda f: f[\"qty\"])\nbus.on(\"fill\", lambda f: f[\"qty\"] * f[\"price\"])\nbus.emit(\"fill\", {\"qty\": 10, \"price\": 5.0})   # [10, 50.0]\nbus.emit(\"timer\", None)                         # []\n```",
+      "starter": "class EventBus:\n    ...\n",
+      "tests": [
+        {
+          "call": "(lambda b: (b.on('fill', lambda f: f['qty']), b.on('fill', lambda f: f['qty'] * f['price']), b.emit('fill', {'qty': 10, 'price': 5.0}))[2])(EventBus())",
+          "expected": "[10, 50.0]"
+        },
+        {
+          "call": "EventBus().emit('timer', None)",
+          "expected": "[]"
+        }
+      ]
+    },
+    {
+      "id": "l15-batches",
+      "title": "Batch a stream",
+      "section": "bonus",
+      "spec": "Write a generator `batches(stream, size)` that yields lists of `size` consecutive items, with a shorter final list if items are left over. It must work on infinite streams.\n\n```python\nlist(batches(range(7), 3))   # [[0, 1, 2], [3, 4, 5], [6]]\n```",
+      "starter": "def batches(stream, size):\n    ...\n",
+      "tests": [
+        {
+          "call": "list(batches(range(7), 3))",
+          "expected": "[[0, 1, 2], [3, 4, 5], [6]]"
+        },
+        {
+          "call": "list(batches([], 3))",
+          "expected": "[]"
+        },
+        {
+          "call": "(lambda g: [next(g), next(g)])(batches(__import__('itertools').count(), 2))",
+          "expected": "[[0, 1], [2, 3]]"
+        }
+      ]
+    }
+  ]
+}
