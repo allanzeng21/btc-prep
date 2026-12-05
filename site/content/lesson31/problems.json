@@ -1,0 +1,147 @@
+{
+  "lesson": 31,
+  "problems": [
+    {
+      "id": "l31-basket",
+      "title": "Basket bid and ask",
+      "section": "practice",
+      "spec": "Write `basket_quote(weights, quotes)`: `weights` maps a symbol to shares per ETF share; `quotes` maps a symbol to `(bid, ask)`. Return `(basket_bid, basket_ask)`: what you'd get selling the whole basket at the bids, and what you'd pay buying it at the asks. Round both to 4 places.\n\n```python\nbasket_quote({'A': 1, 'B': 2}, {'A': (49.98, 50.02), 'B': (24.99, 25.01)})   # (99.96, 100.04)\n```",
+      "starter": "def basket_quote(weights, quotes):\n    ...\n",
+      "tests": [
+        {
+          "call": "basket_quote({'A': 1, 'B': 2}, {'A': (49.98, 50.02), 'B': (24.99, 25.01)})",
+          "expected": "(99.96, 100.04)"
+        },
+        {
+          "call": "basket_quote({'X': 3, 'Y': 1}, {'X': (20.0, 20.02), 'Y': (40.0, 40.04), 'Z': (1.0, 1.1)})",
+          "expected": "(100.0, 100.1)"
+        }
+      ]
+    },
+    {
+      "id": "l31-arb",
+      "title": "ETF arbitrage decision",
+      "section": "practice",
+      "spec": "Write `etf_arb(etf_bid, etf_ask, basket_bid, basket_ask, n_shares, cost)`: `n_shares` is the number of shares traded per ETF share across all legs, and `cost` the cost per share. Return `(\"sell ETF\", edge)` if selling the ETF and buying the basket earns a positive edge after costs, `(\"buy ETF\", edge)` if the reverse does, else `(None, 0.0)`. Round the edge to 4 places.\n\n```python\netf_arb(100.20, 100.24, 99.96, 100.04, 4, 0.01)   # ('sell ETF', 0.12)\n```",
+      "starter": "def etf_arb(etf_bid, etf_ask, basket_bid, basket_ask, n_shares, cost):\n    ...\n",
+      "tests": [
+        {
+          "call": "etf_arb(100.20, 100.24, 99.96, 100.04, 4, 0.01)",
+          "expected": "('sell ETF', 0.12)"
+        },
+        {
+          "call": "etf_arb(99.70, 99.74, 99.96, 100.04, 4, 0.01)",
+          "expected": "('buy ETF', 0.18)"
+        },
+        {
+          "name": "gap smaller than costs",
+          "call": "etf_arb(100.06, 100.10, 99.96, 100.04, 4, 0.01)",
+          "expected": "(None, 0.0)"
+        }
+      ]
+    },
+    {
+      "id": "l31-synthetic",
+      "title": "Synthetic quotes",
+      "section": "practice",
+      "spec": "C = A + B. Write `synthetic_a(c_quote, b_quote)`: the implied `(bid, ask)` for A from quotes for C and B, each `(bid, ask)`, rounded to 4 places. Then `cross_arb(a_quote, c_quote, b_quote)`: compare A's real quote with the synthetic one. Return `\"buy A, sell synthetic\"` if A's ask is below the synthetic bid, `\"sell A, buy synthetic\"` if A's bid is above the synthetic ask, else `\"none\"`.",
+      "starter": "def synthetic_a(c_quote, b_quote):\n    ...\n\n\ndef cross_arb(a_quote, c_quote, b_quote):\n    ...\n",
+      "tests": [
+        {
+          "call": "synthetic_a((7.0, 7.5), (3.2, 3.6))",
+          "expected": "(3.4, 4.3)"
+        },
+        {
+          "call": "cross_arb((3.0, 3.3), (7.0, 7.5), (3.2, 3.6))",
+          "expected": "'buy A, sell synthetic'"
+        },
+        {
+          "call": "cross_arb((4.5, 4.8), (7.0, 7.5), (3.2, 3.6))",
+          "expected": "'sell A, buy synthetic'"
+        },
+        {
+          "call": "cross_arb((3.5, 4.0), (7.0, 7.5), (3.2, 3.6))",
+          "expected": "'none'"
+        }
+      ]
+    },
+    {
+      "id": "l31-hedge-ratio",
+      "title": "Minimum-variance hedge ratio",
+      "section": "practice",
+      "spec": "Write `hedge_ratio(x_returns, y_returns)`: the h that minimizes the variance of `x - h * y`, which is Cov(x, y) / Var(y). Use `statistics.covariance` and `statistics.variance` (both divide by n − 1). Round to 4 places.\n\n```python\nhedge_ratio([0.02, -0.01, 0.03, 0.0], [0.01, -0.01, 0.02, 0.0])   # 1.4\n```",
+      "starter": "import statistics\n\n\ndef hedge_ratio(x_returns, y_returns):\n    ...\n",
+      "tests": [
+        {
+          "call": "hedge_ratio([0.02, -0.01, 0.03, 0.0], [0.01, -0.01, 0.02, 0.0])",
+          "expected": "1.4"
+        },
+        {
+          "name": "x is exactly 2y",
+          "call": "hedge_ratio([0.02, -0.04, 0.06], [0.01, -0.02, 0.03])",
+          "expected": "2.0"
+        }
+      ]
+    },
+    {
+      "id": "l31-predict",
+      "title": "Predict: arbitrage or not?",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. ETF = 2 X + 1 Y. X is 10.00 @ 10.01, Y is 30.00 @ 30.03. The basket's ask?\n2. The ETF is quoted 50.08 @ 50.10, costs are 0.01 per share per leg. Edge per ETF share from selling the ETF and buying the basket?\n3. C = A + B. C is 10 @ 11, B is 4 @ 5. The synthetic A ask?\n4. A pairs spread has mean 0 and sd 1. It's at +2.5. Which way do you trade it: `\"sell\"` or `\"buy\"` the spread?\n5. True or False: an ETF gap of 0.05 with round-trip costs of 0.08 is worth trading.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. basket ask",
+          "call": "q1",
+          "expected": "50.05",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. edge",
+          "call": "q2",
+          "expected": "0.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. synthetic ask",
+          "call": "q3",
+          "expected": "7.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. direction",
+          "call": "q4",
+          "expected": "'sell'"
+        },
+        {
+          "name": "5. worth it?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l31-creation",
+      "title": "Creation unit profit",
+      "section": "bonus",
+      "spec": "ETFs are created in **units** (often 50,000 shares). Write `creation_profit(etf_bid, basket_ask, unit_size, fee)`: an authorized participant buys the basket for one unit at `basket_ask` per ETF share, pays a fixed creation `fee`, and sells the new shares at `etf_bid`. Return the profit, rounded to 2 places. Then `min_gap(unit_size, fee)`: the smallest per-share gap (etf_bid − basket_ask) that breaks even, rounded to 6 places.",
+      "starter": "def creation_profit(etf_bid, basket_ask, unit_size, fee):\n    ...\n\n\ndef min_gap(unit_size, fee):\n    ...\n",
+      "tests": [
+        {
+          "call": "creation_profit(100.20, 100.04, 50_000, 500)",
+          "expected": "7500.0"
+        },
+        {
+          "call": "creation_profit(100.03, 100.04, 50_000, 500)",
+          "expected": "-1000.0",
+          "tol": 0.01
+        },
+        {
+          "call": "min_gap(50_000, 500)",
+          "expected": "0.01"
+        }
+      ]
+    }
+  ]
+}
