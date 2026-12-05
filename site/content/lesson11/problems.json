@@ -1,0 +1,201 @@
+{
+  "lesson": 11,
+  "problems": [
+    {
+      "id": "l11-balanced",
+      "title": "Balanced brackets",
+      "section": "practice",
+      "spec": "Write `balanced(text)`: return `True` if every `(`, `[` and `{` is closed by the matching bracket in the right order, else `False`. Ignore every other character. Use a list as a stack.\n\n```python\nbalanced(\"{[()()]}\")   # True\nbalanced(\"([)]\")       # False   (closed in the wrong order)\nbalanced(\"((\")         # False\nbalanced(\"\")           # True\n```",
+      "starter": "def balanced(text):\n    ...\n",
+      "hint": "Keep a dict `pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}`. On an opener, push it. On a closer, the stack must be non-empty and its top must be `pairs[closer]`; pop it. At the end the stack must be empty.",
+      "tests": [
+        {
+          "call": "balanced('{[()()]}')",
+          "expected": "True"
+        },
+        {
+          "call": "balanced('([)]')",
+          "expected": "False"
+        },
+        {
+          "call": "balanced('((')",
+          "expected": "False"
+        },
+        {
+          "call": "balanced('')",
+          "expected": "True"
+        },
+        {
+          "call": "balanced('))')",
+          "expected": "False"
+        },
+        {
+          "call": "balanced('buy(AAPL, [100, {limit: 190}])')",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l11-two-sum",
+      "title": "Two-sum",
+      "section": "practice",
+      "spec": "Write `two_sum(nums, target)` returning a tuple of the two **indices** `(i, j)` with `i < j` and `nums[i] + nums[j] == target`, or `None` if no pair exists. If several pairs work, return the one whose `j` is smallest. It must be O(n): use a dict from value to index.\n\n```python\ntwo_sum([2, 7, 11, 15], 9)   # (0, 1)\ntwo_sum([3, 2, 4], 6)        # (1, 2)\ntwo_sum([1, 2], 7)           # None\n```",
+      "starter": "def two_sum(nums, target):\n    ...\n",
+      "hint": "Loop with `for j, x in enumerate(nums):`. Before storing `x`, check whether `target - x` is already in the dict; if so, you've found `(that index, j)`.",
+      "tests": [
+        {
+          "call": "two_sum([2, 7, 11, 15], 9)",
+          "expected": "(0, 1)"
+        },
+        {
+          "call": "two_sum([3, 2, 4], 6)",
+          "expected": "(1, 2)"
+        },
+        {
+          "call": "two_sum([3, 3], 6)",
+          "expected": "(0, 1)"
+        },
+        {
+          "call": "two_sum([1, 2], 7)",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "name": "200,000 numbers (must be fast)",
+          "call": "two_sum(list(range(200_000)), 399_997)",
+          "expected": "(199998, 199999)"
+        }
+      ]
+    },
+    {
+      "id": "l11-why-dict",
+      "title": "Why cancel-by-ID needs the dict",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "A price level stores resting orders in a `deque` (arrival order) **and** a dict `by_id` (order ID → order). Answer each question with the exact string option given.",
+      "starter": "# 1. Cost of cancelling by ID using only the deque (scan for it):\n#    \"O(1)\" or \"O(n)\"\nq1 = ...\n\n# 2. Cost of finding the order through by_id:\n#    \"O(1)\" or \"O(n)\"\nq2 = ...\n\n# 3. Which structure answers \"who is first in line?\"\n#    \"deque\" or \"dict\"\nq3 = ...\n\n# 4. With lazy deletion, a cancelled order stays in the deque until it\n#    reaches the front. True or False: it can still be filled.\nq4 = ...\n\n# 5. Cost of deque.popleft():\n#    \"O(1)\" or \"O(n)\"\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. deque-only cancel",
+          "call": "q1",
+          "expected": "'O(n)'"
+        },
+        {
+          "name": "2. dict lookup",
+          "call": "q2",
+          "expected": "'O(1)'"
+        },
+        {
+          "name": "3. who is first",
+          "call": "q3",
+          "expected": "'deque'"
+        },
+        {
+          "name": "4. cancelled order filled?",
+          "call": "q4",
+          "expected": "False"
+        },
+        {
+          "name": "5. popleft",
+          "call": "q5",
+          "expected": "'O(1)'"
+        }
+      ]
+    },
+    {
+      "id": "l11-recent-trades",
+      "title": "Keep the last k trades",
+      "section": "practice",
+      "spec": "Write a class `RecentTrades` with `__init__(self, k)`, a method `add(price)`, and a method `average()` returning the mean of the **last k** prices added (or `None` if none yet). Use `deque(maxlen=k)`: when it's full, appending drops the oldest item automatically.\n\n```python\nr = RecentTrades(3)\nr.add(10); r.add(11); r.add(12); r.add(15)\nr.average()   # 12.666666666666666   (11, 12, 15)\n```",
+      "starter": "from collections import deque\n\n\nclass RecentTrades:\n    ...\n",
+      "tests": [
+        {
+          "call": "RecentTrades(3).average()",
+          "expected": "None"
+        },
+        {
+          "call": "(lambda r: (r.add(10), r.add(11), r.add(12), r.add(15), r.average())[4])(RecentTrades(3))",
+          "expected": "12.666666666666666"
+        },
+        {
+          "call": "(lambda r: (r.add(4), r.add(6), r.average())[2])(RecentTrades(5))",
+          "expected": "5.0"
+        }
+      ]
+    },
+    {
+      "id": "l11-predict-hash",
+      "title": "Predict, then run: hashable or not",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "For each line, predict whether it **works** or raises an error. Write `\"ok\"` or the error's name, e.g. `\"TypeError\"`.",
+      "starter": "# {(\"AAPL\", 100): 1}\nh1 = ...\n\n# {[\"AAPL\", 100]: 1}\nh2 = ...\n\n# set([1, 2, 2, 3])\nh3 = ...\n\n# {1, [2, 3]}\nh4 = ...\n\n# d = {}; d[\"x\"] += 1\nh5 = ...\n",
+      "tests": [
+        {
+          "name": "tuple key",
+          "call": "h1",
+          "expected": "'ok'"
+        },
+        {
+          "name": "list key",
+          "call": "h2",
+          "expected": "'TypeError'"
+        },
+        {
+          "name": "set from list",
+          "call": "h3",
+          "expected": "'ok'"
+        },
+        {
+          "name": "list inside a set",
+          "call": "h4",
+          "expected": "'TypeError'"
+        },
+        {
+          "name": "increment a missing key",
+          "call": "h5",
+          "expected": "'KeyError'"
+        }
+      ]
+    },
+    {
+      "id": "l11-min-stack",
+      "title": "A stack with O(1) minimum",
+      "section": "bonus",
+      "spec": "Write a class `MinStack` with `push(x)`, `pop()` (returns the removed item), and `minimum()` (the smallest item currently in the stack), all O(1). Scanning for the minimum is O(n), so keep a second stack where each entry is the minimum **at that height**.\n\n```python\ns = MinStack()\ns.push(5); s.push(2); s.push(8)\ns.minimum()   # 2\ns.pop()       # 8\ns.pop()       # 2\ns.minimum()   # 5\n```",
+      "starter": "class MinStack:\n    ...\n",
+      "tests": [
+        {
+          "call": "(lambda s: (s.push(5), s.push(2), s.push(8), s.minimum())[3])(MinStack())",
+          "expected": "2"
+        },
+        {
+          "call": "(lambda s: (s.push(5), s.push(2), s.push(8), [s.pop(), s.pop(), s.minimum()])[3])(MinStack())",
+          "expected": "[8, 2, 5]"
+        },
+        {
+          "call": "(lambda s: (s.push(3), s.push(3), s.pop(), s.minimum())[3])(MinStack())",
+          "expected": "3"
+        }
+      ]
+    },
+    {
+      "id": "l11-queue-two-stacks",
+      "title": "A queue from two stacks",
+      "section": "bonus",
+      "spec": "A classic interview question. Write a class `StackQueue` with `enqueue(x)` and `dequeue()` (FIFO; raise `IndexError` if empty) using only two lists used as stacks (`append` and `pop()` only). Each operation should be amortized O(1).\n\n```python\nq = StackQueue()\nq.enqueue(1); q.enqueue(2); q.enqueue(3)\nq.dequeue()   # 1\nq.enqueue(4)\nq.dequeue()   # 2\n```",
+      "starter": "class StackQueue:\n    ...\n",
+      "hint": "Push onto an `inbox`. To dequeue, if the `outbox` is empty, pop everything from the inbox onto the outbox (which reverses the order), then pop from the outbox.",
+      "tests": [
+        {
+          "call": "(lambda q: (q.enqueue(1), q.enqueue(2), q.enqueue(3), [q.dequeue(), (q.enqueue(4), q.dequeue())[1], q.dequeue(), q.dequeue()])[3])(StackQueue())",
+          "expected": "[1, 2, 3, 4]"
+        },
+        {
+          "call": "StackQueue().dequeue()",
+          "raises": "IndexError"
+        }
+      ]
+    }
+  ]
+}

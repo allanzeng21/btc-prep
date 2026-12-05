@@ -1,0 +1,195 @@
+{
+  "lesson": 10,
+  "problems": [
+    {
+      "id": "l10-bigo-predict",
+      "title": "Big-O of six snippets",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Give the worst-case Big-O of each snippet in terms of `n = len(xs)`. Write exactly one of these strings: `\"O(1)\"`, `\"O(log n)\"`, `\"O(n)\"`, `\"O(n log n)\"`, `\"O(n^2)\"`.\n\n```python\n# a\ntotal = 0\nfor x in xs:\n    total += x\n\n# b\nmiddle = xs[len(xs) // 2]\n\n# c\nfor x in xs:\n    for y in xs:\n        if x + y == 0:\n            found = True\n\n# d\nk = len(xs)\nwhile k > 1:\n    k //= 2\n\n# e\nranked = sorted(xs)\n\n# f   (seen is a set)\nfor x in xs:\n    if x in seen:\n        dupes += 1\n```",
+      "starter": "a = ...\nb = ...\nc = ...\nd = ...\ne = ...\nf = ...\n",
+      "tests": [
+        {
+          "name": "a: one loop",
+          "call": "a",
+          "expected": "'O(n)'"
+        },
+        {
+          "name": "b: one index",
+          "call": "b",
+          "expected": "'O(1)'"
+        },
+        {
+          "name": "c: loop in a loop",
+          "call": "c",
+          "expected": "'O(n^2)'"
+        },
+        {
+          "name": "d: halving",
+          "call": "d",
+          "expected": "'O(log n)'"
+        },
+        {
+          "name": "e: sorted",
+          "call": "e",
+          "expected": "'O(n log n)'"
+        },
+        {
+          "name": "f: set lookup in a loop",
+          "call": "f",
+          "expected": "'O(n)'"
+        }
+      ]
+    },
+    {
+      "id": "l10-has-duplicate",
+      "title": "Duplicate order IDs in O(n)",
+      "section": "practice",
+      "spec": "This check is correct but O(n²):\n\n```python\ndef has_duplicate(ids):\n    for i in range(len(ids)):\n        for j in range(i + 1, len(ids)):\n            if ids[i] == ids[j]:\n                return True\n    return False\n```\n\nWrite an **O(n)** `has_duplicate(ids)` using a set. The last check uses 200,000 IDs; the version above would take minutes.",
+      "starter": "def has_duplicate(ids):\n    ...\n",
+      "hint": "Keep a set of IDs seen so far. For each ID: if it's already in the set, return True; otherwise add it.",
+      "tests": [
+        {
+          "call": "has_duplicate([3, 1, 4, 1, 5])",
+          "expected": "True"
+        },
+        {
+          "call": "has_duplicate([3, 1, 4])",
+          "expected": "False"
+        },
+        {
+          "call": "has_duplicate([])",
+          "expected": "False"
+        },
+        {
+          "name": "200,000 unique IDs (must be fast)",
+          "call": "has_duplicate(list(range(200_000)))",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l10-first-repeat",
+      "title": "First repeated symbol",
+      "section": "practice",
+      "spec": "Write `first_repeat(symbols)` returning the first symbol that appears for the **second** time while reading left to right, or `None` if nothing repeats. It must be O(n).\n\n```python\nfirst_repeat([\"AAPL\", \"MSFT\", \"NVDA\", \"MSFT\", \"AAPL\"])   # 'MSFT'\nfirst_repeat([\"AAPL\"])                                     # None\n```",
+      "starter": "def first_repeat(symbols):\n    ...\n",
+      "tests": [
+        {
+          "call": "first_repeat(['AAPL', 'MSFT', 'NVDA', 'MSFT', 'AAPL'])",
+          "expected": "'MSFT'"
+        },
+        {
+          "call": "first_repeat(['AAPL'])",
+          "expected": "None",
+          "passes_on_stub": true
+        },
+        {
+          "call": "first_repeat(['X', 'Y', 'Y', 'X'])",
+          "expected": "'Y'"
+        },
+        {
+          "name": "200,000 symbols, the repeat at the end",
+          "call": "first_repeat([str(i) for i in range(200_000)] + ['7'])",
+          "expected": "'7'"
+        }
+      ]
+    },
+    {
+      "id": "l10-halvings",
+      "title": "Count the halvings",
+      "section": "practice",
+      "spec": "Write `halvings(n)`: how many times you can integer-halve `n` (`n //= 2`) before it reaches 1 or less. This is why binary search on a million items takes only about 20 steps.\n\n```python\nhalvings(1)       # 0\nhalvings(8)       # 3\nhalvings(1000)    # 9\n```",
+      "starter": "def halvings(n):\n    ...\n",
+      "tests": [
+        {
+          "call": "halvings(1)",
+          "expected": "0"
+        },
+        {
+          "call": "halvings(8)",
+          "expected": "3"
+        },
+        {
+          "call": "halvings(1000)",
+          "expected": "9"
+        },
+        {
+          "call": "halvings(1_000_000)",
+          "expected": "19"
+        }
+      ]
+    },
+    {
+      "id": "l10-in-both",
+      "title": "Symbols in both books, fast",
+      "section": "practice",
+      "spec": "Write `in_both(a, b)` returning the list of items of `a` that are also in `b`, in `a`'s order. It must be O(len(a) + len(b)): turn `b` into a set **once**, outside the loop.\n\n```python\nin_both([\"AAPL\", \"MSFT\", \"NVDA\"], [\"NVDA\", \"TSLA\", \"AAPL\"])   # ['AAPL', 'NVDA']\n```",
+      "starter": "def in_both(a, b):\n    ...\n",
+      "hint": "`wanted = set(b)` before the loop. Writing `set(b)` inside the loop would rebuild it every time, which is O(n) per item again.",
+      "tests": [
+        {
+          "call": "in_both(['AAPL', 'MSFT', 'NVDA'], ['NVDA', 'TSLA', 'AAPL'])",
+          "expected": "['AAPL', 'NVDA']"
+        },
+        {
+          "call": "in_both([], ['A'])",
+          "expected": "[]"
+        },
+        {
+          "name": "100,000 each (must be fast)",
+          "call": "len(in_both(list(range(100_000)), list(range(50_000, 150_000))))",
+          "expected": "50000"
+        }
+      ]
+    },
+    {
+      "id": "l10-best-trade",
+      "title": "Best single trade in one pass",
+      "section": "bonus",
+      "spec": "Given prices in time order, write `best_trade(prices)`: the largest profit from buying once and selling once **later**, or 0 if no trade makes money. Checking every pair is O(n²); do it in **one pass** by tracking the lowest price so far.\n\n```python\nbest_trade([7, 1, 5, 3, 6, 4])   # 5  (buy at 1, sell at 6)\nbest_trade([7, 6, 4, 3, 1])      # 0\n```",
+      "starter": "def best_trade(prices):\n    ...\n",
+      "tests": [
+        {
+          "call": "best_trade([7, 1, 5, 3, 6, 4])",
+          "expected": "5"
+        },
+        {
+          "call": "best_trade([7, 6, 4, 3, 1])",
+          "expected": "0"
+        },
+        {
+          "call": "best_trade([])",
+          "expected": "0"
+        },
+        {
+          "name": "200,000 prices (must be fast)",
+          "call": "best_trade([(i * 7919) % 10007 for i in range(200_000)])",
+          "expected": "10006"
+        }
+      ]
+    },
+    {
+      "id": "l10-window-sum",
+      "title": "Sliding window in O(n)",
+      "section": "bonus",
+      "spec": "Write `max_window_sum(volumes, k)`: the largest total of `k` consecutive volumes. Summing each window from scratch is O(n·k). Instead keep a running window total: add the item that enters and subtract the one that leaves.\n\n```python\nmax_window_sum([1, 4, 2, 10, 2, 3, 1, 0, 20], 4)   # 24  (the last four: 3 + 1 + 0 + 20)\n```\n\nYou can assume `1 <= k <= len(volumes)`.",
+      "starter": "def max_window_sum(volumes, k):\n    ...\n",
+      "tests": [
+        {
+          "call": "max_window_sum([1, 4, 2, 10, 2, 3, 1, 0, 20], 4)",
+          "expected": "24"
+        },
+        {
+          "call": "max_window_sum([5], 1)",
+          "expected": "5"
+        },
+        {
+          "name": "200,000 volumes, k = 50,000 (must be fast)",
+          "call": "max_window_sum([(i * 31) % 97 for i in range(200_000)], 50_000)",
+          "expected": "2400124"
+        }
+      ]
+    }
+  ]
+}

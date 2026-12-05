@@ -58,13 +58,13 @@
       "n": 10,
       "title": "Complexity and Big-O",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 11,
       "title": "Lists, stacks, queues, hash tables",
       "phase": "Phase 2 · CS for trading systems",
-      "available": false
+      "available": true
     },
     {
       "n": 12,
