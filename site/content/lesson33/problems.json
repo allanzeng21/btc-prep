@@ -1,0 +1,159 @@
+{
+  "lesson": 33,
+  "problems": [
+    {
+      "id": "l33-apply-fill",
+      "title": "Apply a fill",
+      "section": "practice",
+      "spec": "Write `apply_fill(position, cash, side, price, qty)`: return the new `(position, cash)` after one of your orders fills. A BUY adds `qty` to the position and pays `price * qty`; a SELL does the opposite. Then `mark(position, cash, fair)`: P&L marked to market, `cash + position * fair`.\n\n```python\napply_fill(0, 0.0, 'BUY', 100, 5)   # (5, -500.0)\n```",
+      "starter": "def apply_fill(position, cash, side, price, qty):\n    ...\n\n\ndef mark(position, cash, fair):\n    ...\n",
+      "tests": [
+        {
+          "call": "apply_fill(0, 0.0, 'BUY', 100, 5)",
+          "expected": "(5, -500.0)"
+        },
+        {
+          "call": "apply_fill(5, -500.0, 'SELL', 102, 5)",
+          "expected": "(0, 10.0)"
+        },
+        {
+          "call": "mark(*apply_fill(0, 0.0, 'SELL', 101, 3), 99.5)",
+          "expected": "4.5"
+        }
+      ]
+    },
+    {
+      "id": "l33-subclass",
+      "title": "Subclass the Bot",
+      "section": "practice",
+      "spec": "The `Bot` base class and a tiny `drive` function (standing in for the exchange) are given. Write `FillCounter(Bot)`: it counts book updates in `self.books`, fills in `self.fills`, and keeps the **largest bid seen** in `self.max_bid` (start at `None`). Don't change `Bot` or `drive`.",
+      "starter": "class Bot:\n    def on_book(self, bid, ask, bid_qty, ask_qty):\n        pass\n\n    def on_fill(self, side, price, qty):\n        pass\n\n    def on_timer(self, t):\n        pass\n\n\ndef drive(bot, events):\n    for kind, *args in events:\n        getattr(bot, 'on_' + kind)(*args)\n    return bot\n\n\nclass FillCounter(Bot):\n    ...\n",
+      "hint": "Define `__init__` to set the three attributes, then override `on_book` and `on_fill`. You don't need `on_timer`: the base class's version does nothing.",
+      "tests": [
+        {
+          "call": "(lambda b: (b.books, b.fills, b.max_bid))(drive(FillCounter(), [('book', 99, 101, 5, 5), ('fill', 'BUY', 99, 2), ('timer', 0), ('book', 100, 102, 1, 3)]))",
+          "expected": "(2, 1, 100)"
+        },
+        {
+          "call": "(lambda b: (b.books, b.fills, b.max_bid))(drive(FillCounter(), []))",
+          "expected": "(0, 0, None)"
+        },
+        {
+          "name": "still a Bot",
+          "call": "isinstance(FillCounter(), Bot)",
+          "expected": "True",
+          "passes_on_stub": true
+        }
+      ]
+    },
+    {
+      "id": "l33-hash",
+      "title": "Hash a log",
+      "section": "practice",
+      "spec": "Write `log_hash(lines)`: the first 12 hex characters of the SHA-256 of the lines joined with `\"\\n\"` (encode the string to bytes first).\n\n```python\nlog_hash(['a', 'b'])   # '7e18f737311b'\n```",
+      "starter": "import hashlib\n\n\ndef log_hash(lines):\n    ...\n",
+      "tests": [
+        {
+          "call": "log_hash(['a', 'b'])",
+          "expected": "'7e18f737311b'"
+        },
+        {
+          "call": "log_hash([])",
+          "expected": "'e3b0c44298fc'"
+        },
+        {
+          "name": "order matters",
+          "call": "log_hash(['a', 'b']) != log_hash(['b', 'a'])",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l33-seeded",
+      "title": "Deterministic random walks",
+      "section": "practice",
+      "spec": "Write `walk(seed, n, start=10000.0, step=0.6)`: a random walk of `n` steps using **only** `random.Random(seed)` (`rng.gauss(0, step)` each step), returning the list of values after each step, rounded to 4 places. The same seed must give the same walk, and the global `random` module must not be touched.",
+      "starter": "import random\n\n\ndef walk(seed, n, start=10000.0, step=0.6):\n    ...\n",
+      "tests": [
+        {
+          "name": "same seed, same walk",
+          "call": "walk(7, 50) == walk(7, 50)",
+          "expected": "True",
+          "passes_on_stub": true
+        },
+        {
+          "name": "different seeds differ",
+          "call": "walk(7, 50) != walk(8, 50)",
+          "expected": "True"
+        },
+        {
+          "name": "ignores the global generator",
+          "call": "(random.seed(1), walk(3, 5))[1] == (random.seed(2), walk(3, 5))[1] and len(walk(3, 5)) == 5",
+          "expected": "True"
+        },
+        {
+          "name": "first value",
+          "call": "walk(3, 1)",
+          "expected": "[10000.0568]"
+        }
+      ]
+    },
+    {
+      "id": "l33-predict",
+      "title": "Predict: what the bot sees",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. A bot starts flat with cash 0.\n\n1. Its buy fills 5 at 100, then its sell fills 3 at 102. Position?\n2. Cash?\n3. Marked P&L if fair is 101?\n4. The exchange calls `on_timer` every 100 events, starting at event 0. How many calls in 10,000 events?\n5. True or False: seeding with `random.seed(time.time())` keeps runs deterministic.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. position",
+          "call": "q1",
+          "expected": "2.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. cash",
+          "call": "q2",
+          "expected": "-194.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. P&L",
+          "call": "q3",
+          "expected": "8.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "4. timer calls",
+          "call": "q4",
+          "expected": "100.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "5. deterministic?",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l33-router",
+      "title": "Route fills to owners",
+      "section": "bonus",
+      "spec": "Write `route(trades, owner)`: `trades` is a list of `(buy_id, sell_id, price, qty)` and `owner` maps order ids to bot names (ids not in `owner` belong to the exchange). Return a dict of bot name → `(position, cash)` after all trades, for bots that traded, in order of first appearance. Cash rounds to 2 places.",
+      "starter": "def route(trades, owner):\n    ...\n",
+      "tests": [
+        {
+          "call": "route([('mm-1', 'n-2', 100, 5), ('n-3', 'mm-4', 101, 2), ('n-5', 'n-6', 99, 1)], {'mm-1': 'mm', 'mm-4': 'mm'})",
+          "expected": "{'mm': (3, -298.0)}"
+        },
+        {
+          "name": "two bots trade with each other",
+          "call": "route([('a-1', 'b-2', 50, 3)], {'a-1': 'a', 'b-2': 'b'})",
+          "expected": "{'a': (3, -150.0), 'b': (-3, 150.0)}"
+        }
+      ]
+    }
+  ]
+}
