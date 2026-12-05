@@ -1,0 +1,157 @@
+{
+  "lesson": 37,
+  "problems": [
+    {
+      "id": "l37-lags",
+      "title": "Build lagged features",
+      "section": "practice",
+      "spec": "Write `lag_rows(x, lags)`: for a list `x` and a list of positive lags, return `(rows, targets)` where each row is `[x[t - L] for L in lags]` and its target is `x[t]`, for every `t` where all lags exist (from `t = max(lags)` on).\n\n```python\nlag_rows([1, 2, 3, 4, 5], [1, 2])\n# ([[2, 1], [3, 2], [4, 3]], [3, 4, 5])\n```",
+      "starter": "def lag_rows(x, lags):\n    ...\n",
+      "tests": [
+        {
+          "call": "lag_rows([1, 2, 3, 4, 5], [1, 2])",
+          "expected": "([[2, 1], [3, 2], [4, 3]], [3, 4, 5])"
+        },
+        {
+          "call": "lag_rows([10, 20, 30], [1])",
+          "expected": "([[10], [20]], [20, 30])"
+        },
+        {
+          "call": "lag_rows([1, 2], [3])",
+          "expected": "([], [])"
+        }
+      ]
+    },
+    {
+      "id": "l37-ridge",
+      "title": "Ridge by formula",
+      "section": "practice",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `ridge(X, y, alpha)`: the ridge coefficients (no intercept) β = (XᵀX + α·I)⁻¹ Xᵀy, using `np.linalg.solve`. Return a list of floats rounded to 4 places. With `alpha = 0` it's OLS.",
+      "starter": "import numpy as np\n\n\ndef ridge(X, y, alpha):\n    ...\n",
+      "tests": [
+        {
+          "name": "OLS when alpha is 0",
+          "call": "ridge(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), np.array([1.0, 2.0, 3.0]), 0.0)",
+          "expected": "[1.0, 2.0]"
+        },
+        {
+          "name": "shrinks toward zero",
+          "call": "ridge(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), np.array([1.0, 2.0, 3.0]), 1.0)",
+          "expected": "[0.875, 1.375]"
+        },
+        {
+          "name": "more alpha, smaller coefficients",
+          "call": "(lambda X, y: sum(abs(b) for b in ridge(X, y, 10.0)) < sum(abs(b) for b in ridge(X, y, 0.1)))(np.array([[1.0, 2.0], [2.0, 1.0], [3.0, 3.5], [0.5, 0.2]]), np.array([1.0, 0.5, 2.0, 0.1]))",
+          "expected": "True"
+        }
+      ]
+    },
+    {
+      "id": "l37-r2",
+      "title": "R² and hit rate",
+      "section": "practice",
+      "spec": "Write `r2(y, pred)`: 1 − Σ(y − pred)² / Σ(y − mean(y))², rounded to 4 places, and `hit_rate(y, pred)`: the fraction of positions where `y` and `pred` have the same sign (treat 0 as positive), rounded to 4 places.",
+      "starter": "def r2(y, pred):\n    ...\n\n\ndef hit_rate(y, pred):\n    ...\n",
+      "tests": [
+        {
+          "call": "r2([0.010, -0.004, 0.003, -0.008, 0.006], [0.002, 0.001, 0.001, -0.002, 0.001])",
+          "expected": "0.2844"
+        },
+        {
+          "name": "predicting the mean",
+          "call": "r2([1.0, 2.0, 3.0], [2.0, 2.0, 2.0])",
+          "expected": "0.0"
+        },
+        {
+          "name": "worse than the mean",
+          "call": "r2([1.0, 2.0, 3.0], [3.0, 2.0, 1.0])",
+          "expected": "-3.0"
+        },
+        {
+          "call": "hit_rate([0.010, -0.004, 0.003, -0.008, 0.006], [0.002, 0.001, 0.001, -0.002, 0.001])",
+          "expected": "0.8"
+        }
+      ]
+    },
+    {
+      "id": "l37-walk",
+      "title": "Walk-forward folds",
+      "section": "practice",
+      "spec": "Write `walk_forward(n, n_splits)`, matching scikit-learn's `TimeSeriesSplit` for the default case: the test size is `n // (n_splits + 1)`; fold i (from 0) tests on the block that **ends** at `n - (n_splits - 1 - i) * test_size`, and trains on every index before that block. Return a list of `(train_end, test_start, test_end)` tuples (training is `range(0, train_end)`, testing `range(test_start, test_end)`).\n\n```python\nwalk_forward(12, 3)   # [(3, 3, 6), (6, 6, 9), (9, 9, 12)]\n```",
+      "starter": "def walk_forward(n, n_splits):\n    ...\n",
+      "tests": [
+        {
+          "call": "walk_forward(12, 3)",
+          "expected": "[(3, 3, 6), (6, 6, 9), (9, 9, 12)]"
+        },
+        {
+          "call": "walk_forward(2997, 5)",
+          "expected": "[(502, 502, 1001), (1001, 1001, 1500), (1500, 1500, 1999), (1999, 1999, 2498), (2498, 2498, 2997)]"
+        },
+        {
+          "name": "uneven length",
+          "call": "walk_forward(10, 3)",
+          "expected": "[(4, 4, 6), (6, 6, 8), (8, 8, 10)]"
+        }
+      ]
+    },
+    {
+      "id": "l37-predict",
+      "title": "Predict: leak or not?",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer `True` if the setup **leaks** future information into the model, `False` if it's fine.\n\n1. Features are standardized with the mean and sd of the whole dataset, before splitting.\n2. The target is tomorrow's return; features are today's and earlier returns.\n3. You choose ridge's α by its score on the final test fold.\n4. You use 5-fold `KFold(shuffle=True)` on daily returns.\n5. Inside each walk-forward fold, you standardize with the training rows' mean and sd only.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1",
+          "call": "q1",
+          "expected": "True"
+        },
+        {
+          "name": "2",
+          "call": "q2",
+          "expected": "False"
+        },
+        {
+          "name": "3",
+          "call": "q3",
+          "expected": "True"
+        },
+        {
+          "name": "4",
+          "call": "q4",
+          "expected": "True"
+        },
+        {
+          "name": "5",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l37-ols-intercept",
+      "title": "OLS with an intercept",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `ols(X, y)`: add a column of ones to `X`, solve with `np.linalg.lstsq(..., rcond=None)`, and return the coefficients as a list `[intercept, b1, b2, ...]` of floats rounded to 4 places.",
+      "starter": "import numpy as np\n\n\ndef ols(X, y):\n    ...\n",
+      "tests": [
+        {
+          "call": "ols(np.array([[1.0], [2.0], [3.0], [4.0]]), np.array([3.0, 5.0, 7.0, 9.0]))",
+          "expected": "[1.0, 2.0]"
+        },
+        {
+          "call": "ols(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, 1.0]]), np.array([2.0, 3.0, 4.0, 5.5]))",
+          "expected": "[0.75, 1.25, 2.1667]"
+        }
+      ]
+    }
+  ]
+}
