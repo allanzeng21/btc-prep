@@ -1,0 +1,167 @@
+{
+  "lesson": 28,
+  "problems": [
+    {
+      "id": "l28-kelly",
+      "title": "The Kelly fraction",
+      "section": "practice",
+      "spec": "Write `kelly_fraction(p, b)`: the Kelly bet fraction for a bet that wins with probability `p` and pays `b`-to-1. If the edge is zero or negative, return `0.0` (don't bet). Round to 4 places.\n\n```python\nkelly_fraction(0.55, 1)   # 0.1\nkelly_fraction(0.4, 2)    # 0.1\n```",
+      "starter": "def kelly_fraction(p, b):\n    ...\n",
+      "tests": [
+        {
+          "call": "kelly_fraction(0.55, 1)",
+          "expected": "0.1"
+        },
+        {
+          "call": "kelly_fraction(0.4, 2)",
+          "expected": "0.1"
+        },
+        {
+          "call": "kelly_fraction(0.5, 3)",
+          "expected": "0.3333"
+        },
+        {
+          "name": "negative edge",
+          "call": "kelly_fraction(0.45, 1)",
+          "expected": "0.0"
+        }
+      ]
+    },
+    {
+      "id": "l28-growth",
+      "title": "Growth rate",
+      "section": "practice",
+      "spec": "Write `growth(f, p, b)`: the expected log growth per bet when you stake fraction `f` on a bet that wins with probability `p` and pays `b`-to-1: p·ln(1 + b·f) + (1 − p)·ln(1 − f). Round to 5 places. Then `best_f(p, b)`: the stake fraction in `[0.00, 0.01, ..., 0.99]` with the highest growth (a grid search; return it rounded to 2 places).",
+      "starter": "import math\n\n\ndef growth(f, p, b):\n    ...\n\n\ndef best_f(p, b):\n    ...\n",
+      "tests": [
+        {
+          "call": "growth(0.1, 0.55, 1)",
+          "expected": "0.00501"
+        },
+        {
+          "call": "growth(0.2, 0.55, 1)",
+          "expected": "-0.00014"
+        },
+        {
+          "name": "grid search finds Kelly",
+          "call": "best_f(0.55, 1)",
+          "expected": "0.1"
+        },
+        {
+          "call": "best_f(0.5, 3)",
+          "expected": "0.33"
+        }
+      ]
+    },
+    {
+      "id": "l28-mixed",
+      "title": "A mixed strategy",
+      "section": "practice",
+      "spec": "A 2×2 zero-sum game: your payoffs are `a` (you play row 1, they play column 1), `b` (row 1, column 2), `c` (row 2, column 1), `d` (row 2, column 2). Write `mix(a, b, c, d)`: the probability `p` of playing row 1 that makes your expected payoff the same whichever column they choose, and that payoff. Return `(p, value)` rounded to 4 places.\n\n```python\nmix(1, -1, -1, 1)   # matching pennies: (0.5, 0.0)\n```",
+      "starter": "def mix(a, b, c, d):\n    ...\n",
+      "hint": "p = (d − c) / (a − b − c + d). The value is p·a + (1 − p)·c.",
+      "tests": [
+        {
+          "call": "mix(1, -1, -1, 1)",
+          "expected": "(0.5, 0.0)"
+        },
+        {
+          "name": "a bluffing game",
+          "call": "mix(2, -1, -1, 1)",
+          "expected": "(0.4, 0.2)"
+        },
+        {
+          "call": "mix(3, -2, -1, 4)",
+          "expected": "(0.5, 1.0)"
+        }
+      ]
+    },
+    {
+      "id": "l28-curse",
+      "title": "The winner's curse",
+      "section": "practice",
+      "spec": "`n` bidders each see the true value plus an independent error, uniform on `[-e, e]`. If everyone bids their estimate, the winner's expected overpayment is the expected **maximum** error, e·(n − 1)/(n + 1). Write `overpay(n, e)` returning that (rounded to 4 places), and `shaded_bid(estimate, n, e)`: your estimate minus the expected overpayment, rounded to 2 places.\n\n```python\noverpay(5, 30)              # 20.0\nshaded_bid(230, 5, 30)      # 210.0\n```",
+      "starter": "def overpay(n, e):\n    ...\n\n\ndef shaded_bid(estimate, n, e):\n    ...\n",
+      "tests": [
+        {
+          "call": "overpay(5, 30)",
+          "expected": "20.0"
+        },
+        {
+          "call": "overpay(1, 30)",
+          "expected": "0.0"
+        },
+        {
+          "call": "shaded_bid(230, 5, 30)",
+          "expected": "210.0"
+        },
+        {
+          "call": "shaded_bid(100, 20, 10)",
+          "expected": "90.95"
+        }
+      ]
+    },
+    {
+      "id": "l28-predict",
+      "title": "Predict: bet, pass or mix?",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**.\n\n1. Kelly fraction for a 52% even-money bet?\n2. You estimate your edge at 52% but it's really 51%. If you bet your estimated Kelly fraction, what multiple of the **true** Kelly fraction is that?\n3. Rock-paper-scissors against an opponent who adapts: probability you should play rock?\n4. 10 bidders, errors uniform on [−50, 50]: expected overpayment if everyone bids their estimate (2 places)?\n5. True or False: a bet with positive EV should always be taken at full size.",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. Kelly at 52%",
+          "call": "q1",
+          "expected": "0.04",
+          "tol": 1e-09
+        },
+        {
+          "name": "2. overbet multiple",
+          "call": "q2",
+          "expected": "2.0",
+          "tol": 1e-09
+        },
+        {
+          "name": "3. rock",
+          "call": "q3",
+          "expected": "0.3333333333333333",
+          "tol": 0.001
+        },
+        {
+          "name": "4. overpayment",
+          "call": "q4",
+          "expected": "40.90909090909091",
+          "tol": 0.01
+        },
+        {
+          "name": "5. full size",
+          "call": "q5",
+          "expected": "False"
+        }
+      ]
+    },
+    {
+      "id": "l28-ce",
+      "title": "Certainty equivalent with log utility",
+      "section": "bonus",
+      "spec": "With log utility, a gamble's **certainty equivalent** is the sure gain worth the same to you: CE = exp(Σ pᵢ·ln(w + xᵢ)) − w, where `w` is your wealth and the gamble pays `xᵢ` with probability `pᵢ`. Write `certainty_equivalent(w, outcomes)` with `outcomes` a list of `(p, x)`, rounded to 2 places.\n\n```python\ncertainty_equivalent(100, [(0.5, 50), (0.5, -50)])   # -13.4\n```",
+      "starter": "import math\n\n\ndef certainty_equivalent(w, outcomes):\n    ...\n",
+      "tests": [
+        {
+          "call": "certainty_equivalent(100, [(0.5, 50), (0.5, -50)])",
+          "expected": "-13.4"
+        },
+        {
+          "name": "same bet, richer bettor",
+          "call": "certainty_equivalent(10_000, [(0.5, 50), (0.5, -50)])",
+          "expected": "-0.13"
+        },
+        {
+          "name": "the drill's 3-to-1 coin",
+          "call": "certainty_equivalent(100, [(0.5, 75), (0.5, -25)])",
+          "expected": "14.56"
+        }
+      ]
+    }
+  ]
+}
