@@ -1,0 +1,170 @@
+{
+  "lesson": 30,
+  "problems": [
+    {
+      "id": "l30-bs",
+      "title": "Black-Scholes with only math",
+      "section": "practice",
+      "spec": "Write `bs_price(kind, s, k, t, r, sigma)` for `kind` `\"call\"` or `\"put\"`, using N(x) = (1 + erf(x/√2))/2 and, for the put, put-call parity (or the put formula K·e^(−rT)·N(−d₂) − S·N(−d₁)). Round to 4 places.\n\n```python\nbs_price('call', 100, 100, 1.0, 0.0, 0.20)    # 7.9656\n```",
+      "starter": "import math\n\n\ndef bs_price(kind, s, k, t, r, sigma):\n    ...\n",
+      "tests": [
+        {
+          "call": "bs_price('call', 100, 100, 1.0, 0.0, 0.20)",
+          "expected": "7.9656"
+        },
+        {
+          "call": "bs_price('call', 100, 100, 0.25, 0.05, 0.20)",
+          "expected": "4.615"
+        },
+        {
+          "call": "bs_price('put', 100, 100, 0.25, 0.05, 0.20)",
+          "expected": "3.3728"
+        },
+        {
+          "name": "deep in the money",
+          "call": "bs_price('call', 150, 100, 0.5, 0.0, 0.2)",
+          "expected": "50.0105"
+        }
+      ]
+    },
+    {
+      "id": "l30-greeks",
+      "title": "Delta, gamma, vega",
+      "section": "practice",
+      "spec": "Write `call_greeks(s, k, t, r, sigma)` returning a dict with:\n\n- `\"delta\"` = N(d₁)\n- `\"gamma\"` = φ(d₁) / (S·σ·√T)\n- `\"vega\"` = S·φ(d₁)·√T / 100  (per 1 vol point)\n\nwhere φ(x) = e^(−x²/2) / √(2π) is the normal density. Round each to 4 places.",
+      "starter": "import math\n\n\ndef call_greeks(s, k, t, r, sigma):\n    ...\n",
+      "tests": [
+        {
+          "call": "call_greeks(100, 100, 1.0, 0.0, 0.20)",
+          "expected": "{'delta': 0.5398, 'gamma': 0.0198, 'vega': 0.397}"
+        },
+        {
+          "name": "near expiry: gamma grows",
+          "call": "call_greeks(100, 100, 0.02, 0.0, 0.20)['gamma'] > call_greeks(100, 100, 1.0, 0.0, 0.20)['gamma']",
+          "expected": "True"
+        },
+        {
+          "name": "deep ITM delta near 1",
+          "call": "call_greeks(150, 100, 0.25, 0.0, 0.20)['delta']",
+          "expected": "1.0"
+        }
+      ]
+    },
+    {
+      "id": "l30-implied",
+      "title": "Implied volatility by bisection",
+      "section": "practice",
+      "spec": "`bs_call` is given. Write `implied_vol(price, s, k, t, r)`: find σ in [0.001, 5.0] with `bs_call(s, k, t, r, sigma) == price` by **bisection**: the call price rises with σ, so if the midpoint's price is too low, the answer is in the upper half. Stop after 100 halvings and return σ rounded to 4 places.",
+      "starter": "import math\n\n\ndef N(x):\n    return (1 + math.erf(x / math.sqrt(2))) / 2\n\n\ndef bs_call(s, k, t, r, sigma):\n    d1 = (math.log(s / k) + (r + sigma**2 / 2) * t) / (sigma * math.sqrt(t))\n    d2 = d1 - sigma * math.sqrt(t)\n    return s * N(d1) - k * math.exp(-r * t) * N(d2)\n\n\ndef implied_vol(price, s, k, t, r):\n    ...\n",
+      "hint": "`lo, hi = 0.001, 5.0`; loop: `mid = (lo + hi) / 2`; `if bs_call(s, k, t, r, mid) < price: lo = mid` else `hi = mid`.",
+      "tests": [
+        {
+          "name": "recovers 20 vol",
+          "call": "implied_vol(7.965567455405804, 100, 100, 1.0, 0.0)",
+          "expected": "0.2"
+        },
+        {
+          "call": "implied_vol(4.615, 100, 100, 0.25, 0.05)",
+          "expected": "0.2"
+        },
+        {
+          "call": "implied_vol(2.0, 100, 110, 0.5, 0.0)",
+          "expected": "0.1909"
+        }
+      ]
+    },
+    {
+      "id": "l30-hedge",
+      "title": "How many shares to hedge?",
+      "section": "practice",
+      "spec": "Options are quoted per share but trade in contracts of 100 shares. Write `hedge_shares(contracts, delta)`: the number of shares to **trade** to be delta-neutral, starting from no shares, for a position of `contracts` contracts (negative = short) with per-share delta `delta`. Round to the nearest whole share (`round`). Then `rebalance(contracts, old_delta, new_delta)`: the shares to trade when delta changes.\n\n```python\nhedge_shares(-10, 0.54)     # 540   (short calls: buy stock)\nrebalance(-10, 0.54, 0.60)  # 60\n```",
+      "starter": "def hedge_shares(contracts, delta):\n    ...\n\n\ndef rebalance(contracts, old_delta, new_delta):\n    ...\n",
+      "tests": [
+        {
+          "call": "hedge_shares(-10, 0.54)",
+          "expected": "540"
+        },
+        {
+          "call": "hedge_shares(5, 0.3)",
+          "expected": "-150"
+        },
+        {
+          "call": "rebalance(-10, 0.54, 0.60)",
+          "expected": "60"
+        },
+        {
+          "name": "long puts (negative delta)",
+          "call": "hedge_shares(20, -0.45)",
+          "expected": "900"
+        }
+      ]
+    },
+    {
+      "id": "l30-predict",
+      "title": "Predict: rules of thumb",
+      "section": "practice",
+      "hide_expected": true,
+      "spec": "Answer **without code**. Use r = 0 and the rules of thumb in Concept 5; the checker allows ±3%.\n\n1. ATM call, S = 200, σ = 30%, T = 3 months. Value?\n2. ATM call, S = 50, σ = 40%, T = 1 year. Value?\n3. Same as 2, but T = 4 years. Value?\n4. ATM call on S = 100 with T = 1 year: its approximate vega, per 1 vol point?\n5. You're short an ATM call worth 8 at 20 vol. Vol jumps to 23. Roughly how much do you lose?",
+      "starter": "q1 = ...\nq2 = ...\nq3 = ...\nq4 = ...\nq5 = ...\n",
+      "tests": [
+        {
+          "name": "1. 200, 30 vol, 3 months",
+          "call": "q1",
+          "expected": "12.0",
+          "tol": 0.03
+        },
+        {
+          "name": "2. 50, 40 vol, 1 year",
+          "call": "q2",
+          "expected": "8.0",
+          "tol": 0.03
+        },
+        {
+          "name": "3. 50, 40 vol, 4 years",
+          "call": "q3",
+          "expected": "16.0",
+          "tol": 0.03
+        },
+        {
+          "name": "4. vega",
+          "call": "q4",
+          "expected": "0.4",
+          "tol": 0.03
+        },
+        {
+          "name": "5. loss on a vol jump",
+          "call": "q5",
+          "expected": "1.2",
+          "tol": 0.03
+        }
+      ]
+    },
+    {
+      "id": "l30-mc",
+      "title": "Monte Carlo pricer",
+      "section": "bonus",
+      "packages": [
+        "numpy"
+      ],
+      "spec": "Write `mc_price(payoff, s, t, r, sigma, n, seed)`: simulate `n` terminal prices S_T = S·exp((r − σ²/2)T + σ√T·Z) with `np.random.default_rng(seed).standard_normal(n)`, apply `payoff` (a function of an array of terminal prices) and return `(price, stderr)` as Python floats: the discounted mean and its standard error (discounted sd / √n).\n\nIt prices anything, even payoffs with no formula, like a digital that pays 1 if S_T > K.",
+      "starter": "import numpy as np\n\n\ndef mc_price(payoff, s, t, r, sigma, n, seed):\n    ...\n",
+      "tests": [
+        {
+          "name": "call within 3 standard errors of Black-Scholes",
+          "call": "(lambda p: abs(p[0] - 7.9656) < 3 * p[1])(mc_price(lambda x: np.maximum(x - 100, 0), 100, 1.0, 0.0, 0.2, 100_000, 1))",
+          "expected": "True"
+        },
+        {
+          "name": "digital call near N(d2)",
+          "call": "(lambda p: abs(p[0] - 0.4602) < 0.01)(mc_price(lambda x: (x > 100).astype(float), 100, 1.0, 0.0, 0.2, 100_000, 2))",
+          "expected": "True"
+        },
+        {
+          "name": "returns floats",
+          "call": "[type(v).__name__ for v in mc_price(lambda x: x, 100, 1.0, 0.0, 0.2, 10, 3)]",
+          "expected": "['float', 'float']"
+        }
+      ]
+    }
+  ]
+}
