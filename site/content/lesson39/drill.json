@@ -1,0 +1,43 @@
+{
+  "lesson": 39,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l39-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Short 10 calls with delta 0.6 each: how many shares to buy for delta-neutral?",
+      "answer": 6,
+      "tol": 0.01,
+      "unit": "shares",
+      "note": "position delta = −6, buy 6 shares"
+    },
+    {
+      "id": "l39-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many official languages does the United Nations have?",
+      "truth": 6,
+      "unit": "languages",
+      "note": "Arabic, Chinese, English, French, Russian, Spanish"
+    },
+    {
+      "id": "l39-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the Black Monday crash drop the Dow 22.6% in one day?",
+      "truth": 1987,
+      "note": "October 19, 1987"
+    }
+  ]
+}

@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** 5 rounds with a friend: the card is from 1–10 and **neither** of you looks. You make the market, they trade, then you may buy or sell one more unit at **their** market. Who has the edge?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many teeth does an adult human normally have (including wisdom teeth)?
+2. In what year did the first US ETF (SPY) begin trading?
+
+:::drill
+
 ## Concept
 
 ### 1. Sample spaces and counting
@@ -223,6 +230,11 @@ git push
 **Hidden-card market**
 
 Nobody has information, so fair value is 5.5 for both of you. Whoever quotes gives the other side a free choice ("option"), but with no information that option is worth nothing on average; the edge comes from bad quotes. If either market is off-center, the other player wins by trading against it.
+
+**Confidence intervals**
+
+1. **32 teeth** (32 permanent teeth).
+2. **1993** (January 22, 1993).
 :::
 
 :::reveal Check-yourself answers

@@ -1,0 +1,68 @@
+{
+  "lesson": 8,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l08-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "3 red, 2 blue marbles; draw 2 without replacement: probability same color?",
+      "answer": 0.4,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "8/20"
+    },
+    {
+      "id": "l08-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Roll a die until a 6: probability you need more than 3 rolls?",
+      "answer": 0.579,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "125/216"
+    },
+    {
+      "id": "l08-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the first iPhone go on sale?",
+      "truth": 2007,
+      "note": "June 29, 2007"
+    },
+    {
+      "id": "l08-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many US states border Canada?",
+      "truth": 13,
+      "unit": "states",
+      "note": "13 states"
+    },
+    {
+      "id": "l08-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How deep is the Challenger Deep, in meters?",
+      "truth": 10935,
+      "unit": "m",
+      "note": "about 10,935 m"
+    }
+  ]
+}

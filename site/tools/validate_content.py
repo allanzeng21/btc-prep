@@ -42,11 +42,19 @@ ALLOWED_PACKAGES = {"numpy", "pandas", "scipy"}
 PROBLEM_KEYS = {"id", "title", "section", "spec", "starter", "tests", "hint", "packages", "files", "hide_expected"}
 REQUIRED_PROBLEM_KEYS = {"id", "title", "section", "spec", "starter", "tests"}
 TEST_KEYS = {"name", "call", "expected", "raises", "stdout", "tol", "hide_expected", "passes_on_stub"}
+DRILL_TOP_KEYS = {"lesson", "zetamac", "items"}
+DRILL_GROUPS = {"math", "probability", "ci"}
+DRILL_KINDS = {"value", "interval"}
+DRILL_FORMATS = {"number", "probability", "percent"}
+DRILL_VALUE_KEYS = {"id", "label", "group", "kind", "prompt", "answer", "format", "tol", "unit", "note", "placeholder"}
+DRILL_INTERVAL_KEYS = {"id", "label", "group", "kind", "prompt", "truth", "unit", "note"}
+ZETAMAC_KEYS = {"zetamac1", "zetamac2"}
 ID_RE = re.compile(r"^l(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*$")
 LAB_PATH_RE = re.compile(r"^lessons/lesson(\d\d)/[a-z0-9_]+\.py$")
 FENCE_RE = re.compile(r"^(```|~~~)")
 OPEN_RE = re.compile(r"^:::([a-z]+)(?:\s+(.*))?$")
 PROBLEMS_RE = re.compile(r"^:::problems\s+(\S+)\s*$")
+DRILL_RE = re.compile(r"^:::drill\s*$")
 
 
 class Report:
@@ -94,7 +102,7 @@ def _child(checker_dir: str):
 
 
 # ------------------------------------------------------------- lesson.md rules
-def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report):
+def check_lesson_md(nn: str, text: str, meta: dict, problems: list, has_drill_file: bool, rep: Report):
     where = f"lesson{nn}/lesson.md"
     lines = text.split("\n")
     first = lines[0].strip() if lines else ""
@@ -106,6 +114,7 @@ def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report)
     stack: list[tuple[str, int]] = []
     h2s: list[tuple[str, int]] = []
     problem_markers: list[str] = []
+    drill_markers: list[int] = []
     labs: list[str] = []
     placeholders = 0
     answer_key_line = None
@@ -139,6 +148,11 @@ def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report)
             if stack:
                 rep.err(where, f"line {i}: :::problems may not be inside a block")
             problem_markers.append(m.group(1))
+            continue
+        if DRILL_RE.match(line):
+            if stack:
+                rep.err(where, f"line {i}: :::drill may not be inside a block")
+            drill_markers.append(i)
             continue
         if line == ":::":
             if not stack:
@@ -206,6 +220,17 @@ def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report)
     for idx, (h, ln) in enumerate(h2s):
         end = h2s[idx + 1][1] if idx + 1 < len(h2s) else len(lines) + 1
         sec_of_line[h] = (ln, end)
+    if len(drill_markers) > 1:
+        rep.err(where, f"at most one ':::drill' line is allowed (found {len(drill_markers)})")
+    if has_drill_file and not drill_markers:
+        rep.err(where, "drill.json exists, so a ':::drill' line is required under ## Drill")
+    if not has_drill_file and drill_markers:
+        rep.err(where, "':::drill' is present but drill.json does not exist")
+    if drill_markers and "Drill" in sec_of_line:
+        a, b = sec_of_line["Drill"]
+        for ln in drill_markers:
+            if not (a < ln < b):
+                rep.err(where, f"line {ln}: ':::drill' must be under ## Drill")
     if "Practice problems" in sec_of_line:
         a, b = sec_of_line["Practice problems"]
         if not any(PROBLEMS_RE.match(l.strip()) and "practice" in l for l in lines[a:b - 1]):
@@ -217,6 +242,78 @@ def check_lesson_md(nn: str, text: str, meta: dict, problems: list, rep: Report)
     if placeholders:
         rep.warn(where, f"{placeholders} :::placeholder block(s) (content still missing)")
     return placeholders
+
+
+# ------------------------------------------------------------- drill.json rules
+def _is_num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def check_drill(nn: str, data, rep: Report, seen_drill_ids: set):
+    where = f"lesson{nn}/drill.json"
+    if not isinstance(data, dict) or not ({"lesson", "items"} <= set(data) <= DRILL_TOP_KEYS):
+        rep.err(where, 'top level must have "lesson", "items", and optional "zetamac"')
+        return
+    if data["lesson"] != int(nn):
+        rep.err(where, f'"lesson" must be {int(nn)}')
+    if "zetamac" in data:
+        z = data["zetamac"]
+        if not isinstance(z, dict) or set(z) != {"fields"} or not isinstance(z["fields"], list):
+            rep.err(where, '"zetamac" must be {"fields": [...]}')
+        else:
+            for idx, f in enumerate(z["fields"], 1):
+                if not isinstance(f, dict) or set(f) != {"key", "label"}:
+                    rep.err(where, f'zetamac field #{idx} must have exact keys "key" and "label"')
+                    continue
+                if f["key"] not in ZETAMAC_KEYS:
+                    rep.err(where, f'zetamac field #{idx} key must be in {sorted(ZETAMAC_KEYS)}')
+                if not isinstance(f["label"], str) or not f["label"].strip():
+                    rep.err(where, f'zetamac field #{idx} label must be a non-empty string')
+    items = data["items"]
+    if not isinstance(items, list) or not items:
+        rep.err(where, '"items" must be a non-empty list')
+        return
+    for idx, it in enumerate(items, 1):
+        w = f"{where} item #{idx}"
+        if not isinstance(it, dict):
+            rep.err(w, "must be an object")
+            continue
+        kind = it.get("kind")
+        if kind not in DRILL_KINDS:
+            rep.err(w, f'"kind" must be in {sorted(DRILL_KINDS)}')
+            continue
+        allowed = DRILL_VALUE_KEYS if kind == "value" else DRILL_INTERVAL_KEYS
+        required = {"id", "label", "group", "kind", "prompt", "answer" if kind == "value" else "truth"}
+        missing = required - set(it)
+        extra = set(it) - allowed
+        if missing:
+            rep.err(w, f"missing keys {sorted(missing)}")
+            continue
+        if extra:
+            rep.err(w, f"unknown keys {sorted(extra)}")
+        iid = it["id"]
+        w = f"{where} [{iid}]"
+        m = ID_RE.match(str(iid))
+        if not m or m.group(1) != nn:
+            rep.err(w, f"id must look like l{nn}-short-name")
+        if iid in seen_drill_ids:
+            rep.err(w, "duplicate drill item id")
+        seen_drill_ids.add(iid)
+        if it["group"] not in DRILL_GROUPS:
+            rep.err(w, f'"group" must be in {sorted(DRILL_GROUPS)}')
+        for k in ("label", "prompt", "unit", "note", "placeholder"):
+            if k in it and (not isinstance(it[k], str) or not it[k].strip()):
+                rep.err(w, f'"{k}" must be a non-empty string')
+        if kind == "value":
+            if not _is_num(it["answer"]):
+                rep.err(w, '"answer" must be a number')
+            if "tol" in it and (not _is_num(it["tol"]) or it["tol"] < 0):
+                rep.err(w, '"tol" must be a non-negative number')
+            if "format" in it and it["format"] not in DRILL_FORMATS:
+                rep.err(w, f'"format" must be in {sorted(DRILL_FORMATS)}')
+        else:
+            if not _is_num(it["truth"]):
+                rep.err(w, '"truth" must be a number')
 
 
 # ---------------------------------------------------------- problems.json rules
@@ -375,6 +472,7 @@ def main(argv=None):
             rep.err("content/index.json", f"lesson entry {l} must have exactly n, title, phase, available(bool)")
 
     seen_ids: set = set()
+    seen_drill_ids: set = set()
     counts = {"verified": 0, "missing_solution": []}
     placeholder_lessons = []
     checked = 0
@@ -392,6 +490,12 @@ def main(argv=None):
                     seen_ids.update(p.get("id") for p in json.loads(pj.read_text()).get("problems", []))
                 except Exception:  # noqa: BLE001
                     pass
+            dj = folder / "drill.json"
+            if dj.exists():
+                try:
+                    seen_drill_ids.update(i.get("id") for i in json.loads(dj.read_text()).get("items", []))
+                except Exception:  # noqa: BLE001
+                    pass
             continue
         if not folder.is_dir():
             rep.err(f"lesson{nn}", "marked available in index.json but the folder is missing")
@@ -406,12 +510,21 @@ def main(argv=None):
             rep.err(f"lesson{nn}/problems.json", f"invalid JSON: {exc}")
             data = None
         problems = check_problems(nn, data, rep, seen_ids) if data is not None else []
+        drill_path = folder / "drill.json"
+        has_drill_file = drill_path.exists()
+        if has_drill_file:
+            try:
+                drill_data = json.loads(drill_path.read_text())
+            except json.JSONDecodeError as exc:
+                rep.err(f"lesson{nn}/drill.json", f"invalid JSON: {exc}")
+            else:
+                check_drill(nn, drill_data, rep, seen_drill_ids)
         try:
             text = (folder / "lesson.md").read_text()
         except FileNotFoundError:
             rep.err(f"lesson{nn}", "lesson.md is missing")
             continue
-        if check_lesson_md(nn, text, meta, data.get("problems", []) if isinstance(data, dict) else [], rep):
+        if check_lesson_md(nn, text, meta, data.get("problems", []) if isinstance(data, dict) else [], has_drill_file, rep):
             placeholder_lessons.append(n)
         if not args.no_run:
             run_problem_tests(nn, problems, rep, args.solutions, counts)

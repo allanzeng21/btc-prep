@@ -1,0 +1,74 @@
+{
+  "lesson": 16,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l16-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "What is 12.5% of 7,200?",
+      "answer": 900,
+      "tol": 0.5,
+      "note": "7,200 / 8"
+    },
+    {
+      "id": "l16-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√(1.21) = ?",
+      "answer": 1.1,
+      "tol": 0.005,
+      "note": "1.1 × 1.1 = 1.21"
+    },
+    {
+      "id": "l16-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "55% right per trade; right on ≥1 of 2 trades: P(right on both)?",
+      "answer": 0.379,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "0.3025 / 0.7975"
+    },
+    {
+      "id": "l16-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "5% informed (always buy), 95% noise (50/50); buy order: P(informed)?",
+      "answer": 0.095,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "0.05 / 0.525"
+    },
+    {
+      "id": "l16-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many time zones does Russia span?",
+      "truth": 11,
+      "unit": "time zones",
+      "note": "UTC+2 through UTC+12"
+    },
+    {
+      "id": "l16-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did Lehman Brothers file for bankruptcy?",
+      "truth": 2008,
+      "note": "September 15, 2008"
+    }
+  ]
+}

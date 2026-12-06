@@ -38,6 +38,7 @@ export async function createEditor(parent, initial, onChange, onRun) {
     return {
       getValue: () => editor.state.doc.toString(),
       setValue: (text) => editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: text } }),
+      focus: () => editor.focus(),
     };
   } catch (err) {
     console.warn("CodeMirror failed to load; using a plain text box", err);
@@ -57,6 +58,6 @@ export async function createEditor(parent, initial, onChange, onRun) {
       }
     });
     parent.appendChild(ta);
-    return { getValue: () => ta.value, setValue: (t) => (ta.value = t) };
+    return { getValue: () => ta.value, setValue: (t) => (ta.value = t), focus: () => ta.focus() };
   }
 }

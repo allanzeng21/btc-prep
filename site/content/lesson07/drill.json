@@ -1,0 +1,68 @@
+{
+  "lesson": 7,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l07-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two cards without replacement: probability both are aces?",
+      "answer": 0.00452,
+      "format": "probability",
+      "tol": 0.0005,
+      "note": "1/221"
+    },
+    {
+      "id": "l07-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Three dice: probability all three show the same number?",
+      "answer": 0.0278,
+      "format": "probability",
+      "tol": 0.001,
+      "note": "1/36"
+    },
+    {
+      "id": "l07-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Bitcoin whitepaper published?",
+      "truth": 2008,
+      "note": "October 31, 2008"
+    },
+    {
+      "id": "l07-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How tall is the Burj Khalifa, in meters?",
+      "truth": 828,
+      "unit": "m",
+      "note": "828 m"
+    },
+    {
+      "id": "l07-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many people live in the Tokyo metropolitan area, in millions?",
+      "truth": 37,
+      "unit": "million",
+      "note": "about 37 million in Greater Tokyo"
+    }
+  ]
+}

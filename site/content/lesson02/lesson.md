@@ -27,6 +27,8 @@
 2. In what year was the S&P 500 index launched in its 500-stock form?
 3. How much does a US quarter (25¢ coin) weigh, in grams?
 
+:::drill
+
 ## Concept
 
 ### 1. Decisions: if / elif / else

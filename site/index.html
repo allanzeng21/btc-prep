@@ -53,6 +53,10 @@
     <a class="brand" href="#/" aria-label="btc-prep overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>btc-prep</a>
     <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/drills">Drills</a></nav>
     <span id="py-status" class="py-status" data-state="idle"></span>
+    <button id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
+      <span class="editor-toggle-icon" aria-hidden="true">&lt;/&gt;</span>
+      <span>Python</span>
+    </button>
     <span id="countdown" class="countdown" title="Days to the Traders at Berkeley competition, Feb 27–28, 2027"></span>
   </header>
   <div id="scrim"></div>
@@ -70,5 +74,31 @@
     </div>
   </aside>
   <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+  <aside id="py-sidebar" aria-label="Python editor" hidden>
+    <div id="py-resize" class="py-resize" role="separator" aria-orientation="vertical" aria-label="Resize Python editor"></div>
+    <div class="py-head">
+      <div class="py-tabs" id="py-tabs" role="tablist" aria-label="Editor tabs"></div>
+      <button id="py-close" type="button" class="py-close" aria-label="Close Python editor" title="Close editor">×</button>
+    </div>
+    <div class="py-subhead" id="py-subhead">
+      <span class="py-filename" id="py-filename">scratch.py</span>
+      <span class="py-badge">Python · in browser</span>
+    </div>
+    <div class="py-editor-wrap" id="py-editor-host"></div>
+    <div class="py-bar">
+      <button id="py-run" type="button" class="btn primary">Run</button>
+      <button id="py-load-starter" type="button" class="btn" hidden>Load starter</button>
+      <button id="py-clear" type="button" class="btn ghost">Clear</button>
+      <button id="py-download" type="button" class="btn ghost" title="Download current tab as .py file">↓ .py</button>
+      <span class="kbd">⌘/Ctrl+Enter</span>
+    </div>
+    <div class="py-console">
+      <div class="py-console-head">
+        <span>Output</span>
+        <button id="py-clear-out" type="button" class="py-console-clear">Clear</button>
+      </div>
+      <div class="output py-output" id="py-output" aria-live="polite"></div>
+    </div>
+  </aside>
 </body>
 </html>

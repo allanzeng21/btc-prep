@@ -1,0 +1,53 @@
+{
+  "lesson": 33,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l33-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Fair coin until two tails in a row: expected number of flips?",
+      "answer": 6,
+      "tol": 0.05,
+      "note": "first-step analysis: 6"
+    },
+    {
+      "id": "l33-p2",
+      "label": "Problem 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two cards from a deck: probability they are the same suit?",
+      "answer": 0.235,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "12/51"
+    },
+    {
+      "id": "l33-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many voting seats are in the US House of Representatives?",
+      "truth": 435,
+      "unit": "seats",
+      "note": "435 seats"
+    },
+    {
+      "id": "l33-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did Renaissance Technologies launch the Medallion Fund?",
+      "truth": 1988,
+      "note": "1988"
+    }
+  ]
+}

@@ -20,6 +20,13 @@
 2. (3 min) A headline says a company's earnings beat by a lot. Before any trade prints, what do you do with your quotes?
 3. (3 min) Market-making round: ETF game (A, B, A + B). Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many official languages does the United Nations have?
+2. In what year did the Black Monday crash drop the Dow 22.6% in one day?
+
+:::drill
+
 ## Concept
 
 ### Round 1: option market making with a delta limit
@@ -246,6 +253,11 @@ Fill in a table: round, P&L, worst trade, and one rule of thumb you'd change. Ad
 1. Delta of the position = −10 × 0.6 = −6, so **buy 6 shares**.
 2. Move your fair value in the news's direction (or widen/pull if unsure) **before** quoting again.
 3. Compare with your Lesson 31 game.
+
+**Confidence intervals**
+
+1. **6 languages** (Arabic, Chinese, English, French, Russian, Spanish).
+2. **1987** (October 19, 1987).
 :::
 
 :::reveal Check-yourself answers

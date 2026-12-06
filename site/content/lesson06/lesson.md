@@ -29,6 +29,8 @@
 2. In what year did the Dow Jones Industrial Average first close above 10,000?
 3. What is the speed of sound in air at sea level, in meters per second?
 
+:::drill
+
 ## Concept
 
 ### 1. Reading and writing files with `with open`

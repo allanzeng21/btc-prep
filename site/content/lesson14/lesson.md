@@ -28,6 +28,13 @@
 
 1. Quote a market on the **number of distinct values** showing when you roll 3 dice (1, 2 or 3).
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many miles long is the California coastline?
+2. In what year was the Chicago Board Options Exchange (CBOE) founded?
+
+:::drill
+
 ## Concept
 
 ### 1. Graphs and adjacency lists
@@ -267,6 +274,11 @@ git push
 **Make a market**
 
 1. All different: 6 × 5 × 4 / 216 = 120/216. All the same: 6/216. Exactly two distinct values: 90/216. Expected value = (1 × 6 + 2 × 90 + 3 × 120) / 216 = 546/216 ≈ **2.53**. A market like **2.4 @ 2.7** works.
+
+**Confidence intervals**
+
+1. **840 miles** (NOAA general coastline length).
+2. **1973** (April 26, 1973).
 :::
 
 :::reveal Check-yourself answers

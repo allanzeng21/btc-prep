@@ -1,0 +1,73 @@
+{
+  "lesson": 27,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l27-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.3 × 0.7 + 0.7 × 0.2 = ?",
+      "answer": 0.35,
+      "tol": 0.005,
+      "note": "0.21 + 0.14"
+    },
+    {
+      "id": "l27-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "15 × 99.75 = ?",
+      "answer": 1496.25,
+      "tol": 0.1,
+      "note": "1,500 − 3.75"
+    },
+    {
+      "id": "l27-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "2/3 of 0.45 = ?",
+      "answer": 0.3,
+      "tol": 0.005,
+      "note": "0.3"
+    },
+    {
+      "id": "l27-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "1 fair + 1 two-headed coin; first flip is H: probability next flip is H?",
+      "answer": 0.833,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "5/6"
+    },
+    {
+      "id": "l27-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many feet tall is the Statue of Liberty (ground to torch)?",
+      "truth": 305,
+      "unit": "feet",
+      "note": "305 ft (93 m) including pedestal"
+    },
+    {
+      "id": "l27-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Bretton Woods monetary agreement signed?",
+      "truth": 1944,
+      "note": "July 1944"
+    }
+  ]
+}

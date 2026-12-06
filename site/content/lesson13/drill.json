@@ -1,0 +1,75 @@
+{
+  "lesson": 13,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l13-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "A $48,000 position falls 3.5%. How many dollars did it lose?",
+      "answer": 1680,
+      "tol": 0.5,
+      "unit": "$",
+      "note": "3 × 480 + 240"
+    },
+    {
+      "id": "l13-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1.06 × 1.06 = ?",
+      "answer": 1.1236,
+      "tol": 0.001,
+      "note": "1 + 0.12 + 0.0036"
+    },
+    {
+      "id": "l13-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two cards: given the first is a heart, probability the second is a heart?",
+      "answer": 0.235,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "12/51"
+    },
+    {
+      "id": "l13-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Algo A (30%, 60% win) vs B (70%, 45% win); random trade won: P(from A)?",
+      "answer": 0.364,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "0.18 / 0.495"
+    },
+    {
+      "id": "l13-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many seconds are in one day?",
+      "truth": 86400,
+      "unit": "seconds",
+      "note": "24 × 60 × 60"
+    },
+    {
+      "id": "l13-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Black-Scholes options pricing paper published?",
+      "truth": 1973,
+      "note": "Fischer Black and Myron Scholes, 1973"
+    }
+  ]
+}

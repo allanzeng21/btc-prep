@@ -18,6 +18,13 @@
 2. (3 min) You regress y on x and get slope 0.5, with sd(x) = 2 and sd(y) = 4. What's the correlation of x and y? The R²?
 3. (3 min) Market-making round: 3-dice sum. Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many bits are in a standard IPv4 address?
+2. In what year did Harry Markowitz publish his Modern Portfolio Theory paper?
+
+:::drill
+
 ## Concept
 
 ### 1. Lagged features
@@ -183,6 +190,11 @@ git push
 1. sd ≈ √(0.25/1000) ≈ 0.0158, so 52% is 0.02/0.0158 ≈ **1.26 sd** above 50%: not significant on its own.
 2. slope = corr × sd(y)/sd(x), so corr = 0.5 × 2/4 = **0.25**, and R² = **0.0625**.
 3. Compare with your Lesson 26 game.
+
+**Confidence intervals**
+
+1. **32 bits** (32 bits (four octets)).
+2. **1952** (Portfolio Selection, 1952).
 :::
 
 :::reveal Check-yourself answers

@@ -1,0 +1,68 @@
+{
+  "lesson": 6,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l06-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "One card from a 52-card deck: probability it is a heart or a king?",
+      "answer": 0.308,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "16/52"
+    },
+    {
+      "id": "l06-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Five fair coin flips: probability of exactly 3 heads?",
+      "answer": 0.3125,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "10/32"
+    },
+    {
+      "id": "l06-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many US dollar bills does it take to weigh one kilogram?",
+      "truth": 1000,
+      "unit": "bills",
+      "note": "about 1 g per bill"
+    },
+    {
+      "id": "l06-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the Dow Jones Industrial Average first close above 10,000?",
+      "truth": 1999,
+      "note": "March 29, 1999"
+    },
+    {
+      "id": "l06-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is the speed of sound in air at sea level, in meters per second?",
+      "truth": 343,
+      "unit": "m/s",
+      "note": "about 343 m/s at 20 °C"
+    }
+  ]
+}

@@ -27,6 +27,8 @@
 2. How tall is the Burj Khalifa, in meters?
 3. How many people live in the Tokyo metropolitan area, in millions?
 
+:::drill
+
 ## Concept
 
 ### 1. Functions are values

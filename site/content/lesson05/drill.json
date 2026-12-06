@@ -1,0 +1,68 @@
+{
+  "lesson": 5,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l05-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Four fair coins: probability of exactly two heads?",
+      "answer": 0.375,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "6/16"
+    },
+    {
+      "id": "l05-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice: probability the sum is 10 or more?",
+      "answer": 0.167,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "6/36"
+    },
+    {
+      "id": "l05-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did euro coins and banknotes enter circulation?",
+      "truth": 2002,
+      "note": "January 1, 2002"
+    },
+    {
+      "id": "l05-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How long is a marathon, in kilometers?",
+      "truth": 42.195,
+      "unit": "km",
+      "note": "42.195 km"
+    },
+    {
+      "id": "l05-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many bones are in an adult human body?",
+      "truth": 206,
+      "unit": "bones",
+      "note": "206 bones"
+    }
+  ]
+}

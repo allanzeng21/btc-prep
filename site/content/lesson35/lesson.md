@@ -19,6 +19,13 @@
 2. (3 min) Price jumps happen as a Poisson process at 2 per hour. Probability of no jump in a 30-minute round?
 3. (3 min) Market-making round: hidden card with an informed partner (Lesson 27). Requote after every trade. Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many bones are in a human hand (including the wrist)?
+2. In what year did Berkshire Hathaway's stock first close above $100,000?
+
+:::drill
+
 ## Concept
 
 ### 1. What goes wrong
@@ -213,6 +220,11 @@ git push
 1. Wins W ~ Binomial(100, 0.6): mean 60, sd √24 ≈ 4.9. Losing money means W < 50 (W = 50 breaks even), about 2 sd below the mean: roughly **2%** (with a continuity correction, z = (49.5 − 60)/4.9 ≈ −2.14, about 1.6%).
 2. λ = 2 × 0.5 = 1 expected jump: P(0) = e^(−1) ≈ **0.37**.
 3. Compare with Lesson 27's game: your markets should move after every trade.
+
+**Confidence intervals**
+
+1. **27 bones**.
+2. **2006** (October 2006).
 :::
 
 :::reveal Check-yourself answers

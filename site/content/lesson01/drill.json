@@ -1,0 +1,69 @@
+{
+  "lesson": 1,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l01-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair coins: probability both land heads?",
+      "answer": 0.25,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "1/4"
+    },
+    {
+      "id": "l01-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair dice: probability the sum is 7?",
+      "answer": 0.167,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "6/36"
+    },
+    {
+      "id": "l01-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many people live in the United States?",
+      "truth": 340000000,
+      "unit": "people",
+      "note": "US Census estimate, mid-2020s"
+    },
+    {
+      "id": "l01-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How tall is Mount Everest, in meters?",
+      "truth": 8849,
+      "unit": "m",
+      "note": "8,849 m"
+    },
+    {
+      "id": "l01-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How far is San Francisco from New York City in a straight line, in miles?",
+      "truth": 2570,
+      "unit": "miles",
+      "note": "about 2,570 miles"
+    }
+  ]
+}

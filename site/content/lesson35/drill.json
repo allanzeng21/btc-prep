@@ -1,0 +1,54 @@
+{
+  "lesson": 35,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l35-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "60% win rate over 100 equal-size trades: roughly what chance of losing money?",
+      "answer": 0.02,
+      "format": "probability",
+      "tol": 0.006,
+      "note": "roughly 2% (1.6% with continuity correction)"
+    },
+    {
+      "id": "l35-p2",
+      "label": "Problem 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Poisson jumps at 2/hour: probability of no jump in 30 minutes?",
+      "answer": 0.37,
+      "format": "probability",
+      "tol": 0.01,
+      "note": "e^(−1) ≈ 0.368"
+    },
+    {
+      "id": "l35-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many bones are in a human hand (including the wrist)?",
+      "truth": 27,
+      "unit": "bones",
+      "note": "27 bones"
+    },
+    {
+      "id": "l35-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did Berkshire Hathaway's stock first close above $100,000?",
+      "truth": 2006,
+      "note": "October 2006"
+    }
+  ]
+}

@@ -27,6 +27,8 @@
 2. How long is a marathon, in kilometers?
 3. How many bones are in an adult human body?
 
+:::drill
+
 ## Concept
 
 ### 1. Dicts: look things up by key

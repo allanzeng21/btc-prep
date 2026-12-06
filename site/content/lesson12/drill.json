@@ -1,0 +1,74 @@
+{
+  "lesson": 12,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l12-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "7.5% of 640 = ?",
+      "answer": 48,
+      "tol": 0.05,
+      "note": "64 − 16"
+    },
+    {
+      "id": "l12-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.48 × 25 = ?",
+      "answer": 12,
+      "tol": 0.05,
+      "note": "48 ÷ 4"
+    },
+    {
+      "id": "l12-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice, at least one is a 6: probability both are 6s?",
+      "answer": 0.0909,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "1/11"
+    },
+    {
+      "id": "l12-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "1 two-headed coin in bag of 10; flipped HHH: probability it's two-headed?",
+      "answer": 0.471,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "0.1 / 0.2125"
+    },
+    {
+      "id": "l12-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many keys are on a standard full-size piano?",
+      "truth": 88,
+      "unit": "keys",
+      "note": "52 white and 36 black keys"
+    },
+    {
+      "id": "l12-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Federal Reserve System created?",
+      "truth": 1913,
+      "note": "Federal Reserve Act, December 1913"
+    }
+  ]
+}

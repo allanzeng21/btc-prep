@@ -1,0 +1,72 @@
+{
+  "lesson": 26,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l26-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "7 × 3.5 + 2 × 0.95 = ?",
+      "answer": 26.4,
+      "tol": 0.05,
+      "note": "24.5 + 1.9"
+    },
+    {
+      "id": "l26-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√(35/12) to 2 places?",
+      "answer": 1.71,
+      "tol": 0.02,
+      "note": "√2.917 ≈ 1.71"
+    },
+    {
+      "id": "l26-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1.05 × 1.05 × 0.9 = ?",
+      "answer": 0.992,
+      "tol": 0.003,
+      "note": "0.99225"
+    },
+    {
+      "id": "l26-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Stick broken at 2 random points: expected length of shortest piece?",
+      "answer": 0.111,
+      "tol": 0.005,
+      "note": "1/9"
+    },
+    {
+      "id": "l26-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is the average diameter of Earth, in kilometers?",
+      "truth": 12742,
+      "unit": "km",
+      "note": "about 12,742 km"
+    },
+    {
+      "id": "l26-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was UC Berkeley founded?",
+      "truth": 1868,
+      "note": "March 23, 1868"
+    }
+  ]
+}

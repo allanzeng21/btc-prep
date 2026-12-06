@@ -37,6 +37,13 @@ This lesson runs well over 60 minutes; split it across two sittings if you need 
 
 1. Quote a market on the sum of 3 dice, then requote after you're told **one die is a 6**.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many time zones does Russia span?
+2. In what year did Lehman Brothers file for bankruptcy?
+
+:::drill
+
 ## Concept
 
 ### 1. What the engine does
@@ -267,6 +274,11 @@ Answer out loud, as in an interview:
 **Make a market**
 
 1. Before: fair value 10.5, e.g. 9.5 @ 11.5. After one die is known to be 6: 6 + 7 = **13**, and the uncertainty shrinks to two dice (standard deviation about 2.4 instead of 3), so something like **12.25 @ 13.75**.
+
+**Confidence intervals**
+
+1. **11 time zones** (UTC+2 through UTC+12).
+2. **2008** (September 15, 2008).
 :::
 
 :::reveal Check-yourself answers

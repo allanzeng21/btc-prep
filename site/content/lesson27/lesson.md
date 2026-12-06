@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Your partner draws a card from 1–10 and looks at it. You quote. They trade 1 unit. **Then you requote**, using what their trade tells you. Do 3 trades per card.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many feet tall is the Statue of Liberty (ground to torch)?
+2. In what year was the Bretton Woods monetary agreement signed?
+
+:::drill
+
 ## Concept
 
 ### 1. Inventory risk and skew
@@ -229,6 +236,11 @@ After seeing heads, P(two-headed) = (1/2 · 1)/(1/2 · 1 + 1/2 · 1/2) = 2/3. Ne
 **Market-making round**
 
 If they buy at your ask, the card is probably above it: move both quotes up. If they keep buying, keep moving. Three trades in a row on the same side should leave your market well above where you started.
+
+**Confidence intervals**
+
+1. **305 feet** (305 ft (93 m) including pedestal).
+2. **1944** (July 1944).
 :::
 
 :::reveal Check-yourself answers

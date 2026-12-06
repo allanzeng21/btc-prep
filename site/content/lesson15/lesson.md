@@ -28,6 +28,13 @@
 
 1. Quote a market on the sum of 3 dice. A friend sells to you at your bid 5 times in a row. What do you do with your quote, and why?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many chemical elements are on the periodic table?
+2. In what year did the US leave the gold standard (Nixon shock)?
+
+:::drill
+
 ## Concept
 
 ### 1. Iterators and generators
@@ -292,6 +299,11 @@ git push
 **Make a market**
 
 1. **Lower your quote** (and probably widen it). Five sales in a row could be chance, but it's also evidence that the seller knows something, or that your fair value is wrong. Fair value for fair dice is still 10.5, so check the dice, and don't keep buying at the same price.
+
+**Confidence intervals**
+
+1. **118 elements** (Hydrogen (1) through Oganesson (118)).
+2. **1971** (August 15, 1971).
 :::
 
 :::reveal Check-yourself answers

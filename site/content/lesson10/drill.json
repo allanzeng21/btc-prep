@@ -1,0 +1,78 @@
+{
+  "lesson": 10,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l10-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "What is 17% of 340?",
+      "answer": 57.8,
+      "tol": 0.05,
+      "note": "34 + 17 + 6.8"
+    },
+    {
+      "id": "l10-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "A stock goes from 84 to 91. What is the percent change?",
+      "answer": 8.33,
+      "format": "percent",
+      "tol": 0.1,
+      "note": "7/84 = 1/12 ≈ 8.33%"
+    },
+    {
+      "id": "l10-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two children, at least one is a boy: probability both are boys?",
+      "answer": 0.333,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "1/3"
+    },
+    {
+      "id": "l10-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "99% accurate test, 1% prevalence, positive test: probability you have it?",
+      "answer": 0.5,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "99/198 = 1/2"
+    },
+    {
+      "id": "l10-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the NASDAQ stock exchange founded?",
+      "truth": 1971,
+      "note": "February 8, 1971"
+    },
+    {
+      "id": "l10-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many countries are in Africa?",
+      "truth": 54,
+      "note": "UN-recognized sovereign states"
+    }
+  ]
+}

@@ -31,6 +31,8 @@ Every lesson opens with the same 10-minute drill. Trading games reward fast arit
 
 Write your ranges down before you check the answer key, then log your session on the Drills page.
 
+:::drill
+
 ## Concept
 
 ### 1. Three places you type things

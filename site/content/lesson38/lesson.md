@@ -19,6 +19,13 @@
 2. (3 min) Train-period Sharpe 2.5, test-period Sharpe 1.0. Give two reasons the test number is lower.
 3. (3 min) Market-making round: hidden card with an informed partner. Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. What is Earth's mean radius, in kilometers?
+2. In what year did GameStop's short squeeze peak above $480 intraday?
+
+:::drill
+
 ## Concept
 
 ### The 2-hour plan
@@ -137,6 +144,11 @@ Compare with Checkpoint 3, and write the answers in your notes:
 1. 3 = 0.1 × √n, so √n = 30 and n ≈ **900** days.
 2. Selection (you picked the rule that looked best on the training data), and the edge itself decaying or the regime changing. Also plain noise: Sharpe ratios estimated from a couple of years carry an SE of about 0.7 per half-sample.
 3. Compare with your Lesson 27 game.
+
+**Confidence intervals**
+
+1. **6,371 km** (about 6,371 km).
+2. **2021** (January 28, 2021).
 :::
 
 :::reveal Mock challenge 2 answer key (open only after your 2 hours)

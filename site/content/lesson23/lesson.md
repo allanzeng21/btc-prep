@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** 5 rounds, card from 1–10, friend sees it, you quote. After this phase you should be able to say, for any width, roughly how much an informed counterparty takes from you per round. Work it out for a width of 4 around 5.5 (quote 3.5 @ 7.5).
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many floors does the Empire State Building have?
+2. In what year did Long-Term Capital Management (LTCM) collapse?
+
+:::drill
+
 ## Concept
 
 ### 1. Law of large numbers and the CLT
@@ -201,6 +208,11 @@ git push
 **Hidden-card market**
 
 Against 3.5 @ 7.5, your friend buys when the card is 8, 9 or 10 (gaining 0.5, 1.5 and 2.5) and sells when it's 1, 2 or 3 (gaining 2.5, 1.5 and 0.5). That's 9 total over 10 equally likely cards: you lose about **$0.90 per round**. Wider quotes lose less but trade less. This is the market maker's trade-off, and Phase 4 makes it precise.
+
+**Confidence intervals**
+
+1. **102 floors** (102 stories).
+2. **1998** (September 1998).
 :::
 
 :::reveal Check-yourself answers

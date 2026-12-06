@@ -29,6 +29,8 @@
 
 Log your results on the Drills page.
 
+:::drill
+
 ## Concept
 
 ### 1. Methods, properly this time

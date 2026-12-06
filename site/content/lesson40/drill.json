@@ -1,0 +1,54 @@
+{
+  "lesson": 40,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l40-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice: probability the product is even?",
+      "answer": 0.75,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "1 − 1/4 = 3/4"
+    },
+    {
+      "id": "l40-p2",
+      "label": "Problem 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Fair coin until two heads in a row: expected number of flips?",
+      "answer": 6,
+      "tol": 0.05,
+      "note": "6"
+    },
+    {
+      "id": "l40-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many weeks are in a standard 365-day year (to 1 decimal)?",
+      "truth": 52.1,
+      "unit": "weeks",
+      "note": "365 / 7 ≈ 52.14"
+    },
+    {
+      "id": "l40-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many miles is the driving distance from Berkeley, CA to Los Angeles, CA?",
+      "truth": 380,
+      "unit": "miles",
+      "note": "about 380 miles via I-5"
+    }
+  ]
+}

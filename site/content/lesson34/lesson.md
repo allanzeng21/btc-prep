@@ -18,6 +18,13 @@
 2. (3 min) What's the expected number of rolls of a die until every face has appeared, given that you've already seen 5 different faces?
 3. (3 min) Market-making round: 3-dice sum, revealed one at a time (Lesson 26). Record your P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. What is the surface temperature of the Sun, in degrees Celsius?
+2. In what year was the first permanent transatlantic telegraph cable laid?
+
+:::drill
+
 ## Concept
 
 ### 1. The quoting loop
@@ -208,6 +215,11 @@ git push
 1. **3** socks for a matching pair (two colors). **12** for a sure black pair (in the worst case you draw all 10 white first).
 2. Only one face is missing, and each roll finds it with probability 1/6: **6** rolls.
 3. Compare with your Lesson 26 game: tighter as dice are revealed, centered on the updated fair value.
+
+**Confidence intervals**
+
+1. **5,500 °C** (photosphere, about 5,500 °C).
+2. **1866**.
 :::
 
 :::reveal Check-yourself answers

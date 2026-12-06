@@ -1,0 +1,76 @@
+{
+  "lesson": 14,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l14-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1 / 0.8 = ?",
+      "answer": 1.25,
+      "tol": 0.005,
+      "note": "5/4"
+    },
+    {
+      "id": "l14-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "Up 20%, then down 20%. Total percent change?",
+      "answer": -4,
+      "format": "percent",
+      "tol": 0.1,
+      "note": "4% loss (1.2 × 0.8 = 0.96)",
+      "placeholder": "e.g. -4%"
+    },
+    {
+      "id": "l14-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Three cards (RR, WW, RW); see red side: probability other side is red?",
+      "answer": 0.667,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "2/3"
+    },
+    {
+      "id": "l14-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair coin flips, at least one head: probability first flip is heads?",
+      "answer": 0.667,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "2/3"
+    },
+    {
+      "id": "l14-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many miles long is the California coastline?",
+      "truth": 840,
+      "unit": "miles",
+      "note": "NOAA general coastline length"
+    },
+    {
+      "id": "l14-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Chicago Board Options Exchange (CBOE) founded?",
+      "truth": 1973,
+      "note": "April 26, 1973"
+    }
+  ]
+}

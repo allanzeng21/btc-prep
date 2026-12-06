@@ -1,0 +1,63 @@
+{
+  "lesson": 37,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l37-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "52% hit rate over 1,000 days: how many sd above 50%?",
+      "answer": 1.26,
+      "tol": 0.05,
+      "unit": "sd",
+      "note": "0.02 / √(0.25/1000) ≈ 1.26 sd (not significant)"
+    },
+    {
+      "id": "l37-p2a",
+      "label": "Problem 2a",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Slope 0.5, sd(x) = 2, sd(y) = 4: correlation of x and y?",
+      "answer": 0.25,
+      "tol": 0.005,
+      "note": "0.5 × 2/4 = 0.25"
+    },
+    {
+      "id": "l37-p2b",
+      "label": "Problem 2b",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "What is R²?",
+      "answer": 0.0625,
+      "tol": 0.002,
+      "note": "0.25² = 0.0625"
+    },
+    {
+      "id": "l37-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many bits are in a standard IPv4 address?",
+      "truth": 32,
+      "unit": "bits",
+      "note": "32 bits (four octets)"
+    },
+    {
+      "id": "l37-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did Harry Markowitz publish his Modern Portfolio Theory paper?",
+      "truth": 1952,
+      "note": "Portfolio Selection, 1952"
+    }
+  ]
+}

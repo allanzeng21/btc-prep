@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** Play 5 rounds with a friend: one card from 1–10, but now you may **change your quote** after seeing whether they want to buy or sell, once per round. How does that change your opening width?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many counties are in California?
+2. In what year was the US Securities and Exchange Commission (SEC) established?
+
+:::drill
+
 ## Concept
 
 ### 1. Series and DataFrame
@@ -252,6 +259,11 @@ git push
 **Hidden-card market**
 
 If you can requote after seeing their side, you're less exposed to adverse selection, so you can open **tighter** (say 5 @ 6 around 5.5), then move away when they show interest. Real market makers do exactly this: they quote tight and update fast.
+
+**Confidence intervals**
+
+1. **58 counties**.
+2. **1934** (Securities Exchange Act of 1934).
 :::
 
 :::reveal Check-yourself answers

@@ -1,0 +1,83 @@
+{
+  "lesson": 25,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l25-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.95 × 340 = ?",
+      "answer": 323,
+      "tol": 0.5,
+      "note": "340 − 17"
+    },
+    {
+      "id": "l25-m2a",
+      "label": "Mental math 2a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1/16 as a decimal?",
+      "answer": 0.0625,
+      "tol": 0.0005,
+      "note": "0.0625"
+    },
+    {
+      "id": "l25-m2b",
+      "label": "Mental math 2b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "3/40 as a decimal?",
+      "answer": 0.075,
+      "tol": 0.0005,
+      "note": "0.075"
+    },
+    {
+      "id": "l25-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "12% of 2,350 = ?",
+      "answer": 282,
+      "tol": 0.5,
+      "note": "235 + 47"
+    },
+    {
+      "id": "l25-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice: probability the larger is exactly 4?",
+      "answer": 0.194,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "7/36"
+    },
+    {
+      "id": "l25-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many miles long is the Amazon River?",
+      "truth": 4000,
+      "unit": "miles",
+      "note": "about 4,000 miles (6,400 km)"
+    },
+    {
+      "id": "l25-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the NYSE finish switching stock prices from fractions to decimals?",
+      "truth": 2001,
+      "note": "April 9, 2001"
+    }
+  ]
+}

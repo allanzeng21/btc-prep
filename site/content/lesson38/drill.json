@@ -1,0 +1,43 @@
+{
+  "lesson": 38,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l38-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Daily corr 0.1: roughly how many days for t-stat of 3?",
+      "answer": 900,
+      "tol": 10,
+      "unit": "days",
+      "note": "(3 / 0.1)² = 900"
+    },
+    {
+      "id": "l38-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is Earth's mean radius, in kilometers?",
+      "truth": 6371,
+      "unit": "km",
+      "note": "about 6,371 km"
+    },
+    {
+      "id": "l38-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did GameStop's short squeeze peak above $480 intraday?",
+      "truth": 2021,
+      "note": "January 28, 2021"
+    }
+  ]
+}

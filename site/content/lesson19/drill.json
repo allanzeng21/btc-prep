@@ -1,0 +1,103 @@
+{
+  "lesson": 19,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l19-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.0625 as a fraction?",
+      "answer": 0.0625,
+      "tol": 0.0005,
+      "note": "1/16",
+      "placeholder": "e.g. 1/16"
+    },
+    {
+      "id": "l19-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "5/6 as a decimal (3 places)?",
+      "answer": 0.833,
+      "tol": 0.002,
+      "note": "0.8333…"
+    },
+    {
+      "id": "l19-m2a",
+      "label": "Mental math 2a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√0.09 = ?",
+      "answer": 0.3,
+      "tol": 0.005,
+      "note": "0.3"
+    },
+    {
+      "id": "l19-m2b",
+      "label": "Mental math 2b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√0.9 (2 places)?",
+      "answer": 0.95,
+      "tol": 0.01,
+      "note": "0.9487"
+    },
+    {
+      "id": "l19-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1,240 × 0.95 = ?",
+      "answer": 1178,
+      "tol": 0.5,
+      "note": "1,240 − 62"
+    },
+    {
+      "id": "l19-p1",
+      "label": "EV 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Roll a die until first 6: expected sum of all rolls before the 6?",
+      "answer": 15,
+      "tol": 0.05,
+      "note": "5 non-6 rolls × mean 3"
+    },
+    {
+      "id": "l19-p2",
+      "label": "EV 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Expected number of cards drawn before the first ace?",
+      "answer": 9.6,
+      "tol": 0.05,
+      "note": "48/5"
+    },
+    {
+      "id": "l19-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many counties are in California?",
+      "truth": 58,
+      "unit": "counties",
+      "note": "58 counties"
+    },
+    {
+      "id": "l19-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the US Securities and Exchange Commission (SEC) established?",
+      "truth": 1934,
+      "note": "Securities Exchange Act of 1934"
+    }
+  ]
+}

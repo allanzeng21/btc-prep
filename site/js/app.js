@@ -4,6 +4,7 @@ import { renderLesson } from "./lesson.js";
 import { renderDrills, loadDrillRows } from "./drills.js";
 import { progress } from "./progress.js";
 import { onStatus } from "./runner.js";
+import { pySidebar } from "./py-sidebar.js";
 
 const BASE = new URL("../", import.meta.url).href; // site root
 const COMP = Date.UTC(2027, 1, 27); // Traders at Berkeley competition, Feb 27–28, 2027
@@ -254,6 +255,7 @@ async function route() {
   try {
     if (hash === "#/drills") {
       document.title = "Drills · btc-prep";
+      pySidebar.setContext(null);
       await renderDrills(main, BASE);
     } else {
       const m = hash.match(/^#\/lesson\/(\d+)$/);
@@ -261,6 +263,7 @@ async function route() {
       if (!meta) {
         if (hash !== "#/" && hash !== "") return location.replace("#/");
         document.title = "btc-prep · Python to quant";
+        pySidebar.setContext(null);
         await renderHome();
       } else {
         document.title = `${meta.n}. ${meta.title} · btc-prep`;
@@ -316,10 +319,12 @@ function setupProgressButtons() {
   document.getElementById("scrim").addEventListener("click", () => {
     document.body.classList.remove("nav-open");
     menu.setAttribute("aria-expanded", "false");
+    if (window.innerWidth <= 1100 && pySidebar.isOpen()) pySidebar.close({ remember: false });
   });
 }
 
 async function main_() {
+  pySidebar.init();
   setupProgressButtons();
   index = await (await fetch(`${BASE}content/index.json`, { cache: "no-cache" })).json();
   buildNav();

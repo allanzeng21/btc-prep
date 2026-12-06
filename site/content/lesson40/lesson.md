@@ -22,6 +22,13 @@
 2. (3 min) You flip a fair coin until you see two heads in a row. Expected number of flips?
 3. (3 min) Market-making round: 3-dice sum, with a partner who knows one die. Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many weeks are in a standard 365-day year (to 1 decimal)?
+2. How many miles is the driving distance from Berkeley, CA to Los Angeles, CA?
+
+:::drill
+
 ## Concept
 
 ### How the mock runs
@@ -195,6 +202,11 @@ Then pick the **two weakest** areas and plan the remaining days around them: Zet
 1. The product is odd only if both dice are odd: 1/4. So even has probability **3/4**.
 2. **6**. With E0 from scratch and E1 after one head: E0 = 1 + ½E1 + ½E0 and E1 = 1 + ½·0 + ½E0, so E0 = 6.
 3. Compare with your Lesson 27 game.
+
+**Confidence intervals**
+
+1. **52.1 weeks** (365 / 7 ≈ 52.14).
+2. **380 miles** (about 380 miles via I-5).
 :::
 
 :::reveal Check-yourself answers

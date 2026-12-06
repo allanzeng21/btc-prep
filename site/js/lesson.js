@@ -9,6 +9,8 @@ import bashLang from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12
 import { createEditor } from "./editor.js";
 import { runPython, checkPython, warmUp } from "./runner.js";
 import { progress } from "./progress.js";
+import { renderDrillPanel } from "./drill-panel.js";
+import { pySidebar } from "./py-sidebar.js";
 
 hljs.registerLanguage("python", pythonLang);
 hljs.registerLanguage("bash", bashLang);
@@ -16,6 +18,7 @@ hljs.registerLanguage("pycon", pythonLang);
 
 const OPEN = /^:::(reveal|hint|lab|placeholder)(?:\s+(.*))?$/;
 const PROBLEMS = /^:::problems\s+(practice|bonus)\s*$/;
+const DRILL = /^:::drill\s*$/;
 const FENCE = /^(```|~~~)/;
 
 // Turns the markdown text into a tree of {type, arg, children} and {type:"md", text}.
@@ -39,6 +42,9 @@ export function parseDirectives(text) {
     if ((m = t.match(PROBLEMS))) {
       flush();
       stack.at(-1).children.push({ type: "problems", arg: m[1] });
+    } else if (DRILL.test(t)) {
+      flush();
+      stack.at(-1).children.push({ type: "drill" });
     } else if ((m = t.match(OPEN))) {
       flush();
       const node = { type: m[1], arg: (m[2] || "").trim(), children: [] };
@@ -75,7 +81,19 @@ export function renderMarkdown(text) {
     const pre = code.parentElement;
     const wrap = el("div", { class: "codeblock" });
     pre.replaceWith(wrap);
-    wrap.append(pre, copyButton(() => code.textContent));
+    const actions = el("div", { class: "code-actions" });
+    if (lang === "python" || lang === "pycon") {
+      const tryBtn = el("button", { class: "copy try-code", type: "button", "aria-label": "Run in Python sidebar" }, "Try");
+      tryBtn.addEventListener("click", () => {
+        const inLab = Boolean(wrap.closest(".lab"));
+        const inWorked = Boolean(wrap.dataset.worked === "1");
+        const tabId = inLab ? "lab" : inWorked ? "worked" : "scratch";
+        pySidebar.loadSnippet(code.textContent, { tabId, isPycon: lang === "pycon" });
+      });
+      actions.append(tryBtn);
+    }
+    actions.append(copyButton(() => code.textContent));
+    wrap.append(pre, actions);
   });
   div.querySelectorAll("a[href^='http']").forEach((a) => {
     a.target = "_blank";
@@ -157,6 +175,8 @@ function renderNodes(children, ctx) {
       const box = el("div", { class: "problems" });
       list.forEach((p, idx) => box.append(problemCard(p, idx + 1, node.arg, ctx)));
       out.push(box);
+    } else if (node.type === "drill") {
+      if (ctx.drill) out.push(renderDrillPanel(ctx.drill, ctx.nn));
     }
   }
   return out;
@@ -164,13 +184,20 @@ function renderNodes(children, ctx) {
 
 function labCard(path, body) {
   const cmd = `uv run python ${path}`;
+  const openBtn = el("button", { type: "button", class: "btn primary lab-open-btn" }, "Open Lab in Editor");
+  openBtn.addEventListener("click", () => pySidebar.openTab("lab", { focus: true }));
   const head = el(
     "div",
     { class: "lab-head" },
-    el("div", {}, el("span", { class: "lab-label" }, "Do this lab in VS Code"), " · file ", el("code", {}, path), " ", copyButton(() => path, "Copy path")),
+    el(
+      "div",
+      { class: "lab-head-row" },
+      el("div", {}, el("span", { class: "lab-label" }, "Lab · Browser Editor or VS Code"), " · ", el("code", {}, path)),
+      openBtn,
+    ),
     el("div", { class: "lab-cmd" }, el("code", {}, cmd), " ", copyButton(() => cmd, "Copy command")),
   );
-  return el("section", { class: "lab" }, head, ...body);
+  return el("section", { class: "lab", "data-lab-path": path }, head, ...body);
 }
 
 function problemCard(p, number, section, ctx) {
@@ -292,17 +319,57 @@ function renderCheck(r, p) {
   return nodes;
 }
 
+function extractSidebarContext(article, nn) {
+  let worked = null;
+  const h2 = [...article.querySelectorAll("h2")].find((h) => h.textContent.trim() === "Worked example");
+  if (h2) {
+    const sectionNodes = [];
+    let cur = h2.nextElementSibling;
+    while (cur && cur.tagName !== "H2") {
+      sectionNodes.push(cur);
+      cur = cur.nextElementSibling;
+    }
+    let firstPy = null;
+    let filename = `lessons/lesson${nn}/worked.py`;
+    for (const n of sectionNodes) {
+      if (n.matches(".codeblock")) n.dataset.worked = "1";
+      n.querySelectorAll(".codeblock").forEach((cb) => (cb.dataset.worked = "1"));
+      if (!firstPy) {
+        firstPy = n.querySelector("pre code.language-python") || (n.matches("pre code.language-python") ? n : null);
+      }
+      const pathCode = [...n.querySelectorAll(":not(pre) > code")].find((c) => /\.py$/.test(c.textContent.trim()));
+      if (pathCode) filename = pathCode.textContent.trim();
+    }
+    if (firstPy) {
+      worked = { code: firstPy.textContent.trimEnd() + "\n", filename };
+    }
+  }
+
+  let lab = null;
+  const labEl = article.querySelector("section.lab");
+  if (labEl) {
+    const labPy = labEl.querySelector("pre code.language-python");
+    lab = {
+      code: labPy ? labPy.textContent.trimEnd() + "\n" : "",
+      filename: labEl.dataset.labPath || `lessons/lesson${nn}/lab.py`,
+    };
+  }
+
+  return { nn, worked, lab };
+}
+
 export async function renderLesson(container, meta, base) {
   const nn = String(meta.n).padStart(2, "0");
-  const [md, probs] = await Promise.all([
+  const [md, probs, drill] = await Promise.all([
     fetch(`${base}content/lesson${nn}/lesson.md`, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`lesson${nn}/lesson.md not found`);
       return r.text();
     }),
     fetch(`${base}content/lesson${nn}/problems.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { problems: [] })),
+    fetch(`${base}content/lesson${nn}/drill.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)),
   ]);
   const problems = probs.problems || [];
-  const ctx = { problems, onPass: () => updateFooter() };
+  const ctx = { problems, drill, nn, onPass: () => updateFooter() };
   const tree = parseDirectives(md);
   const article = el("article", { class: "lesson" }, ...renderNodes(tree.children, ctx));
 
@@ -311,7 +378,7 @@ export async function renderLesson(container, meta, base) {
   function updateFooter() {
     const practice = problems.filter((p) => (p.section || "practice") === "practice");
     const done = practice.filter((p) => progress.isPassed(p.id)).length;
-    status.textContent = `Practice problems passed: ${done} of ${practice.length}. Labs are checked by you in VS Code.`;
+    status.textContent = `Practice problems passed: ${done} of ${practice.length}. Labs can be run in the Python sidebar or VS Code.`;
     toggle.textContent = progress.isCompleted(nn) ? "✓ Lesson complete (undo)" : "Mark lesson complete";
   }
   toggle.addEventListener("click", () => {
@@ -321,5 +388,6 @@ export async function renderLesson(container, meta, base) {
   updateFooter();
   article.append(el("footer", { class: "lesson-foot" }, status, toggle));
   container.replaceChildren(article);
-  if (problems.length) warmUp();
+  pySidebar.setContext(extractSidebarContext(article, nn));
+  warmUp();
 }

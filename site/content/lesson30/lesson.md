@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Quote a market on an at-the-money 1-year call on a 100 stock with 20% volatility. Use the rule of thumb in Concept 5.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many countries use the euro as their official currency?
+2. In what year did the CBOE launch the VIX volatility index?
+
+:::drill
+
 ## Concept
 
 ### 1. Black-Scholes in one paragraph
@@ -232,6 +239,11 @@ The call pays 10 (up) or 0 (down). Hold Δ shares and B cash: 110Δ + B = 10 and
 **Market-making round**
 
 0.4 × 0.2 × 1 × 100 = **8**. The formula gives 7.97 with r = 0, so a market like 7.5 @ 8.5 is reasonable.
+
+**Confidence intervals**
+
+1. **20 countries** (Eurozone members).
+2. **1993**.
 :::
 
 :::reveal Check-yourself answers

@@ -29,6 +29,8 @@
 2. In what year was Python first released?
 3. How many minutes long is a regular NBA game (game clock, excluding overtime)?
 
+:::drill
+
 ## Concept
 
 ### 1. Tests with pytest

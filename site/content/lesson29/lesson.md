@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** The "stock" is 10 × the sum of 2 dice (20 to 120, expected value 70). Make a market on a call with strike 100 on it, then on a call with strike 70. Which is harder to price, and why?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many hours long is a regular NYSE trading day?
+2. In what year was the first Nobel Memorial Prize in Economics awarded?
+
+:::drill
+
 ## Concept
 
 ### 1. Calls and puts
@@ -230,6 +237,11 @@ Call: (0 + 0 + 20)/3 = **6.67**. Put: (20 + 0 + 0)/3 = **6.67**. Difference **0*
 **Market-making round**
 
 The 100-strike call pays only when the dice sum to 11 or 12 (payoffs 10 and 20), so its value is (2·10 + 1·20)/36 ≈ 1.11: a rare payoff that's easy to compute exactly. The 70-strike call pays on sums 8–12 with more spread-out values, (5·10 + 4·20 + 3·30 + 2·40 + 1·50)/36 ≈ 9.72: more outcomes to add up, and a quote that matters more.
+
+**Confidence intervals**
+
+1. **6.5 hours** (9:30 a.m. to 4:00 p.m. ET).
+2. **1969** (1969, to Ragnar Frisch and Jan Tinbergen).
 :::
 
 :::reveal Check-yourself answers

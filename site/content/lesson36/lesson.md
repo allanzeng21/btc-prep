@@ -18,6 +18,13 @@
 2. (3 min) A strategy trades 10 times a day, paying 2 bps per trade. What's the yearly cost in percent of capital (252 days)?
 3. (3 min) Market-making round: ETF game from Lesson 31 (A, B and A + B). Record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many meters tall is the Campanile (Sather Tower) at UC Berkeley?
+2. In what year was US Regulation NMS adopted?
+
+:::drill
+
 ## Concept
 
 ### 1. Look-ahead bias
@@ -193,6 +200,11 @@ git push
 1. About **2.2**: the expected maximum of 50 standard normals is roughly 2.25. A "Sharpe 2" winner from 50 tries is what luck alone produces.
 2. 10 × 2 bps × 252 = 5,040 bps = **50.4%** a year. That strategy needs a large edge to survive.
 3. Compare with your Lesson 31 game.
+
+**Confidence intervals**
+
+1. **93.6 m** (307 feet / 93.6 m).
+2. **2005** (adopted 2005, implemented 2007).
 :::
 
 :::reveal Check-yourself answers

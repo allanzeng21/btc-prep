@@ -1,0 +1,53 @@
+{
+  "lesson": 36,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l36-p1",
+      "label": "Problem 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "50 zero-edge strategies, Sharpe ~ N(0, 1): roughly the best Sharpe?",
+      "answer": 2.2,
+      "tol": 0.2,
+      "note": "expected max of 50 standard normals ≈ 2.25"
+    },
+    {
+      "id": "l36-p2",
+      "label": "Problem 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "10 trades/day × 2 bps × 252 days: yearly cost in percent of capital?",
+      "answer": 50.4,
+      "format": "percent",
+      "tol": 0.2,
+      "note": "5,040 bps = 50.4%"
+    },
+    {
+      "id": "l36-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many meters tall is the Campanile (Sather Tower) at UC Berkeley?",
+      "truth": 93.6,
+      "unit": "m",
+      "note": "307 feet / 93.6 m"
+    },
+    {
+      "id": "l36-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was US Regulation NMS adopted?",
+      "truth": 2005,
+      "note": "adopted 2005, implemented 2007"
+    }
+  ]
+}

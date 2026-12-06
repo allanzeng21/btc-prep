@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Quote markets on A = one die, B = another die, and C = A + B, all before rolling. Your partner can trade any of them. Are your three markets consistent? (Can they buy A and B from you and sell C to you for a sure profit?)
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many stocks are in the Dow Jones Industrial Average?
+2. How far is Earth from the Sun, in millions of kilometers?
+
+:::drill
+
 ## Concept
 
 ### 1. ETF fair value
@@ -217,6 +224,11 @@ sd(X − Y) = √2 ≈ **1.41**; sd(X − 0.5Y) = √1.25 ≈ **1.12**. With cor
 **Market-making round**
 
 Fair values: A 3.5, B 3.5, C 7. If you quote A and B at 3 @ 4 and C at 6.5 @ 7.5, your partner can't lock in profit: buying A and B costs 8 and selling C only gets 6.5. If you'd quoted C at 8.5 @ 9.5, they'd buy A and B (8) and sell you C (8.5) for a sure 0.5.
+
+**Confidence intervals**
+
+1. **30 stocks** (30 large-cap US companies).
+2. **150 million km** (about 149.6 million km (1 AU)).
 :::
 
 :::reveal Check-yourself answers

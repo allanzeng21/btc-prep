@@ -35,6 +35,13 @@ If you miss the bar, redo Lessons 19, 20 and 23 and try again on a fresh slice o
 
 **Hidden-card market (2 min).** Final round of the Phase 3 game: 5 rounds, card 1–10, friend sees it. This time quote **one-sided** (only a bid or only an ask) each round, your choice. Is that ever better than quoting both sides?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many letters are in the Greek alphabet?
+2. In what year did the dot-com NASDAQ bubble peak?
+
+:::drill
+
 ## Concept
 
 ### A research workflow for 3 hours
@@ -160,6 +167,11 @@ git push
 **Hidden-card market**
 
 Yes, when you have a view on the card. If your friend's earlier trades suggest the card is high, you could show only a bid (you're happy to buy). Against a fully informed friend, a one-sided quote only gets hit when you're wrong, so it doesn't help unless you have information too. In Phase 4 this becomes **skewing** your quotes around your inventory and your view.
+
+**Confidence intervals**
+
+1. **24 letters** (Alpha to Omega).
+2. **2000** (March 10, 2000).
 :::
 
 :::reveal Checkpoint 3 answer key (open only after your 3 hours)

@@ -1,0 +1,103 @@
+{
+  "lesson": 18,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l18-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "5/8 as a decimal?",
+      "answer": 0.625,
+      "tol": 0.0005,
+      "note": "0.625"
+    },
+    {
+      "id": "l18-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "7/16 as a decimal?",
+      "answer": 0.4375,
+      "tol": 0.0005,
+      "note": "0.4375"
+    },
+    {
+      "id": "l18-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√200 to 1 decimal?",
+      "answer": 14.1,
+      "tol": 0.1,
+      "note": "10√2 ≈ 14.14"
+    },
+    {
+      "id": "l18-m3a",
+      "label": "Mental math 3a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "260 × 1.05 = ?",
+      "answer": 273,
+      "tol": 0.5,
+      "note": "260 + 13"
+    },
+    {
+      "id": "l18-m3b",
+      "label": "Mental math 3b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "260 × 0.95 = ?",
+      "answer": 247,
+      "tol": 0.5,
+      "note": "260 − 13"
+    },
+    {
+      "id": "l18-p1",
+      "label": "EV 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "10 people randomly grab hats: expected number who get their own?",
+      "answer": 1,
+      "tol": 0.01,
+      "note": "10 × 1/10"
+    },
+    {
+      "id": "l18-p2",
+      "label": "EV 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Flip fair coin until heads; $2 per tail before first head: expected payout?",
+      "answer": 2,
+      "tol": 0.05,
+      "unit": "$",
+      "note": "1 tail on average × $2"
+    },
+    {
+      "id": "l18-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is the speed of light in a vacuum, in kilometers per second?",
+      "truth": 299792,
+      "unit": "km/s",
+      "note": "about 300,000 km/s"
+    },
+    {
+      "id": "l18-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the Flash Crash drop the Dow nearly 1,000 points in minutes?",
+      "truth": 2010,
+      "note": "May 6, 2010"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "lesson": 32,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l32-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "3 × 11.5 − 2 × 9.5 = ?",
+      "answer": 15.5,
+      "tol": 0.05,
+      "note": "34.5 − 19"
+    },
+    {
+      "id": "l32-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.4 × 0.25 × 0.5 × 80 = ?",
+      "answer": 4,
+      "tol": 0.05,
+      "note": "4"
+    },
+    {
+      "id": "l32-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "7/36 as a decimal?",
+      "answer": 0.194,
+      "tol": 0.005,
+      "note": "0.1944"
+    },
+    {
+      "id": "l32-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Quote 4 @ 6 on card 1–10 to someone who sees it: expected loss per round?",
+      "answer": 1.6,
+      "tol": 0.05,
+      "unit": "$",
+      "note": "16/10 = $1.60"
+    },
+    {
+      "id": "l32-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many miles long is the Panama Canal?",
+      "truth": 51,
+      "unit": "miles",
+      "note": "about 51 miles (82 km)"
+    },
+    {
+      "id": "l32-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the UK's 'Big Bang' deregulate the London Stock Exchange?",
+      "truth": 1986,
+      "note": "October 27, 1986"
+    }
+  ]
+}

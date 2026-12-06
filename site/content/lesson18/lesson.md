@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** Play 5 rounds with a friend as in Lesson 17, but this time the friend draws **two** cards from 1–10 (without replacement) and the market is on their **sum**. What's your round-1 market?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. What is the speed of light in a vacuum, in kilometers per second?
+2. In what year did the Flash Crash drop the Dow nearly 1,000 points in minutes?
+
+:::drill
+
 ## Concept
 
 ### 1. Solving Ax = b
@@ -217,6 +224,11 @@ git push
 **Hidden-card market**
 
 The sum of two different cards from 1–10 averages 2 × 5.5 = **11**. Something like **9.5 @ 12.5**, wider than for one card because the range is 3–19, and your friend still knows the answer.
+
+**Confidence intervals**
+
+1. **299,792 km/s** (about 300,000 km/s).
+2. **2010** (May 6, 2010).
 :::
 
 :::reveal Check-yourself answers

@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** 5 rounds, one card from 1–10 that your friend sees. Their payoff is now **twice** the card value. What market do you quote?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. What is the circumference of Earth at the equator, in kilometers?
+2. In what year did Google hold its IPO?
+
+:::drill
+
 ## Concept
 
 ### 1. Five distributions
@@ -208,6 +215,11 @@ git push
 **Hidden-card market**
 
 The payoff is 2 × card, so fair value is 2 × 5.5 = **11** and every uncertainty doubles too: quote something like **9 @ 13**, twice as wide as for the card itself.
+
+**Confidence intervals**
+
+1. **40,075 km** (about 40,075 km).
+2. **2004** (August 19, 2004).
 :::
 
 :::reveal Check-yourself answers

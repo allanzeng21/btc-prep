@@ -1,10 +1,14 @@
 // Everything the learner does is saved in localStorage under one key.
 // Shape: { version, passed: {problemId: iso}, completed: {"04": iso},
-//          code: {problemId: text}, drills: [{date, zetamac1, zetamac2, prob_correct, ci_hits}] }
+//          code: {problemId: text}, drills: [row], drillAnswers: {"04": {zetamac, items}} }
+// A drill row is {date, ...DRILL_COLS}; columns a session didn't use are simply absent.
 const KEY = "btcprep:v1";
 
+// Column order of drills.csv. date first; the rest were added as the drill panel grew.
+export const DRILL_COLS = ["date", "zetamac1", "zetamac2", "prob_correct", "ci_hits", "prob_total", "ci_total", "math_correct", "math_total"];
+
 function empty() {
-  return { version: 1, passed: {}, completed: {}, code: {}, drills: [] };
+  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {} };
 }
 
 function load() {
@@ -55,17 +59,40 @@ export const progress = {
     }, 400);
   },
   clearCode(id) {
+    clearTimeout(this._codeTimers[id]);
     delete state.code[id];
     save();
   },
   addDrill(row) {
+    const old = state.drills.find((r) => r.date === row.date);
     state.drills = state.drills.filter((r) => r.date !== row.date);
-    state.drills.push(row);
+    // Two drills on one day (a lesson plus a manual entry) merge; the newer value wins per column.
+    state.drills.push({ ...old, ...row });
     state.drills.sort((a, b) => a.date.localeCompare(b.date));
     save();
   },
   removeDrill(date) {
     state.drills = state.drills.filter((r) => r.date !== date);
+    save();
+  },
+  drillCsvLine: (row) => DRILL_COLS.map((c) => (row[c] == null ? "" : row[c])).join(","),
+  getDrillAnswers: (nn) => state.drillAnswers[nn] || { zetamac: {}, items: {} },
+  _drillTimers: {},
+  setDrillAnswers(nn, data, immediate = false) {
+    clearTimeout(this._drillTimers[nn]);
+    if (immediate) {
+      state.drillAnswers[nn] = data;
+      save();
+      return;
+    }
+    this._drillTimers[nn] = setTimeout(() => {
+      state.drillAnswers[nn] = data;
+      save();
+    }, 400);
+  },
+  clearDrillAnswers(nn) {
+    clearTimeout(this._drillTimers[nn]);
+    delete state.drillAnswers[nn];
     save();
   },
   exportJson() {
@@ -82,7 +109,15 @@ export const progress = {
       }
     }
     if (!Array.isArray(data.drills)) throw new Error('Export is missing "drills".');
-    state = { ...empty(), passed: data.passed, completed: data.completed, code: data.code, drills: data.drills };
+    const answers = data.drillAnswers; // added later; older exports don't have it
+    state = {
+      ...empty(),
+      passed: data.passed,
+      completed: data.completed,
+      code: data.code,
+      drills: data.drills,
+      drillAnswers: typeof answers === "object" && answers !== null && !Array.isArray(answers) ? answers : {},
+    };
     save();
   },
 };

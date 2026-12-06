@@ -18,6 +18,7 @@ site/content/
   lessonNN/                  NN is two digits: lesson01 … lesson40
     lesson.md                everything except the practice/bonus problems
     problems.json            the in-browser problems (specs, starter code, tests)
+    drill.json               interactive drill questions, answers, and Zetamac fields
 ```
 
 ## index.json
@@ -73,6 +74,7 @@ only `:::`. Directive lines inside fenced code blocks are ignored (they are just
 | `:::placeholder` | none | a yellow "Missing content" box | anywhere; lists what is missing |
 | `:::problems practice` | single line, no closing | the practice problems from problems.json | exactly once, under `## Practice problems` |
 | `:::problems bonus` | single line, no closing | the bonus problems | exactly once under `## Optional bonus` if any bonus problems exist |
+| `:::drill` | single line, no closing | the interactive drill panel from drill.json | at most once, under `## Drill`, required iff `drill.json` exists |
 
 Nesting: `:::reveal`, `:::hint` and `:::placeholder` may sit inside `:::lab`; nothing else nests.
 Headings may not appear inside a directive.
@@ -154,6 +156,49 @@ order, in the same namespace. Every test is one of:
   `uv run python site/tools/validate_content.py NN --solutions /path/to/private` where the
   folder holds `lessonNN/<problem-id>.py`. Delete the private solutions afterward.
 - Teach before you test: a problem may only use syntax taught in this or an earlier lesson.
+
+## drill.json
+
+```json
+{
+  "lesson": 1,
+  "zetamac": {
+    "fields": [
+      {"key": "zetamac1", "label": "Zetamac · default ranges"},
+      {"key": "zetamac2", "label": "Zetamac · second round"}
+    ]
+  },
+  "items": [
+    {
+      "id": "l01-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair coins: probability both land heads?",
+      "format": "probability",
+      "answer": 0.25,
+      "tol": 0.005,
+      "note": "1/4"
+    },
+    {
+      "id": "l01-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many people live in the United States?",
+      "truth": 340000000,
+      "unit": "people",
+      "note": "US Census estimate, mid-2020s"
+    }
+  ]
+}
+```
+
+- Top level has `lesson` (integer `N`), `items` (non-empty list), and optional `zetamac` (`{"fields": [{"key": "zetamac1"|"zetamac2", "label": "..."}]}`).
+- Every item has `id` (`lNN-short-name`, globally unique, never renamed), `label`, `group` (`"math"`, `"probability"`, or `"ci"`), `kind` (`"value"` or `"interval"`), and `prompt`.
+- `"value"` items require numeric `answer`, with optional `format` (`"number"` default, `"probability"` where `%` divides by 100, `"percent"` where the answer itself is a percentage), `tol`, `unit`, `note`, and `placeholder`.
+- `"interval"` items require numeric `truth` (no `answer`, `tol`, or `format`), with optional `unit` and `note`.
+- Every answer in `drill.json` must match the lesson's `:::reveal Drill answers`.
 
 ## Full example
 
@@ -265,7 +310,7 @@ BUY 100 AAPL @ 189.50 -> ['BUY', 100, 'AAPL', 189.5]
 
 ## Publishing a new lesson (checklist)
 
-1. Create `site/content/lessonNN/lesson.md` and `problems.json` as above.
+1. Create `site/content/lessonNN/lesson.md`, `problems.json`, and `drill.json` (with `:::drill` at the end of `## Drill`) as above.
 2. Write a private solution for every problem outside the repo and run the validator with
    `--solutions`. All problems must verify; all starters must fail.
 3. Run any lab starter code once to make sure it parses, and run your private lab solution to

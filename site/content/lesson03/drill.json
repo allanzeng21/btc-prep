@@ -1,0 +1,68 @@
+{
+  "lesson": 3,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l03-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Three fair coins: probability of at least one head?",
+      "answer": 0.875,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "7/8"
+    },
+    {
+      "id": "l03-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair dice: probability at least one shows a 6?",
+      "answer": 0.306,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "11/36"
+    },
+    {
+      "id": "l03-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the New York Stock Exchange founded?",
+      "truth": 1792,
+      "note": "Buttonwood Agreement, 1792"
+    },
+    {
+      "id": "l03-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How far is the Moon from Earth, in kilometers (average)?",
+      "truth": 384400,
+      "unit": "km",
+      "note": "about 384,400 km"
+    },
+    {
+      "id": "l03-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How long is the main span of the Golden Gate Bridge, in meters?",
+      "truth": 1280,
+      "unit": "m",
+      "note": "1,280 m"
+    }
+  ]
+}

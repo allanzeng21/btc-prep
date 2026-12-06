@@ -1,0 +1,62 @@
+{
+  "lesson": 34,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l34-p1a",
+      "label": "Problem 1a",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "10 black & 10 white socks: how many to guarantee a matching pair?",
+      "answer": 3,
+      "tol": 0.01,
+      "note": "3 socks"
+    },
+    {
+      "id": "l34-p1b",
+      "label": "Problem 1b",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "How many to guarantee a black pair?",
+      "answer": 12,
+      "tol": 0.01,
+      "note": "10 white + 2 black = 12"
+    },
+    {
+      "id": "l34-p2",
+      "label": "Problem 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Die rolls until all 6 faces appear, given 5 already seen: expected extra rolls?",
+      "answer": 6,
+      "tol": 0.05,
+      "note": "1 / (1/6) = 6"
+    },
+    {
+      "id": "l34-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is the surface temperature of the Sun, in degrees Celsius?",
+      "truth": 5500,
+      "unit": "°C",
+      "note": "photosphere, about 5,500 °C"
+    },
+    {
+      "id": "l34-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the first permanent transatlantic telegraph cable laid?",
+      "truth": 1866,
+      "note": "1866"
+    }
+  ]
+}

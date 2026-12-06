@@ -1,0 +1,102 @@
+{
+  "lesson": 20,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l20-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "9/16 as a decimal?",
+      "answer": 0.5625,
+      "tol": 0.001,
+      "note": "0.5625"
+    },
+    {
+      "id": "l20-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "11/12 as a decimal (3 places)?",
+      "answer": 0.917,
+      "tol": 0.002,
+      "note": "0.9167"
+    },
+    {
+      "id": "l20-m2a",
+      "label": "Mental math 2a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√8 (3 places)?",
+      "answer": 2.828,
+      "tol": 0.005,
+      "note": "2√2"
+    },
+    {
+      "id": "l20-m2b",
+      "label": "Mental math 2b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√0.5 (3 places)?",
+      "answer": 0.707,
+      "tol": 0.005,
+      "note": "1/√2"
+    },
+    {
+      "id": "l20-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "Stock at 64 falls 5% two days running. Where is it?",
+      "answer": 57.76,
+      "tol": 0.05,
+      "note": "64 × 0.95²"
+    },
+    {
+      "id": "l20-p1",
+      "label": "EV 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Roll a die with option to reroll once: value of the game?",
+      "answer": 4.25,
+      "tol": 0.02,
+      "note": "0.5 × 5 + 0.5 × 3.5"
+    },
+    {
+      "id": "l20-p2",
+      "label": "EV 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Three dice rolled: expected value of the largest?",
+      "answer": 4.96,
+      "tol": 0.02,
+      "note": "1071/216"
+    },
+    {
+      "id": "l20-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many meters long is an Olympic swimming pool?",
+      "truth": 50,
+      "unit": "m",
+      "note": "50 m"
+    },
+    {
+      "id": "l20-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did Amazon hold its IPO?",
+      "truth": 1997,
+      "note": "May 15, 1997"
+    }
+  ]
+}

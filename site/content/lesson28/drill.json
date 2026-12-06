@@ -1,0 +1,73 @@
+{
+  "lesson": 28,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l28-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1.1 × 0.9 = ?",
+      "answer": 0.99,
+      "tol": 0.005,
+      "note": "0.99"
+    },
+    {
+      "id": "l28-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.55 × 0.0953 + 0.45 × (−0.1054) = ?",
+      "answer": 0.005,
+      "tol": 0.0005,
+      "note": "0.0524 − 0.0474 = 0.0050"
+    },
+    {
+      "id": "l28-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "2 × 0.55 − 1 = ?",
+      "answer": 0.1,
+      "tol": 0.005,
+      "note": "0.10"
+    },
+    {
+      "id": "l28-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Fair coin, +$3 heads / −$1 tails: Kelly fraction f*?",
+      "answer": 0.333,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "1/3 (so 25% is under Kelly)"
+    },
+    {
+      "id": "l28-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did John Kelly publish his paper on the Kelly criterion?",
+      "truth": 1956,
+      "note": "Bell System Technical Journal, 1956"
+    },
+    {
+      "id": "l28-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many minutes does sunlight take to reach Earth?",
+      "truth": 8.3,
+      "unit": "minutes",
+      "note": "about 8 minutes 20 seconds"
+    }
+  ]
+}

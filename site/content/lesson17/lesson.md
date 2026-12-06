@@ -31,6 +31,13 @@ Phase 3 drills: fraction and root arithmetic, expected value, and a card-market 
 
 **Hidden-card market (2 min, needs a friend; otherwise answer on paper).** *How to play:* your friend draws a card from ten cards numbered 1–10 and looks at it. You quote a two-sided market on its value; they may buy at your ask or sell at your bid, 1 unit, or pass. Then reveal and settle: if they bought at A, they pay you A and you pay them the card value. Play 5 rounds and track your P&L. What market do you quote in round 1, and how should their trades change your quote?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many feet are in one mile?
+2. In what year was the Chicago Mercantile Exchange founded (as the Butter and Egg Board)?
+
+:::drill
+
 ## Concept
 
 ### 1. The ndarray
@@ -257,6 +264,11 @@ git push
 **Hidden-card market**
 
 Round 1 fair value is 5.5 (the average of 1–10), so quote something like **4.5 @ 6.5**. Your friend **knows** the card, so a trade is information: if they buy at your ask, the card is probably high. You can't requote within a round here, but over 5 rounds expect to lose against a perfectly informed friend unless your width covers it. That's the adverse selection from Lesson 11. Widen it, or don't trade.
+
+**Confidence intervals**
+
+1. **5,280 feet** (5,280 ft).
+2. **1898** (1898; renamed CME in 1919).
 :::
 
 :::reveal Check-yourself answers

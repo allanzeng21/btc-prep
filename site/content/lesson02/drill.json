@@ -1,0 +1,67 @@
+{
+  "lesson": 2,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l02-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "One fair die: probability of a 1 or a 6?",
+      "answer": 0.333,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "2/6 = 1/3"
+    },
+    {
+      "id": "l02-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two fair dice: probability both show an even number?",
+      "answer": 0.25,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "9/36 = 1/4"
+    },
+    {
+      "id": "l02-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many member countries does the United Nations have?",
+      "truth": 193,
+      "note": "193 member states"
+    },
+    {
+      "id": "l02-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the S&P 500 index launched in its 500-stock form?",
+      "truth": 1957,
+      "note": "1957"
+    },
+    {
+      "id": "l02-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How much does a US quarter (25¢ coin) weigh, in grams?",
+      "truth": 5.67,
+      "unit": "g",
+      "note": "5.67 g"
+    }
+  ]
+}

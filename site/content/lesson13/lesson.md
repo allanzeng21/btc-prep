@@ -28,6 +28,13 @@
 
 1. Quote a market on the **maximum** of 3 dice. (*Hint:* P(max ≤ k) = (k/6)³.)
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many seconds are in one day?
+2. In what year was the Black-Scholes options pricing paper published?
+
+:::drill
+
 ## Concept
 
 ### 1. Trees, briefly
@@ -248,6 +255,11 @@ git push
 **Make a market**
 
 1. P(max = k) = (k³ − (k−1)³) / 216: 1, 7, 19, 37, 61, 91 out of 216 for k = 1..6. The expected max = (1 + 14 + 57 + 148 + 305 + 546) / 216 = 1071 / 216 ≈ **4.96**. A market like **4.5 @ 5.5** is reasonable: the max is usually 5 or 6.
+
+**Confidence intervals**
+
+1. **86,400 seconds** (24 × 60 × 60).
+2. **1973** (Fischer Black and Myron Scholes, 1973).
 :::
 
 :::reveal Check-yourself answers

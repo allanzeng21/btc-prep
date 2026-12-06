@@ -1,0 +1,102 @@
+{
+  "lesson": 17,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l17-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "3/16 as a decimal?",
+      "answer": 0.1875,
+      "tol": 0.0005,
+      "note": "3 × 0.0625"
+    },
+    {
+      "id": "l17-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "1/7 as a decimal (3 places)?",
+      "answer": 0.143,
+      "tol": 0.001,
+      "note": "0.142857…"
+    },
+    {
+      "id": "l17-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√50 to 2 decimals?",
+      "answer": 7.07,
+      "tol": 0.02,
+      "note": "7.0711"
+    },
+    {
+      "id": "l17-m3a",
+      "label": "Mental math 3a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "84 × 0.95 = ?",
+      "answer": 79.8,
+      "tol": 0.05,
+      "note": "84 − 4.2"
+    },
+    {
+      "id": "l17-m3b",
+      "label": "Mental math 3b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "84 × 1.05 = ?",
+      "answer": 88.2,
+      "tol": 0.05,
+      "note": "84 + 4.2"
+    },
+    {
+      "id": "l17-p1",
+      "label": "EV 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Expected number of die rolls to get a 6?",
+      "answer": 6,
+      "tol": 0.05,
+      "note": "1 / (1/6)"
+    },
+    {
+      "id": "l17-p2",
+      "label": "EV 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Roll a die 6 times: expected number of distinct faces?",
+      "answer": 3.99,
+      "tol": 0.02,
+      "note": "6 × (1 − (5/6)⁶)"
+    },
+    {
+      "id": "l17-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many feet are in one mile?",
+      "truth": 5280,
+      "unit": "feet",
+      "note": "5,280 ft"
+    },
+    {
+      "id": "l17-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was the Chicago Mercantile Exchange founded (as the Butter and Egg Board)?",
+      "truth": 1898,
+      "note": "1898; renamed CME in 1919"
+    }
+  ]
+}

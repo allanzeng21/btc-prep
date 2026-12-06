@@ -27,6 +27,8 @@
 2. How far is the Moon from Earth, in kilometers (average)?
 3. How long is the main span of the Golden Gate Bridge, in meters?
 
+:::drill
+
 ## Concept
 
 ### 1. Defining and calling a function

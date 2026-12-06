@@ -1,0 +1,114 @@
+{
+  "lesson": 24,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l24-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "5/7 to 3 places?",
+      "answer": 0.714,
+      "tol": 0.002,
+      "note": "0.7143"
+    },
+    {
+      "id": "l24-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "2/9 to 3 places?",
+      "answer": 0.222,
+      "tol": 0.002,
+      "note": "0.222…"
+    },
+    {
+      "id": "l24-m2a",
+      "label": "Mental math 2a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√(0.0144) = ?",
+      "answer": 0.12,
+      "tol": 0.002,
+      "note": "0.12"
+    },
+    {
+      "id": "l24-m2b",
+      "label": "Mental math 2b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√1.69 = ?",
+      "answer": 1.3,
+      "tol": 0.005,
+      "note": "1.3"
+    },
+    {
+      "id": "l24-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "2,500 × 1.05² = ?",
+      "answer": 2756.25,
+      "tol": 0.5,
+      "note": "2,500 × 1.1025"
+    },
+    {
+      "id": "l24-p1a",
+      "label": "EV 1a",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "±10% per day on $100 for 2 days: expected price change?",
+      "answer": 0,
+      "tol": 0.01,
+      "unit": "$",
+      "note": "expected price $100, change $0"
+    },
+    {
+      "id": "l24-p1b",
+      "label": "EV 1b",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "±10% per day on $100 for 2 days: most likely ending price?",
+      "answer": 99,
+      "tol": 0.05,
+      "unit": "$",
+      "note": "100 × 1.1 × 0.9 = $99"
+    },
+    {
+      "id": "l24-p2",
+      "label": "EV 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Draw cards until a red card: expected cards drawn (including the red)?",
+      "answer": 1.96,
+      "tol": 0.02,
+      "note": "1 + 26/27"
+    },
+    {
+      "id": "l24-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many letters are in the Greek alphabet?",
+      "truth": 24,
+      "unit": "letters",
+      "note": "Alpha to Omega"
+    },
+    {
+      "id": "l24-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the dot-com NASDAQ bubble peak?",
+      "truth": 2000,
+      "note": "March 10, 2000"
+    }
+  ]
+}

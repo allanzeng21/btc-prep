@@ -28,6 +28,13 @@
 
 1. You quote the sum of 3 dice at 9.5 @ 11.5, for up to 10 contracts. Someone buys 10 at your ask. What is your expected profit, and what is the most you could lose?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many keys are on a standard full-size piano?
+2. In what year was the Federal Reserve System created?
+
+:::drill
+
 ## Concept
 
 ### 1. Merge sort: divide, sort, merge
@@ -262,6 +269,11 @@ git push
 **Make a market**
 
 1. You sold 10 at 11.5 and fair value is 10.5: expected profit 10 × 1 = **$10**. The worst case is a sum of 18: 10 × (18 − 11.5) = **−$65**. A positive edge doesn't stop a single game going badly. That's why size matters, and it comes back in Phase 4.
+
+**Confidence intervals**
+
+1. **88 keys** (52 white and 36 black keys).
+2. **1913** (Federal Reserve Act, December 1913).
 :::
 
 :::reveal Check-yourself answers

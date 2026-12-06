@@ -32,6 +32,13 @@ Phase 2 drills are harder: bigger numbers, conditional probability and quoting m
 
 1. Quote a two-sided market on the **sum of 3 dice** and justify the width in one sentence.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. In what year was the NASDAQ stock exchange founded?
+2. How many countries are in Africa?
+
+:::drill
+
 ## Concept
 
 ### 1. Count the steps, not the seconds
@@ -243,6 +250,11 @@ git push
 **Make a market**
 
 1. Fair value is 3 × 3.5 = **10.5**. A reasonable market is **9.5 @ 11.5** (bid 9.5, ask 11.5): the sum varies with a standard deviation of about 3, but the fair value is known exactly, so a width of 1–2 around 10.5 is enough when nobody has inside information. If the other side might have seen a die, widen it.
+
+**Confidence intervals**
+
+1. **1971** (February 8, 1971).
+2. **54** (UN-recognized sovereign states).
 :::
 
 :::reveal Check-yourself answers

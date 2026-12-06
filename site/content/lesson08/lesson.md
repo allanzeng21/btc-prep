@@ -27,6 +27,8 @@
 2. How many US states border Canada?
 3. How deep is the deepest point of the ocean (the Challenger Deep), in meters?
 
+:::drill
+
 ## Concept
 
 ### 1. A class is a blueprint

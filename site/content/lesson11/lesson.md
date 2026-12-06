@@ -30,6 +30,13 @@
 
 1. Quote a market on the sum of 3 dice. Then: your friend has peeked at **one** of the dice and is eager to buy. How do you change your quote, and why?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. In what year did the Wall Street Crash of Black Tuesday happen?
+2. What is the boiling point of water at sea level, in degrees Fahrenheit?
+
+:::drill
+
 ## Concept
 
 ### 1. A list is an array of slots
@@ -243,6 +250,11 @@ git push
 **Make a market**
 
 1. Start at 10.5 with a width of 1–2 (for example 9.5 @ 11.5). If someone who saw a die is eager to buy, they probably saw a high number, so **raise your quote and widen it**. One die moves the expected sum by up to ±2.5 (a 6 makes it 6 + 7 = 13), so something like 11 @ 14 protects you. This is **adverse selection**: the people keenest to trade with you often know something.
+
+**Confidence intervals**
+
+1. **1929** (October 29, 1929).
+2. **212 °F** (212 °F (100 °C)).
 :::
 
 :::reveal Check-yourself answers

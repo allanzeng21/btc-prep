@@ -1,0 +1,93 @@
+{
+  "lesson": 30,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l30-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√0.25 = ?",
+      "answer": 0.5,
+      "tol": 0.005,
+      "note": "0.5"
+    },
+    {
+      "id": "l30-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√(1/12) = ?",
+      "answer": 0.289,
+      "tol": 0.005,
+      "note": "0.2887"
+    },
+    {
+      "id": "l30-m1c",
+      "label": "Mental math 1c",
+      "group": "math",
+      "kind": "value",
+      "prompt": "√(3/12) = ?",
+      "answer": 0.5,
+      "tol": 0.005,
+      "note": "√0.25 = 0.5"
+    },
+    {
+      "id": "l30-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.4 × 0.2 × 0.5 × 100 = ?",
+      "answer": 4,
+      "tol": 0.05,
+      "note": "4"
+    },
+    {
+      "id": "l30-m3",
+      "label": "Mental math 3",
+      "group": "math",
+      "kind": "value",
+      "prompt": "30% annual vol as daily vol (÷ √252 ≈ 15.9)?",
+      "answer": 1.9,
+      "format": "percent",
+      "tol": 0.1,
+      "note": "30 / 15.9 ≈ 1.9%"
+    },
+    {
+      "id": "l30-p1",
+      "label": "Green Book",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Stock at 100 moves ±10%, r = 0: price of 100-strike call?",
+      "answer": 5,
+      "tol": 0.05,
+      "note": "0.5 shares − $45 cash = 5"
+    },
+    {
+      "id": "l30-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many countries use the euro as their official currency?",
+      "truth": 20,
+      "unit": "countries",
+      "note": "Eurozone members"
+    },
+    {
+      "id": "l30-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the CBOE launch the VIX volatility index?",
+      "truth": 1993,
+      "note": "1993"
+    }
+  ]
+}

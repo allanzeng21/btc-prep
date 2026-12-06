@@ -29,6 +29,13 @@ From now on the drill is a **timed mixed set under distraction**: put on music o
 
 **Market-making round (2 min).** A friend thinks of a number of coins in a jar (say they've counted 230). You quote a two-sided market for the count, size 1. They trade only if your quote is wrong by their count. Record the trade and its P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many miles long is the Amazon River?
+2. In what year did the NYSE finish switching stock prices from fractions to decimals?
+
+:::drill
+
 ## Concept
 
 ### 1. Orders and the book
@@ -231,6 +238,11 @@ P(max ≤ 4) − P(max ≤ 3) = (4/6)² − (3/6)² = 16/36 − 9/36 = **7/36 �
 **Market-making round**
 
 With a count of 230: if you quoted 200 @ 240 you weren't wrong, and no trade happened. If you quoted 180 @ 220, they buy at 220 and you lose 10. Center your quote on your best estimate and set the width from how unsure you are.
+
+**Confidence intervals**
+
+1. **4,000 miles** (about 4,000 miles (6,400 km)).
+2. **2001** (April 9, 2001).
 :::
 
 :::reveal Check-yourself answers

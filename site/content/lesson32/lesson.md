@@ -35,6 +35,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Warm up: one round of the 3-dice game from Lesson 26 with your session partners.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many miles long is the Panama Canal?
+2. In what year did the UK's 'Big Bang' deregulate the London Stock Exchange?
+
+:::drill
+
 ## Concept
 
 ### Session rules
@@ -228,6 +235,11 @@ They buy at 6 when the card is 7–10 (gains 1, 2, 3, 4) and sell at 4 when it's
 **Market-making round**
 
 Compare your quotes to Lesson 26's worked example: about 7.5 @ 13.5 before any rolls, tightening as dice appear.
+
+**Confidence intervals**
+
+1. **51 miles** (about 51 miles (82 km)).
+2. **1986** (October 27, 1986).
 :::
 
 :::reveal Check-yourself answers

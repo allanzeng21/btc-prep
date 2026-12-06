@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Your partner quotes you a market on the sum of 2 dice, as 6 @ 8. What do you do, and how many would you trade if you could trade up to 10?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. In what year did John Kelly publish his paper on the Kelly criterion?
+2. How many minutes does sunlight take to reach Earth?
+
+:::drill
+
 ## Concept
 
 ### 1. Expected value vs utility
@@ -214,6 +221,11 @@ EV per $1 is 0.5 × 3 − 0.5 × 1 = +$1, but betting everything loses it all ha
 **Market-making round**
 
 The sum of 2 dice has fair value 7, so 6 @ 8 is centered and you have no edge: **pass**. If they had quoted 7.5 @ 9, you'd sell at 7.5 (edge 0.5 per unit), and sizing would depend on the variance (σ ≈ 2.4 per unit).
+
+**Confidence intervals**
+
+1. **1956** (Bell System Technical Journal, 1956).
+2. **8.3 minutes** (about 8 minutes 20 seconds).
 :::
 
 :::reveal Check-yourself answers

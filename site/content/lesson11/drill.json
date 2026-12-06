@@ -1,0 +1,74 @@
+{
+  "lesson": 11,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l11-m1",
+      "label": "Mental math 1",
+      "group": "math",
+      "kind": "value",
+      "prompt": "What is 2.5% of 1,840?",
+      "answer": 46,
+      "tol": 0.05,
+      "note": "2.5 × 18.4"
+    },
+    {
+      "id": "l11-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.35 × 0.6 = ?",
+      "answer": 0.21,
+      "tol": 0.005,
+      "note": "35 × 6 with 3 decimals"
+    },
+    {
+      "id": "l11-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice sum to 8: probability one die shows a 3?",
+      "answer": 0.4,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "2/5"
+    },
+    {
+      "id": "l11-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Box A (GG), Box B (GS); drew gold: probability other coin is gold?",
+      "answer": 0.667,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "2/3"
+    },
+    {
+      "id": "l11-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the Wall Street Crash of Black Tuesday happen?",
+      "truth": 1929,
+      "note": "October 29, 1929"
+    },
+    {
+      "id": "l11-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "What is the boiling point of water at sea level, in degrees Fahrenheit?",
+      "truth": 212,
+      "unit": "°F",
+      "note": "212 °F (100 °C)"
+    }
+  ]
+}

@@ -27,6 +27,13 @@ Timed mixed set, with music or a podcast on.
 
 **Market-making round (2 min).** Make a market on the number of minutes until your next lesson's drill starts, in 5-minute ticks. Your partner, who has the schedule in front of them, trades only if you're wrong. Then reverse.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. What is the average diameter of Earth, in kilometers?
+2. In what year was UC Berkeley founded?
+
+:::drill
+
 ## Concept
 
 ### 1. Fair value
@@ -218,6 +225,11 @@ Use the worked example's numbers as a guide: 7.5 @ 13.5 to start, tightening as 
 **Market-making round**
 
 Your partner knows the answer, so any quote that doesn't contain it gets traded against. You make money only if the true value lies inside your quote, and even then only if your partner chooses to trade, which an informed partner won't do. This is why you need a non-informed counterparty to make money: Lesson 27.
+
+**Confidence intervals**
+
+1. **12,742 km** (about 12,742 km).
+2. **1868** (March 23, 1868).
 :::
 
 :::reveal Check-yourself answers

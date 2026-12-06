@@ -1,0 +1,85 @@
+{
+  "lesson": 15,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · larger ranges"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l15-m1a",
+      "label": "Mental math 1a",
+      "group": "math",
+      "kind": "value",
+      "prompt": "0.125 as a fraction?",
+      "answer": 0.125,
+      "tol": 0.0005,
+      "note": "1/8",
+      "placeholder": "e.g. 1/8"
+    },
+    {
+      "id": "l15-m1b",
+      "label": "Mental math 1b",
+      "group": "math",
+      "kind": "value",
+      "prompt": "3/8 as a decimal?",
+      "answer": 0.375,
+      "tol": 0.0005,
+      "note": "0.375"
+    },
+    {
+      "id": "l15-m2",
+      "label": "Mental math 2",
+      "group": "math",
+      "kind": "value",
+      "prompt": "Buy at 40, up 15%, then down 10%. Price now?",
+      "answer": 41.4,
+      "tol": 0.05,
+      "note": "40 × 1.15 × 0.9"
+    },
+    {
+      "id": "l15-p1",
+      "label": "Conditional 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "2% prevalence, 90% sensitivity, 10% false positive; flagged: P(has it)?",
+      "answer": 0.155,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "18/116"
+    },
+    {
+      "id": "l15-p2",
+      "label": "Conditional 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice show different numbers: probability their sum is 7?",
+      "answer": 0.2,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "6/30"
+    },
+    {
+      "id": "l15-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many chemical elements are on the periodic table?",
+      "truth": 118,
+      "unit": "elements",
+      "note": "Hydrogen (1) through Oganesson (118)"
+    },
+    {
+      "id": "l15-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year did the US leave the gold standard (Nixon shock)?",
+      "truth": 1971,
+      "note": "August 15, 1971"
+    }
+  ]
+}

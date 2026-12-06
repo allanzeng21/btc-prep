@@ -1,0 +1,67 @@
+{
+  "lesson": 9,
+  "zetamac": {
+    "fields": [
+      {
+        "key": "zetamac1",
+        "label": "Zetamac · default ranges"
+      },
+      {
+        "key": "zetamac2",
+        "label": "Zetamac · second round"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "l09-p1",
+      "label": "Probability 1",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Six fair coin flips: probability of at least one head?",
+      "answer": 0.984,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "63/64"
+    },
+    {
+      "id": "l09-p2",
+      "label": "Probability 2",
+      "group": "probability",
+      "kind": "value",
+      "prompt": "Two dice: probability the two numbers differ by exactly 1?",
+      "answer": 0.278,
+      "format": "probability",
+      "tol": 0.005,
+      "note": "10/36"
+    },
+    {
+      "id": "l09-c1",
+      "label": "CI 1",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many Python packages are on PyPI, roughly?",
+      "truth": 600000,
+      "note": "over 600,000 projects in mid-2020s"
+    },
+    {
+      "id": "l09-c2",
+      "label": "CI 2",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "In what year was Python first released?",
+      "truth": 1991,
+      "note": "February 1991"
+    },
+    {
+      "id": "l09-c3",
+      "label": "CI 3",
+      "group": "ci",
+      "kind": "interval",
+      "prompt": "How many minutes long is a regular NBA game (excluding overtime)?",
+      "truth": 48,
+      "unit": "minutes",
+      "note": "4 quarters × 12"
+    }
+  ]
+}

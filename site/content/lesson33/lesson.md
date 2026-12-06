@@ -22,6 +22,13 @@ Phase 5 drills: a **Green Book-style set at 3 minutes per problem**, then one ma
 2. (3 min) Two cards are drawn from a deck. What's the probability they're the same suit?
 3. (3 min) Market-making round: a partner rolls 2 dice and tells you **only** the larger one (say 5). Quote the sum, trade, settle, record P&L.
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many voting seats are in the US House of Representatives?
+2. In what year did Renaissance Technologies launch the Medallion Fund?
+
+:::drill
+
 ## Concept
 
 ### 1. Events and callbacks
@@ -273,6 +280,11 @@ git push
 1. First-step analysis as in Lesson 21 (HH and TT are symmetric): **6**.
 2. Whatever the first card, 12 of the remaining 51 match its suit: **12/51 ≈ 0.235**.
 3. Given max = 5, the other die is 1–5. The cases are (5, k) and (k, 5) for k < 5, plus (5, 5): 9 equally likely outcomes. The other die is 1, 2, 3 or 4 with probability 2/9 each and 5 with probability 1/9, so its mean is (2·10 + 5)/9 = 25/9 ≈ 2.78 and the sum's fair value is ≈ **7.78**.
+
+**Confidence intervals**
+
+1. **435 seats**.
+2. **1988**.
 :::
 
 :::reveal Check-yourself answers

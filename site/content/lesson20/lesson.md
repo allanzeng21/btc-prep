@@ -27,6 +27,13 @@
 
 **Hidden-card market (2 min).** 5 rounds with a friend, one card from 1–10. This time **you** look at the card and your friend makes the market. How do you decide whether to buy, sell or pass?
 
+**Confidence intervals (1 min).** Give a 90% range for each.
+
+1. How many meters long is an Olympic swimming pool?
+2. In what year did Amazon hold its IPO?
+
+:::drill
+
 ## Concept
 
 ### 1. groupby: split, apply, combine
@@ -222,6 +229,11 @@ git push
 **Hidden-card market**
 
 Now you're the informed one. Compare the card to their quote: **buy** if the card is above their ask, **sell** if it's below their bid, otherwise pass. Your expected profit per round is large unless their market is very wide, which is exactly why they should quote wide against you.
+
+**Confidence intervals**
+
+1. **50 m**.
+2. **1997** (May 15, 1997).
 :::
 
 :::reveal Check-yourself answers
