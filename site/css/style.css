@@ -903,3 +903,4 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .topnav a, .brand, .mistake-pill { white-space: nowrap; }
 .py-status { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1300px) { .py-status { display: none; } .mistake-pill { font-size: 0; gap: 0.25rem; } .mistake-pill span, .mistake-pill b { font-size: 0.8rem; } }
+[hidden] { display: none !important; }
