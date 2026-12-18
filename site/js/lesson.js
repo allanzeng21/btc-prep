@@ -95,6 +95,12 @@ export function renderMarkdown(text) {
     actions.append(copyButton(() => code.textContent));
     wrap.append(pre, actions);
   });
+  // Asides (after Josh Comeau's courses): recurring paragraph openers become styled callouts.
+  div.querySelectorAll("p > strong:first-child").forEach((strong) => {
+    const t = strong.textContent.trim();
+    const kind = /^Common mistakes/i.test(t) ? "warn" : /^Comes back later/i.test(t) ? "info" : /^Goal:?$/i.test(t) ? "goal" : /^(The trading trick|The pattern you'll use most|Why)/i.test(t) ? "key" : null;
+    if (kind && strong.parentElement.firstChild === strong) strong.parentElement.classList.add("callout", `callout-${kind}`);
+  });
   div.querySelectorAll("a[href^='http']").forEach((a) => {
     a.target = "_blank";
     a.rel = "noopener";
@@ -128,7 +134,7 @@ function revealBlock(label, bodyNodes) {
   return el("div", { class: "reveal" }, btn, body);
 }
 
-function hintGroup(hints) {
+function hintGroup(hints, onShow) {
   const wrap = el("div", { class: "hints" });
   const shown = el("div", { class: "hint-list" });
   let i = 0;
@@ -138,6 +144,7 @@ function hintGroup(hints) {
   btn.addEventListener("click", () => {
     const h = el("div", { class: "hint" }, el("strong", {}, `Hint ${i + 1}`), ...hints[i]);
     shown.append(h);
+    onShow && onShow();
     i += 1;
     if (i >= hints.length) btn.remove();
     else label();
@@ -200,7 +207,9 @@ function labCard(path, body) {
   return el("section", { class: "lab", "data-lab-path": path }, head, ...body);
 }
 
-function problemCard(p, number, section, ctx) {
+// mode.review: a spaced-review attempt. Starts from the starter code, saves nothing, and
+// reports the first Check (and whether a hint was used) through mode.onFirstCheck(ok).
+export function problemCard(p, number, section, ctx = {}, mode = {}) {
   const passed = () => progress.isPassed(p.id);
   const badge = el("span", { class: "badge" });
   const setBadge = () => {
@@ -209,10 +218,11 @@ function problemCard(p, number, section, ctx) {
   };
   setBadge();
   const prefix = section === "bonus" ? "B" : "P";
+  const heading = mode.label || `${prefix}${number} · ${p.title}`;
   const card = el(
     "article",
-    { class: "problem", id: p.id },
-    el("header", {}, el("h3", {}, `${prefix}${number} · ${p.title}`), badge),
+    { class: "problem" + (mode.review ? " review-card" : ""), id: mode.review ? `review-${p.id}` : p.id },
+    el("header", {}, el("h3", {}, heading), mode.review ? null : badge),
     renderMarkdown(p.spec),
   );
   if (p.packages && p.packages.length) card.append(el("p", { class: "note" }, `Uses: ${p.packages.join(", ")} (loads on first run)`));
@@ -227,7 +237,9 @@ function problemCard(p, number, section, ctx) {
   const resetBtn = el("button", { type: "button", class: "btn ghost" }, "Reset");
   const bar = el("div", { class: "bar" }, runBtn, checkBtn, resetBtn, el("span", { class: "kbd" }, "⌘/Ctrl+Enter runs"));
   card.append(editorHost, bar, output);
-  if (p.hint) card.append(hintGroup([[renderMarkdown(p.hint)]]));
+  let hintUsed = false;
+  let checkedOnce = false;
+  if (p.hint) card.append(hintGroup([[renderMarkdown(p.hint)]], () => (hintUsed = true)));
 
   let editor = null;
   const busy = (on) => [runBtn, checkBtn].forEach((b) => (b.disabled = on));
@@ -251,6 +263,10 @@ function problemCard(p, number, section, ctx) {
     try {
       const r = await checkPython(editor.getValue(), p.tests, opts);
       output.replaceChildren(...renderCheck(r, p));
+      if (!checkedOnce) {
+        checkedOnce = true;
+        mode.onFirstCheck && mode.onFirstCheck(r.passed && !hintUsed);
+      }
       if (r.passed) {
         progress.markPassed(p.id);
         setBadge();
@@ -266,10 +282,12 @@ function problemCard(p, number, section, ctx) {
   resetBtn.addEventListener("click", () => {
     if (confirm("Replace your code with the starter code?")) {
       editor.setValue(p.starter);
-      progress.clearCode(p.id);
+      if (!mode.review) progress.clearCode(p.id);
     }
   });
-  createEditor(editorHost, progress.getCode(p.id) ?? p.starter, (t) => progress.setCode(p.id, t), doRun).then((ed) => (editor = ed));
+  const initial = mode.review ? p.starter : progress.getCode(p.id) ?? p.starter;
+  const onEdit = mode.review ? () => {} : (t) => progress.setCode(p.id, t);
+  createEditor(editorHost, initial, onEdit, doRun).then((ed) => (editor = ed));
   return card;
 }
 
@@ -387,7 +405,100 @@ export async function renderLesson(container, meta, base) {
   });
   updateFooter();
   article.append(el("footer", { class: "lesson-foot" }, status, toggle));
-  container.replaceChildren(article);
+  const rail = sectionRail(article, problems);
+  container.replaceChildren(rail.nav, article);
+  rail.watch();
+  const prevOnPass = ctx.onPass;
+  ctx.onPass = () => {
+    prevOnPass();
+    rail.refresh();
+  };
+  resumeChip(container, nn);
   pySidebar.setContext(extractSidebarContext(article, nn));
   warmUp();
+}
+
+// ---------- section rail: a sticky map of the lesson with scroll-spy ----------
+const RAIL_LABELS = {
+  "Today's plan": "Plan", Drill: "Drill", Concept: "Concept", "Worked example": "Example",
+  "Practice problems": "Practice", Lab: "Lab", "Check yourself": "Check", "Optional bonus": "Bonus", "Answer key": "Answers",
+};
+function sectionRail(article, problems) {
+  const h2s = [...article.querySelectorAll("h2")];
+  const nav = el("nav", { class: "section-rail", "aria-label": "Lesson sections" });
+  const links = [];
+  const practice = problems.filter((p) => (p.section || "practice") === "practice");
+  for (const h of h2s) {
+    const name = h.textContent.trim();
+    h.id = h.id || "s-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const a = el("a", { href: "#", "data-target": h.id }, RAIL_LABELS[name] || name);
+    a.addEventListener("click", (e) => {
+      e.preventDefault(); // keep the hash route; just scroll
+      h.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    if (name === "Practice problems" && practice.length) {
+      a.append(el("span", { class: "rail-count" }));
+      a.dataset.practice = "1";
+    }
+    links.push(a);
+    nav.append(a);
+  }
+  const refresh = () => {
+    const done = practice.filter((p) => progress.isPassed(p.id)).length;
+    const a = links.find((x) => x.dataset.practice);
+    if (a) {
+      a.querySelector(".rail-count").textContent = ` ${done}/${practice.length}`;
+      a.classList.toggle("rail-done", done === practice.length);
+    }
+  };
+  refresh();
+  let raf = 0;
+  const spy = () => {
+    raf = 0;
+    if (!nav.isConnected) return window.removeEventListener("scroll", onScroll);
+    const line = window.innerHeight * 0.3;
+    let cur = h2s[0];
+    for (const h of h2s) if (h.getBoundingClientRect().top < line) cur = h;
+    links.forEach((a) => a.classList.toggle("active", a.dataset.target === cur?.id));
+  };
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(spy);
+  };
+  const watch = () => {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    spy();
+  };
+  return { nav, watch, refresh };
+}
+
+// ---------- resume where you left off ----------
+let scrollTimer = null;
+let scrollKey = null;
+window.addEventListener(
+  "scroll",
+  () => {
+    if (!scrollKey) return;
+    clearTimeout(scrollTimer);
+    const key = scrollKey;
+    scrollTimer = setTimeout(() => {
+      if (scrollKey === key) progress.setScroll(key, window.scrollY);
+    }, 500);
+  },
+  { passive: true },
+);
+window.addEventListener("hashchange", () => (scrollKey = null));
+function resumeChip(container, nn) {
+  const y = progress.getScroll(nn);
+  // Don't record the jump to the top that a fresh render does.
+  setTimeout(() => (scrollKey = nn), 800);
+  if (y < 600) return;
+  const pct = Math.min(99, Math.round((100 * y) / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+  const chip = el("button", { type: "button", class: "resume-chip" }, `↓ Resume where you left off (${pct}%)`);
+  chip.addEventListener("click", () => {
+    window.scrollTo({ top: y, behavior: "smooth" });
+    chip.remove();
+  });
+  container.append(chip);
+  setTimeout(() => chip.classList.add("fade"), 9000);
+  setTimeout(() => chip.remove(), 10000);
 }

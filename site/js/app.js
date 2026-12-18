@@ -1,10 +1,12 @@
-// Router + sidebar. Routes: #/ (overview), #/lesson/NN (or NNa for a supplement), #/drills.
+// Router + sidebar. Routes: #/ (overview), #/lesson/NN (or NNa for a supplement), #/review, #/drills.
 // Anything else opens the overview.
 import { renderLesson } from "./lesson.js";
 import { renderDrills, loadDrillRows } from "./drills.js";
 import { progress } from "./progress.js";
 import { onStatus } from "./runner.js";
 import { pySidebar } from "./py-sidebar.js";
+import { renderReview, dueCount } from "./review.js";
+import { loadCatalog } from "./catalog.js";
 
 const BASE = new URL("../", import.meta.url).href; // site root
 const COMP = Date.UTC(2027, 1, 27); // Traders at Berkeley competition, Feb 27–28, 2027
@@ -105,7 +107,7 @@ function markActive() {
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const route = location.hash === "#/drills" ? "#/drills" : m ? "" : "#/";
+  const route = location.hash === "#/drills" || location.hash === "#/review" ? location.hash : m ? "" : "#/";
   document.querySelectorAll(".topnav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === route));
 }
 
@@ -180,21 +182,25 @@ async function renderHome() {
     for (const l of p.lessons) {
       const cls = "sq" + (l.part ? " supp" : "") + (isDone(l) ? " done" : next && key(l) === key(next) ? " next" : "");
       sqs.append(l.available
-        ? h("a", { class: cls, href: `#/lesson/${key(l)}`, title: `${label(l)}. ${l.title}`, "aria-label": `Lesson ${label(l)}: ${l.title}${isDone(l) ? " (done)" : ""}` }, h("span", { text: shortN(l) }))
+        ? h("a", { class: cls, "data-key": key(l), href: `#/lesson/${key(l)}`, title: `${label(l)}. ${l.title}`, "aria-label": `Lesson ${label(l)}: ${l.title}${isDone(l) ? " (done)" : ""}` }, h("span", { text: shortN(l) }))
         : h("span", { class: cls + " future" }, h("span", { text: shortN(l) })));
     }
     row.append(sqs);
     board.append(row);
   }
 
+  const today = todayStrip();
   const page = h("div", { class: "home" },
     h("header", { class: "home-head", "data-enter": "" },
       h("p", { class: "eyebrow", text: "Traders at Berkeley · trading competition prep" }),
       h("h1", {}, "Python to quant, ", h("span", { class: "dim", text: "one lesson at a time." }))),
+    today.el,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
     board,
   );
   main.replaceChildren(page);
+  today.fill();
+  fillBoardMastery(board);
 
   // Drills tile fills in once the CSV arrives.
   try {
@@ -209,6 +215,87 @@ async function renderHome() {
   } catch {
     drillTile.append(h("span", { class: "sub", text: "Open the drills log" }));
   }
+}
+
+// ---------- today: the daily loop (review → lesson → drills) ----------
+function todayStrip() {
+  const due = h("span", { class: "big", text: "…" });
+  const dueSub = h("span", { class: "sub", text: "problems you've solved, coming back" });
+  const streak = progress.streak();
+  const studiedToday = Boolean(progress.activity()[ymd(new Date())]);
+  const el = h("section", { class: "today", "aria-label": "Today", "data-enter": "" },
+    h("a", { class: "tile tile-review", href: "#/review" },
+      h("span", { class: "label", text: "1 · Review" }), due, dueSub,
+      h("span", { class: "go", text: "Start review →" })),
+    h("div", { class: "tile tile-streak" },
+      h("span", { class: "label", text: "Study streak" }),
+      h("span", { class: "big" }, String(streak), h("small", { text: streak === 1 ? " day" : " days" })),
+      h("span", { class: "sub", text: studiedToday ? "Today counts. Nice." : streak ? "Do anything today to keep it alive" : "Pass one problem to start a streak" })),
+    h("div", { class: "tile tile-heat" },
+      h("span", { class: "label", text: "Last 16 weeks" }), heatmap()),
+  );
+  async function fill() {
+    try {
+      const n = await dueCount(BASE, index);
+      due.textContent = String(n);
+      dueSub.textContent = n ? `due today · about ${Math.max(1, Math.round(n * 1.5))} min` : "nothing due today";
+      el.querySelector(".tile-review").classList.toggle("has-due", n > 0);
+    } catch {
+      due.textContent = "–";
+    }
+  }
+  return { el, fill };
+}
+
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// GitHub-style calendar: columns are weeks (Sun–Sat), the last column is this week.
+function heatmap() {
+  const act = progress.activity();
+  const grid = h("div", { class: "heat", role: "img" });
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - 7 * 15);
+  let days = 0;
+  for (let w = 0; w < 16; w++) {
+    const col = h("div", { class: "heat-col" });
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+      const key = ymd(day);
+      const n = act[key] || 0;
+      if (n) days += 1;
+      const lvl = n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4;
+      col.append(h("i", { class: `l${lvl}` + (day > now ? " future" : ""), title: `${key}: ${n} action${n === 1 ? "" : "s"}` }));
+    }
+    grid.append(col);
+  }
+  grid.setAttribute("aria-label", `Studied on ${days} of the last 112 days`);
+  return grid;
+}
+
+// Each lesson square fills from the bottom as its practice problems are passed (mastery at a glance).
+async function fillBoardMastery(board) {
+  try {
+    const cat = await loadCatalog(BASE, index);
+    for (const row of cat.rows) {
+      const sq = board.querySelector(`[data-key="${row.key}"]`);
+      if (!sq) continue;
+      const practice = row.problems.filter((p) => (p.section || "practice") === "practice");
+      if (!practice.length) continue;
+      const done = practice.filter((p) => progress.isPassed(p.id)).length;
+      sq.style.setProperty("--fill", `${Math.round((100 * done) / practice.length)}%`);
+      sq.title += ` · ${done}/${practice.length} practice passed`;
+    }
+  } catch {}
+}
+
+async function refreshReviewBadge() {
+  const badge = document.getElementById("review-badge");
+  if (!badge || !index) return;
+  try {
+    const n = await dueCount(BASE, index);
+    badge.textContent = n ? String(n) : "";
+    badge.hidden = !n;
+  } catch {}
 }
 
 // ---------- lesson extras ----------
@@ -257,7 +344,10 @@ async function route() {
   markActive();
   const hash = location.hash;
   try {
-    if (hash === "#/drills") {
+    if (hash === "#/review") {
+      document.title = "Review · btc-prep";
+      await renderReview(main, BASE, index);
+    } else if (hash === "#/drills") {
       document.title = "Drills · btc-prep";
       pySidebar.setContext(null);
       await renderDrills(main, BASE);
@@ -333,6 +423,8 @@ async function main_() {
   index = await (await fetch(`${BASE}content/index.json`, { cache: "no-cache" })).json();
   buildNav();
   progress.onChange(refreshProgress);
+  progress.onChange(refreshReviewBadge);
+  refreshReviewBadge();
   setCountdown();
   window.addEventListener("hashchange", route);
   route();

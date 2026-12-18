@@ -51,7 +51,7 @@
   <header class="topbar">
     <button id="menu-btn" type="button" aria-label="Lessons menu" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
     <a class="brand" href="#/" aria-label="btc-prep overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>btc-prep</a>
-    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/drills">Drills</a></nav>
+    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/drills">Drills</a></nav>
     <span id="py-status" class="py-status" data-state="idle"></span>
     <button id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
       <span class="editor-toggle-icon" aria-hidden="true">&lt;/&gt;</span>
@@ -62,11 +62,12 @@
   <div id="scrim"></div>
   <aside id="sidebar" aria-label="Lessons">
     <div class="meter" id="meter">
-      <div class="meter-text"><span>Course progress</span><span id="meter-count">0/40</span></div>
+      <div class="meter-text"><span>Course progress</span><span id="meter-count">0/44</span></div>
       <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
     </div>
     <ol id="lesson-nav"></ol>
     <div class="side-tools">
+      <a href="#/review">Review queue</a>
       <a href="#/drills">Drills log</a>
       <button id="export-btn" type="button" class="btn ghost">Export progress</button>
       <button id="import-btn" type="button" class="btn ghost">Import progress</button>
