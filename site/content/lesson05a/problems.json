@@ -1,0 +1,169 @@
+{
+ "lesson": "5A",
+ "problems": [
+  {
+   "id": "l05a-notional-by-symbol",
+   "title": "Notional by symbol",
+   "section": "practice",
+   "spec": "`trades` is a list of dicts like `{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}`. Write `notional_by_symbol(trades)`: return a dict mapping each symbol to the total `qty * price` across its trades.\n\n```python\ntrades = [{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"MSFT\", \"qty\": 10, \"price\": 400.0}, {\"symbol\": \"AAPL\", \"qty\": 50, \"price\": 192.0}]\nnotional_by_symbol(trades)  # {'AAPL': 28600.0, 'MSFT': 4000.0}\nnotional_by_symbol([])      # {}\n```",
+   "starter": "def notional_by_symbol(trades):\n    ...\n",
+   "hint": "Each `t` in the loop is one dict, so `t[\"qty\"]` reads its quantity. Then it's the Lesson 5 pattern: `totals[sym] = totals.get(sym, 0) + amount`.",
+   "tests": [
+    {
+     "call": "notional_by_symbol([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"MSFT\", \"qty\": 10, \"price\": 400.0}, {\"symbol\": \"AAPL\", \"qty\": 50, \"price\": 192.0}])",
+     "expected": "{'AAPL': 28600.0, 'MSFT': 4000.0}"
+    },
+    {
+     "call": "notional_by_symbol([{\"symbol\": \"F\", \"qty\": 3, \"price\": 12.5}])",
+     "expected": "{'F': 37.5}"
+    },
+    {
+     "call": "notional_by_symbol([])",
+     "expected": "{}"
+    }
+   ]
+  },
+  {
+   "id": "l05a-mark-to-market",
+   "title": "Mark to market with missing prices",
+   "section": "practice",
+   "spec": "`positions` maps symbol → quantity; `marks` maps symbol → latest price. Some symbols may have **no mark**. Write `market_value(positions, marks)`: return the total `qty * mark`, treating a missing mark as 0.0.\n\n```python\nmarket_value({\"AAPL\": 10, \"MSFT\": -2}, {\"AAPL\": 190.0, \"MSFT\": 400.0})  # 1100.0\nmarket_value({\"AAPL\": 10, \"XYZ\": 5}, {\"AAPL\": 190.0})                  # 1900.0\n```",
+   "starter": "def market_value(positions, marks):\n    ...\n",
+   "hint": "Loop with `for sym, qty in positions.items():` and look the price up with `marks.get(sym, 0.0)`, so a missing symbol can't raise `KeyError`.",
+   "tests": [
+    {
+     "call": "market_value({\"AAPL\": 10, \"MSFT\": -2}, {\"AAPL\": 190.0, \"MSFT\": 400.0})",
+     "expected": "1100.0"
+    },
+    {
+     "call": "market_value({\"AAPL\": 10, \"XYZ\": 5}, {\"AAPL\": 190.0})",
+     "expected": "1900.0"
+    },
+    {
+     "call": "market_value({}, {\"AAPL\": 1.0})",
+     "expected": "0.0"
+    }
+   ]
+  },
+  {
+   "id": "l05a-group-by-side",
+   "title": "Group symbols by side",
+   "section": "practice",
+   "spec": "Write `by_side(orders)`, where `orders` is a list of dicts with keys `\"side\"` and `\"symbol\"`. Return a dict of lists: `{\"BUY\": [...], \"SELL\": [...]}`, symbols in the order they appear. **Both keys are always present**, even if a list is empty.\n\n```python\nby_side([{\"side\": \"BUY\", \"symbol\": \"AAPL\"}, {\"side\": \"SELL\", \"symbol\": \"F\"}, {\"side\": \"BUY\", \"symbol\": \"MSFT\"}])\n# {'BUY': ['AAPL', 'MSFT'], 'SELL': ['F']}\nby_side([])  # {'BUY': [], 'SELL': []}\n```",
+   "starter": "def by_side(orders):\n    ...\n",
+   "hint": "Start with `groups = {\"BUY\": [], \"SELL\": []}`. Then `groups[o[\"side\"]]` is a list you can `.append` to directly.",
+   "tests": [
+    {
+     "call": "by_side([{\"side\": \"BUY\", \"symbol\": \"AAPL\"}, {\"side\": \"SELL\", \"symbol\": \"F\"}, {\"side\": \"BUY\", \"symbol\": \"MSFT\"}])",
+     "expected": "{'BUY': ['AAPL', 'MSFT'], 'SELL': ['F']}"
+    },
+    {
+     "call": "by_side([{\"side\": \"SELL\", \"symbol\": \"X\"}])",
+     "expected": "{'BUY': [], 'SELL': ['X']}"
+    },
+    {
+     "call": "by_side([])",
+     "expected": "{'BUY': [], 'SELL': []}"
+    }
+   ]
+  },
+  {
+   "id": "l05a-predict-nested",
+   "title": "Predict, then run: nested lookups",
+   "section": "practice",
+   "hide_expected": true,
+   "spec": "Use this book for every question:\n\n```python\nbook = {\n    \"AAPL\": {\"bid\": 189.40, \"ask\": 189.60, \"trades\": [189.50, 189.55, 189.45]},\n    \"MSFT\": {\"bid\": 409.90, \"ask\": 410.10, \"trades\": []},\n}\n```\n\nPredict each value and write it in place of `...`. Write `'KeyError'` (a string) if the line would crash with a `KeyError`.",
+   "starter": "# 1: book[\"AAPL\"][\"trades\"][-1]\np1 = ...\n\n# 2: len(book[\"MSFT\"][\"trades\"])\np2 = ...\n\n# 3: list(book[\"AAPL\"])\np3 = ...\n\n# 4: book.get(\"TSLA\", {}).get(\"bid\")\np4 = ...\n\n# 5: book[\"MSFT\"][\"last\"]\np5 = ...\n",
+   "tests": [
+    {
+     "name": "1",
+     "call": "p1",
+     "expected": "189.45"
+    },
+    {
+     "name": "2",
+     "call": "p2",
+     "expected": "0"
+    },
+    {
+     "name": "3",
+     "call": "p3",
+     "expected": "['bid', 'ask', 'trades']"
+    },
+    {
+     "name": "4",
+     "call": "p4",
+     "expected": "None"
+    },
+    {
+     "name": "5",
+     "call": "p5",
+     "expected": "'KeyError'"
+    }
+   ]
+  },
+  {
+   "id": "l05a-biggest-position",
+   "title": "Biggest position",
+   "section": "practice",
+   "spec": "`book` maps symbol → `{\"qty\": int, \"price\": float}`. Write `biggest(book)`: return the symbol with the largest **absolute** dollar exposure, `abs(qty * price)`. A big short counts as big. Return `None` for an empty book.\n\n```python\nbiggest({\"AAPL\": {\"qty\": 10, \"price\": 190.0}, \"TSLA\": {\"qty\": -20, \"price\": 250.0}})  # 'TSLA'\nbiggest({})  # None\n```",
+   "starter": "def biggest(book):\n    ...\n",
+   "hint": "Keep `best_sym = None` and `best_size = -1`. In `for sym, pos in book.items():`, compute `abs(pos[\"qty\"] * pos[\"price\"])` and replace the best when it's bigger.",
+   "tests": [
+    {
+     "call": "biggest({\"AAPL\": {\"qty\": 10, \"price\": 190.0}, \"TSLA\": {\"qty\": -20, \"price\": 250.0}})",
+     "expected": "'TSLA'"
+    },
+    {
+     "call": "biggest({\"F\": {\"qty\": 1000, \"price\": 12.0}, \"NVDA\": {\"qty\": 50, \"price\": 140.0}})",
+     "expected": "'F'"
+    },
+    {
+     "call": "biggest({})",
+     "expected": "None",
+     "passes_on_stub": true
+    }
+   ]
+  },
+  {
+   "id": "l05a-invert-sectors",
+   "title": "Invert a dict of lists",
+   "section": "bonus",
+   "spec": "`sectors` maps a sector name → a list of symbols. Write `sector_of(sectors)`: return the reverse, a dict mapping each symbol → its sector.\n\n```python\nsector_of({\"Tech\": [\"AAPL\", \"MSFT\"], \"Autos\": [\"F\"]})\n# {'AAPL': 'Tech', 'MSFT': 'Tech', 'F': 'Autos'}\n```",
+   "starter": "def sector_of(sectors):\n    ...\n",
+   "hint": "Two loops, one inside the other: the outer one over `sectors.items()`, the inner one over that sector's list.",
+   "tests": [
+    {
+     "call": "sector_of({\"Tech\": [\"AAPL\", \"MSFT\"], \"Autos\": [\"F\"]})",
+     "expected": "{'AAPL': 'Tech', 'MSFT': 'Tech', 'F': 'Autos'}"
+    },
+    {
+     "call": "sector_of({\"Empty\": []})",
+     "expected": "{}"
+    }
+   ]
+  },
+  {
+   "id": "l05a-net-positions",
+   "title": "Net positions from fills",
+   "section": "bonus",
+   "spec": "Each fill is a dict with `\"side\"` (`\"BUY\"` or `\"SELL\"`), `\"symbol\"` and `\"qty\"`. Write `net_positions(fills)`: return symbol → net quantity (buys add, sells subtract), **leaving out** any symbol that nets to 0.\n\n```python\nnet_positions([\n    {\"side\": \"BUY\", \"symbol\": \"AAPL\", \"qty\": 100},\n    {\"side\": \"SELL\", \"symbol\": \"AAPL\", \"qty\": 40},\n    {\"side\": \"BUY\", \"symbol\": \"F\", \"qty\": 10},\n    {\"side\": \"SELL\", \"symbol\": \"F\", \"qty\": 10},\n])\n# {'AAPL': 60}\n```",
+   "starter": "def net_positions(fills):\n    ...\n",
+   "hint": "Build the full totals first, then build a second dict that copies over only the non-zero entries.",
+   "tests": [
+    {
+     "call": "net_positions([{\"side\": \"BUY\", \"symbol\": \"AAPL\", \"qty\": 100}, {\"side\": \"SELL\", \"symbol\": \"AAPL\", \"qty\": 40}, {\"side\": \"BUY\", \"symbol\": \"F\", \"qty\": 10}, {\"side\": \"SELL\", \"symbol\": \"F\", \"qty\": 10}])",
+     "expected": "{'AAPL': 60}"
+    },
+    {
+     "call": "net_positions([{\"side\": \"SELL\", \"symbol\": \"TSLA\", \"qty\": 5}])",
+     "expected": "{'TSLA': -5}"
+    },
+    {
+     "call": "net_positions([])",
+     "expected": "{}"
+    }
+   ]
+  }
+ ]
+}

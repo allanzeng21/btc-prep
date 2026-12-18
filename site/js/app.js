@@ -1,4 +1,4 @@
-// Router + sidebar. Routes: #/ (overview), #/lesson/NN, #/drills.
+// Router + sidebar. Routes: #/ (overview), #/lesson/NN (or NNa for a supplement), #/drills.
 // Anything else opens the overview.
 import { renderLesson } from "./lesson.js";
 import { renderDrills, loadDrillRows } from "./drills.js";
@@ -19,8 +19,12 @@ onStatus((state, text) => {
 });
 
 const pad = (n) => String(n).padStart(2, "0");
+// key: folder/progress id ("04", "04a"). label: what the learner sees ("4", "4A").
+const key = (l) => pad(l.n) + (l.part || "");
+const label = (l) => `${l.n}${(l.part || "").toUpperCase()}`;
+const shortN = (l) => pad(l.n) + (l.part || "").toUpperCase();
 const available = () => index.lessons.filter((l) => l.available);
-const isDone = (l) => progress.isCompleted(pad(l.n));
+const isDone = (l) => progress.isCompleted(key(l));
 const nextLesson = () => available().find((l) => !isDone(l)) || null;
 
 function h(tag, attrs = {}, ...kids) {
@@ -62,11 +66,11 @@ function buildNav() {
         h("span", { class: "phase-count", "data-phase": p.name })),
     );
     for (const l of p.lessons) {
-      const li = h("li");
-      const kids = [h("span", { class: "n", text: pad(l.n) }), h("span", { class: "t", text: l.title })];
+      const li = h("li", l.part ? { class: "supp" } : {});
+      const kids = [h("span", { class: "n", text: shortN(l) }), h("span", { class: "t", text: l.title })];
       if (l.available) {
-        const a = h("a", { href: `#/lesson/${pad(l.n)}` }, ...kids);
-        a.dataset.n = pad(l.n);
+        const a = h("a", { href: `#/lesson/${key(l)}` }, ...kids);
+        a.dataset.n = key(l);
         li.append(a);
       } else li.append(h("span", { class: "future" }, ...kids));
       nav.append(li);
@@ -94,9 +98,9 @@ function setCountdown() {
 }
 
 function markActive() {
-  const m = location.hash.match(/^#\/lesson\/(\d+)/);
+  const m = location.hash.match(/^#\/lesson\/(\d+)([a-z]?)/);
   nav.querySelectorAll("a").forEach((a) => {
-    const on = Boolean(m) && a.dataset.n === pad(Number(m[1]));
+    const on = Boolean(m) && a.dataset.n === pad(Number(m[1])) + m[2];
     a.classList.toggle("active", on);
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -131,9 +135,9 @@ async function renderHome() {
   const pace = remaining ? (remaining / weeks).toFixed(1) : "0";
 
   const nextCard = next
-    ? h("a", { class: "tile tile-next", href: `#/lesson/${pad(next.n)}` },
+    ? h("a", { class: "tile tile-next", href: `#/lesson/${key(next)}` },
         h("span", { class: "label", text: "Up next" }),
-        h("span", { class: "next-n", text: `Lesson ${pad(next.n)}` }),
+        h("span", { class: "next-n", text: `Lesson ${shortN(next)}` }),
         h("span", { class: "next-t", text: next.title }),
         h("span", { class: "next-p", text: phaseLabel(next.phase) }),
         h("span", { class: "btn primary next-go", text: done ? "Continue lesson →" : "Start lesson →" }))
@@ -160,7 +164,7 @@ async function renderHome() {
 
   const board = h("section", { class: "board", "aria-labelledby": "board-h" },
     h("div", { class: "board-head" },
-      h("h2", { id: "board-h", text: "All 40 lessons" }),
+      h("h2", { id: "board-h", text: `All ${index.lessons.length} lessons` }),
       h("span", { class: "legend" },
         h("i", { class: "sq done" }), "done ", h("i", { class: "sq next" }), "next ", h("i", { class: "sq" }), "to do")),
   );
@@ -174,10 +178,10 @@ async function renderHome() {
     );
     const sqs = h("div", { class: "squares" });
     for (const l of p.lessons) {
-      const cls = "sq" + (isDone(l) ? " done" : next && l.n === next.n ? " next" : "");
+      const cls = "sq" + (l.part ? " supp" : "") + (isDone(l) ? " done" : next && key(l) === key(next) ? " next" : "");
       sqs.append(l.available
-        ? h("a", { class: cls, href: `#/lesson/${pad(l.n)}`, title: `${l.n}. ${l.title}`, "aria-label": `Lesson ${l.n}: ${l.title}${isDone(l) ? " (done)" : ""}` }, h("span", { text: pad(l.n) }))
-        : h("span", { class: cls + " future" }, h("span", { text: pad(l.n) })));
+        ? h("a", { class: cls, href: `#/lesson/${key(l)}`, title: `${label(l)}. ${l.title}`, "aria-label": `Lesson ${label(l)}: ${l.title}${isDone(l) ? " (done)" : ""}` }, h("span", { text: shortN(l) }))
+        : h("span", { class: cls + " future" }, h("span", { text: shortN(l) })));
     }
     row.append(sqs);
     board.append(row);
@@ -208,13 +212,13 @@ async function renderHome() {
 }
 
 // ---------- lesson extras ----------
-function lessonPager(n) {
+function lessonPager(meta) {
   const avail = available();
-  const i = avail.findIndex((l) => l.n === n);
+  const i = avail.findIndex((l) => key(l) === key(meta));
   const link = (l, dir) =>
-    h("a", { class: `pager-${dir}`, href: `#/lesson/${pad(l.n)}` },
+    h("a", { class: `pager-${dir}`, href: `#/lesson/${key(l)}` },
       h("span", { text: dir === "prev" ? "← Previous" : "Next →" }),
-      h("strong", { text: `${l.n}. ${l.title}` }));
+      h("strong", { text: `${label(l)}. ${l.title}` }));
   const p = h("nav", { class: "pager", "aria-label": "Lesson navigation" });
   if (i > 0) p.append(link(avail[i - 1], "prev"));
   if (i >= 0 && i < avail.length - 1) p.append(link(avail[i + 1], "next"));
@@ -237,12 +241,12 @@ function lessonHeader(meta, article) {
     if (!Number.isNaN(v)) minutes += v;
   });
   const probs = article.querySelectorAll(".problem").length;
-  const chips = [phaseLabel(meta.phase), `Lesson ${pad(meta.n)} of ${available().length}`];
+  const chips = [phaseLabel(meta.phase), meta.part ? `Supplement ${label(meta)}` : `Lesson ${pad(meta.n)} of 40`];
   if (minutes) chips.push(`${minutes} min`);
   if (probs) chips.push(`${probs} problems`);
   h1.before(h("p", { class: "eyebrow lesson-eyebrow" }, ...chips.map((c) => h("span", { text: c }))));
   // Drop the "Lesson N · " prefix from the visible title; the eyebrow carries it.
-  const m = h1.textContent.match(/^Lesson \d+\s*·\s*(.+)$/);
+  const m = h1.textContent.match(/^Lesson \d+[A-Z]?\s*·\s*(.+)$/);
   if (m) h1.textContent = m[1];
 }
 
@@ -258,21 +262,21 @@ async function route() {
       pySidebar.setContext(null);
       await renderDrills(main, BASE);
     } else {
-      const m = hash.match(/^#\/lesson\/(\d+)$/);
-      const meta = m && index.lessons.find((l) => l.n === Number(m[1]) && l.available);
+      const m = hash.match(/^#\/lesson\/(\d+[a-z]?)$/);
+      const meta = m && index.lessons.find((l) => key(l) === pad(m[1].replace(/[a-z]$/, "")) + m[1].replace(/^\d+/, "") && l.available);
       if (!meta) {
         if (hash !== "#/" && hash !== "") return location.replace("#/");
         document.title = "btc-prep · Python to quant";
         pySidebar.setContext(null);
         await renderHome();
       } else {
-        document.title = `${meta.n}. ${meta.title} · btc-prep`;
+        document.title = `${label(meta)}. ${meta.title} · btc-prep`;
         main.replaceChildren(h("p", { class: "muted loading", text: "Loading lesson…" }));
-        await renderLesson(main, meta, BASE);
+        await renderLesson(main, { ...meta, key: key(meta), label: label(meta) }, BASE);
         const article = main.querySelector("article.lesson");
         if (article) {
           lessonHeader(meta, article);
-          article.append(lessonPager(meta.n));
+          article.append(lessonPager(meta));
         }
       }
     }

@@ -15,7 +15,7 @@ It must print `0 error(s)`. Fix every `ERROR` line before committing.
 ```
 site/content/
   index.json                 all 40 lessons; which ones are available
-  lessonNN/                  NN is two digits: lesson01 … lesson40
+  lessonNN/                  NN is two digits: lesson01 … lesson40 (supplements: lesson04a)
     lesson.md                everything except the practice/bonus problems
     problems.json            the in-browser problems (specs, starter code, tests)
     drill.json               interactive drill questions, answers, and Zetamac fields
@@ -32,7 +32,13 @@ site/content/
 }
 ```
 
-- `lessons` lists exactly n = 1 … 40, in order. Every entry has exactly these four keys.
+- The **core** lessons are n = 1 … 40, in order. Every entry has exactly these four keys, plus
+  `part` for a supplement.
+- A **supplement** is an extra lesson that sits between two core lessons without renumbering
+  anything: `{"n": 4, "part": "a", ...}` comes right after lesson 4 (and before `4b`, if any).
+  Its folder is `lesson04a/`, its URL `#/lesson/04a`, its title line `# Lesson 4A · Title`,
+  its JSON `"lesson"` is the string `"4A"`, its problem and drill ids start `l04a-`, and its
+  lab path is `lessons/lesson04a/<file>.py`. Everything else follows the core rules.
 - `title` is the lesson title without the number. It must match line 1 of `lesson.md`.
 - `phase` is a section label; the sidebar starts a new group whenever it changes.
 - `available: true` makes the lesson a link and requires `lessonNN/` to exist and validate.

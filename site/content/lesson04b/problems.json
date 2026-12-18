@@ -1,0 +1,179 @@
+{
+ "lesson": "4B",
+ "problems": [
+  {
+   "id": "l04b-name-the-error",
+   "title": "Name that error",
+   "section": "practice",
+   "hide_expected": true,
+   "spec": "Each snippet crashes. Write the **name of the error** it raises, as a string, e.g. `'KeyError'`. Predict first; only run a snippet in the scratchpad if you're stuck.",
+   "starter": "# 1\n#   prices = [101, 102, 103]\n#   prices[3]\np1 = ...\n\n# 2\n#   label = \"AAPL\" + 5\np2 = ...\n\n# 3\n#   qty = int(\"12.5\")\np3 = ...\n\n# 4\n#   total = 10\n#   print(totl)\np4 = ...\n\n# 5\n#   fills = [1, 2].append(3)\n#   fills.append(4)\np5 = ...\n",
+   "tests": [
+    {
+     "name": "1",
+     "call": "p1",
+     "expected": "'IndexError'"
+    },
+    {
+     "name": "2",
+     "call": "p2",
+     "expected": "'TypeError'"
+    },
+    {
+     "name": "3",
+     "call": "p3",
+     "expected": "'ValueError'"
+    },
+    {
+     "name": "4",
+     "call": "p4",
+     "expected": "'NameError'"
+    },
+    {
+     "name": "5",
+     "call": "p5",
+     "expected": "'AttributeError'"
+    }
+   ]
+  },
+  {
+   "id": "l04b-fix-average",
+   "title": "Fix: average crashes",
+   "section": "practice",
+   "spec": "This `average` is supposed to return the mean of a list, or `None` for an empty list. It crashes. Press **Run** to see the traceback, read the **last line** first, find the bug, and fix it.\n\n```python\naverage([2, 4, 6])  # 4.0\naverage([5])        # 5.0\naverage([])         # None\n```",
+   "starter": "def average(xs):\n    total = 0\n    for i in range(len(xs) + 1):\n        total = total + xs[i]\n    return total / len(xs)\n",
+   "hint": "Two bugs. `range(len(xs) + 1)` goes one index too far (the last valid index is `len(xs) - 1`). And an empty list needs a guard clause before you ever divide.",
+   "tests": [
+    {
+     "call": "average([2, 4, 6])",
+     "expected": "4.0"
+    },
+    {
+     "call": "average([5])",
+     "expected": "5.0"
+    },
+    {
+     "call": "average([])",
+     "expected": "None"
+    }
+   ]
+  },
+  {
+   "id": "l04b-fix-up-days",
+   "title": "Fix: the sneaky negative index",
+   "section": "practice",
+   "spec": "`count_up_days(prices)` should count days whose price is higher than the day before. It **doesn't crash**, and on some inputs it's even right, which makes the bug sneaky. Make a trace table for `[3, 1, 2]` by hand (columns: `i`, `prices[i]`, `prices[i - 1]`, `count`) to find it, then fix it.\n\n```python\ncount_up_days([3, 1, 2])        # 1\ncount_up_days([102, 101, 100])  # 0\ncount_up_days([5, 1])           # 0\n```",
+   "starter": "def count_up_days(prices):\n    count = 0\n    for i in range(len(prices)):\n        if prices[i] > prices[i - 1]:\n            count = count + 1\n    return count\n",
+   "hint": "When `i` is 0, `prices[i - 1]` is `prices[-1]`: the **last** item, not an error. Day 0 has no day before it, so start the loop at 1, or use `zip(prices, prices[1:])` from Lesson 4A.",
+   "tests": [
+    {
+     "call": "count_up_days([3, 1, 2])",
+     "expected": "1"
+    },
+    {
+     "call": "count_up_days([102, 101, 100])",
+     "expected": "0"
+    },
+    {
+     "call": "count_up_days([5, 1])",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "l04b-trace",
+   "title": "Trace it by hand",
+   "section": "practice",
+   "hide_expected": true,
+   "spec": "Trace each snippet on paper with a table of every variable after each pass of the loop. Write the **final value** asked for. Don't run it until you've committed to an answer.",
+   "starter": "# 1: what is total at the end?\n#   total = 0\n#   for i in range(1, 5):\n#       if i % 2 == 0:\n#           total = total + i\n#       else:\n#           total = total - 1\np1 = ...\n\n# 2: what is steps at the end?\n#   x = 10\n#   steps = 0\n#   while x > 1:\n#       x = x // 3\n#       steps = steps + 1\np2 = ...\n\n# 3: what does the function return?\n#   def f(xs):\n#       for x in xs:\n#           if x > 2:\n#               return x\n#       return -1\n#   f([1, 5, 3, 9])\np3 = ...\n\n# 4: what is out at the end?\n#   out = []\n#   for a, b in zip([1, 2, 3], [10, 20]):\n#       out.append(a * b)\np4 = ...\n",
+   "tests": [
+    {
+     "name": "1",
+     "call": "p1",
+     "expected": "4"
+    },
+    {
+     "name": "2",
+     "call": "p2",
+     "expected": "2"
+    },
+    {
+     "name": "3",
+     "call": "p3",
+     "expected": "5"
+    },
+    {
+     "name": "4",
+     "call": "p4",
+     "expected": "[10, 40]"
+    }
+   ]
+  },
+  {
+   "id": "l04b-fix-return",
+   "title": "Fix: the function that answers nothing",
+   "section": "practice",
+   "spec": "`position_value(qty, price)` should **return** `qty * price`, but return `None` if `qty` is 0. Right now every call gives `None`. Fix it. (This is the Lesson 3 bug in disguise: the number appears on screen, so it *looks* like it works.)\n\n```python\nposition_value(10, 2.5)   # 25.0\nposition_value(-4, 100.0) # -400.0\nposition_value(0, 50.0)   # None\n```",
+   "starter": "def position_value(qty, price):\n    if qty == 0:\n        print(\"flat\")\n    value = qty * price\n    print(value)\n",
+   "hint": "`print` shows a value to a human; `return` hands it back to the code that called the function. The `qty == 0` branch needs a `return None` too, so it stops before computing.",
+   "tests": [
+    {
+     "call": "position_value(10, 2.5)",
+     "expected": "25.0"
+    },
+    {
+     "call": "position_value(-4, 100.0)",
+     "expected": "-400.0"
+    },
+    {
+     "call": "position_value(0, 50.0)",
+     "expected": "None",
+     "stdout": ""
+    }
+   ]
+  },
+  {
+   "id": "l04b-fix-vwap",
+   "title": "Fix: VWAP with two bugs",
+   "section": "bonus",
+   "spec": "`vwap(qtys, prices)` should return `sum(qty * price) / sum(qty)`. It runs without crashing but gives wrong answers. There are two bugs. Find them with print debugging: add `print(f\"{q=} {total_qty=}\")` inside the loop.\n\n```python\nvwap([100, 300], [10.0, 12.0])  # 11.5\nvwap([1, 1], [3.0, 4.0])        # 3.5\n```",
+   "starter": "def vwap(qtys, prices):\n    total_notional = 0\n    for q, p in zip(qtys, prices):\n        total_qty = 0\n        total_qty = total_qty + q\n        total_notional = total_notional + q * p\n    return total_notional // total_qty\n",
+   "hint": "One line resets a running total on every pass, so it only remembers the last quantity. And `//` is floor division (Lesson 1).",
+   "tests": [
+    {
+     "call": "vwap([100, 300], [10.0, 12.0])",
+     "expected": "11.5"
+    },
+    {
+     "call": "vwap([1, 1], [3.0, 4.0])",
+     "expected": "3.5"
+    }
+   ]
+  },
+  {
+   "id": "l04b-fix-clean",
+   "title": "Fix: cleaning that cleans nothing",
+   "section": "bonus",
+   "spec": "`clean_symbols(raw)` should return a **new** list with every symbol stripped and uppercased, and leave `raw` unchanged.\n\n```python\nclean_symbols([\" aapl\", \"Msft \"])  # ['AAPL', 'MSFT']\n```",
+   "starter": "def clean_symbols(raw):\n    out = raw\n    for i in range(len(out)):\n        out[i].strip().upper()\n    return out\n",
+   "hint": "Two Lesson 4 traps. A string method's result must be stored. And `out = raw` is an alias, not a new list, so storing into `out[i]` would change the caller's list too. Build a fresh list with `append`.",
+   "tests": [
+    {
+     "call": "clean_symbols([\" aapl\", \"Msft \"])",
+     "expected": "['AAPL', 'MSFT']"
+    },
+    {
+     "call": "clean_symbols([\"nvda\"])",
+     "expected": "['NVDA']"
+    },
+    {
+     "name": "the original list is not changed",
+     "call": "(lambda r: (clean_symbols(r), r)[1])([\" x \"])",
+     "expected": "[' x ']",
+     "passes_on_stub": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "lesson": "8A",
+ "zetamac": {
+  "fields": [
+   {
+    "key": "zetamac1",
+    "label": "Zetamac · default ranges"
+   },
+   {
+    "key": "zetamac2",
+    "label": "Zetamac · second round"
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "l08a-p1",
+   "label": "Probability 1",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Roll three fair dice. Probability all three show different numbers?",
+   "answer": 0.556,
+   "format": "probability",
+   "tol": 0.005,
+   "note": "6×5×4 / 216 = 120/216"
+  },
+  {
+   "id": "l08a-p2",
+   "label": "Expected value",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Expected value of one roll of a fair six-sided die?",
+   "answer": 3.5,
+   "format": "number",
+   "tol": 0.01,
+   "note": "(1+2+…+6)/6"
+  },
+  {
+   "id": "l08a-c1",
+   "label": "CI 1",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "How many bones are in an adult human body?",
+   "truth": 206,
+   "unit": "bones",
+   "note": "206"
+  },
+  {
+   "id": "l08a-c2",
+   "label": "CI 2",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "In what year did euro banknotes and coins enter circulation?",
+   "truth": 2002,
+   "unit": "year",
+   "note": "January 1, 2002"
+  },
+  {
+   "id": "l08a-c3",
+   "label": "CI 3",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "How long is the Panama Canal, in km?",
+   "truth": 82,
+   "unit": "km",
+   "note": "about 82 km"
+  }
+ ]
+}

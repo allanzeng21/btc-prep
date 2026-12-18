@@ -302,7 +302,7 @@ function buildTabs(ctx) {
     filename: `lesson${nn}_scratch.py`,
     storageKey: `scratch-${nn}`,
     starter: "",
-    defaultCode: `# Lesson ${Number(nn)} scratchpad\n`,
+    defaultCode: `# Lesson ${Number(nn.replace(/[a-z]$/, ""))}${nn.replace(/^\d+/, "").toUpperCase()} scratchpad\n`,
   });
   return list;
 }

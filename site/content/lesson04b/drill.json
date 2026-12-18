@@ -1,0 +1,69 @@
+{
+ "lesson": "4B",
+ "zetamac": {
+  "fields": [
+   {
+    "key": "zetamac1",
+    "label": "Zetamac · default ranges"
+   },
+   {
+    "key": "zetamac2",
+    "label": "Zetamac · second round"
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "l04b-p1",
+   "label": "Probability 1",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Flip a fair coin 5 times. Probability of at least one head?",
+   "answer": 0.969,
+   "format": "probability",
+   "tol": 0.005,
+   "note": "1 − (1/2)^5 = 31/32"
+  },
+  {
+   "id": "l04b-p2",
+   "label": "Probability 2",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Draw 2 cards from a 52-card deck without replacing. Probability both are aces?",
+   "answer": 0.0045,
+   "format": "probability",
+   "tol": 0.0005,
+   "note": "4/52 × 3/51 = 1/221"
+  },
+  {
+   "id": "l04b-c1",
+   "label": "CI 1",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "Height of Mount Everest, in meters?",
+   "truth": 8849,
+   "unit": "m",
+   "note": "8,849 m (2020 survey)"
+  },
+  {
+   "id": "l04b-c2",
+   "label": "CI 2",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "In what year was Python first released?",
+   "truth": 1991,
+   "unit": "year",
+   "note": "February 1991"
+  },
+  {
+   "id": "l04b-c3",
+   "label": "CI 3",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "Speed of sound in air at sea level, in meters per second?",
+   "truth": 343,
+   "unit": "m/s",
+   "note": "about 343 m/s at 20 °C"
+  }
+ ]
+}

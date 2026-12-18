@@ -1,0 +1,178 @@
+{
+ "lesson": "8A",
+ "problems": [
+  {
+   "id": "l08a-parse-row",
+   "title": "Parse one CSV row (Lessons 4, 5, 6)",
+   "section": "practice",
+   "spec": "Write `parse_row(line)` for lines like `\"AAPL,BUY,100,189.50\"` (symbol, side, qty, price). Return a dict with keys `symbol`, `side`, `qty` (int) and `price` (float). Strip spaces around each field and uppercase the symbol and side. If the line doesn't have exactly 4 fields, `raise ValueError` with a message. (A bad qty or price raises `ValueError` on its own, from `int()` or `float()`.)\n\n```python\nparse_row(\"AAPL,BUY,100,189.50\")\n# {'symbol': 'AAPL', 'side': 'BUY', 'qty': 100, 'price': 189.5}\nparse_row(\" msft , sell , 5 , 410 \")\n# {'symbol': 'MSFT', 'side': 'SELL', 'qty': 5, 'price': 410.0}\nparse_row(\"AAPL,BUY,100\")   # raises ValueError\n```",
+   "starter": "def parse_row(line):\n    ...\n",
+   "hint": "`line.split(\",\")` splits on commas. Check `len(fields)` *before* you unpack them into four names.",
+   "tests": [
+    {
+     "call": "parse_row(\"AAPL,BUY,100,189.50\")",
+     "expected": "{'symbol': 'AAPL', 'side': 'BUY', 'qty': 100, 'price': 189.5}"
+    },
+    {
+     "call": "parse_row(\" msft , sell , 5 , 410 \")",
+     "expected": "{'symbol': 'MSFT', 'side': 'SELL', 'qty': 5, 'price': 410.0}"
+    },
+    {
+     "call": "parse_row(\"AAPL,BUY,100\")",
+     "raises": "ValueError"
+    },
+    {
+     "call": "parse_row(\"AAPL,BUY,ten,189.5\")",
+     "raises": "ValueError"
+    }
+   ]
+  },
+  {
+   "id": "l08a-big-symbols",
+   "title": "Big fills, in one line (Lesson 7)",
+   "section": "practice",
+   "spec": "`fills` is a list of dicts with `symbol`, `qty` and `price`. Write `big_symbols(fills, min_notional)`: return the symbols whose `qty * price` is **at least** `min_notional`, in order. Use a list comprehension.\n\n```python\nfills = [{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}]\nbig_symbols(fills, 12000)  # ['AAPL', 'MSFT']\n```",
+   "starter": "def big_symbols(fills, min_notional):\n    ...\n",
+   "hint": "The shape is `[f[\"symbol\"] for f in fills if <test>]`. It's the **filter** pattern from Lesson 4A, in one line.",
+   "tests": [
+    {
+     "call": "big_symbols([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 12000)",
+     "expected": "['AAPL', 'MSFT']"
+    },
+    {
+     "call": "big_symbols([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 6000)",
+     "expected": "['AAPL', 'F', 'NVDA', 'MSFT']",
+     "name": "exactly at the threshold counts"
+    },
+    {
+     "call": "big_symbols([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 10**9)",
+     "expected": "[]"
+    }
+   ]
+  },
+  {
+   "id": "l08a-top-n",
+   "title": "Top N by notional (Lesson 7)",
+   "section": "practice",
+   "spec": "Write `top_by_notional(fills, n)`: return the symbols of the `n` largest fills by `qty * price`, biggest first.\n\n```python\nfills = [{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}]\ntop_by_notional(fills, 2)  # ['AAPL', 'MSFT']\ntop_by_notional(fills, 0)  # []\n```",
+   "starter": "def top_by_notional(fills, n):\n    ...\n",
+   "hint": "`sorted(fills, key=lambda f: f[\"qty\"] * f[\"price\"], reverse=True)` gives the dicts biggest first. Then slice the first `n` and pull out each symbol.",
+   "tests": [
+    {
+     "call": "top_by_notional([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 2)",
+     "expected": "['AAPL', 'MSFT']"
+    },
+    {
+     "call": "top_by_notional([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 4)",
+     "expected": "['AAPL', 'MSFT', 'NVDA', 'F']"
+    },
+    {
+     "call": "top_by_notional([{\"symbol\": \"AAPL\", \"qty\": 100, \"price\": 190.0}, {\"symbol\": \"F\", \"qty\": 500, \"price\": 12.0}, {\"symbol\": \"NVDA\", \"qty\": 80, \"price\": 140.0}, {\"symbol\": \"MSFT\", \"qty\": 30, \"price\": 410.0}], 0)",
+     "expected": "[]"
+    }
+   ]
+  },
+  {
+   "id": "l08a-quote",
+   "title": "A Quote dataclass (Lesson 8)",
+   "section": "practice",
+   "spec": "Finish the `Quote` dataclass. `mid` and `spread` are **properties** (read them without parentheses): `mid` is the average of bid and ask, and `spread` is `ask - bid`. `crossed()` is a method that returns `True` when the bid is at or above the ask, which should never happen in a healthy market.\n\n```python\nq = Quote(10.0, 10.2)\nq.mid                         # 10.1\nq.spread                      # about 0.2\nq.crossed()                   # False\nQuote(10.0, 9.9).crossed()    # True\n```",
+   "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Quote:\n    bid: float\n    ask: float\n\n    @property\n    def mid(self):\n        ...\n\n    @property\n    def spread(self):\n        ...\n\n    def crossed(self):\n        ...\n",
+   "hint": "Inside a method, the fields are `self.bid` and `self.ask`. Every method needs a `return`.",
+   "tests": [
+    {
+     "call": "Quote(10.0, 10.2).mid",
+     "expected": "10.1"
+    },
+    {
+     "call": "Quote(10.0, 10.2).spread",
+     "expected": "0.2",
+     "tol": 1e-09
+    },
+    {
+     "call": "Quote(10.0, 10.2).crossed()",
+     "expected": "False"
+    },
+    {
+     "call": "Quote(10.0, 9.9).crossed()",
+     "expected": "True"
+    }
+   ]
+  },
+  {
+   "id": "l08a-predict-mixed",
+   "title": "Predict, then run: Lessons 1–8 mixed",
+   "section": "practice",
+   "hide_expected": true,
+   "spec": "Predict each value without running it, then press Check. Each one comes from a different lesson; if you miss one, reread that lesson's Concept section.",
+   "starter": "# 1 (Lesson 7): [x * 2 for x in range(5) if x % 2 == 0]\np1 = ...\n\n# 2 (Lessons 3, 6):\n#   def to_int(s):\n#       try:\n#           return int(s)\n#       except ValueError:\n#           return -1\n#   to_int(\"7\") + to_int(\"x\")\np2 = ...\n\n# 3 (Lesson 5): len({\"AAPL\", \"MSFT\", \"AAPL\"})\np3 = ...\n\n# 4 (Lessons 4, 4B):\n#   a = [1, 2, 3]\n#   b = a\n#   b.append(4)\n#   len(a)\np4 = ...\n\n# 5 (Lesson 1): 7 // 2 + 7 % 2\np5 = ...\n",
+   "tests": [
+    {
+     "name": "1",
+     "call": "p1",
+     "expected": "[0, 4, 8]"
+    },
+    {
+     "name": "2",
+     "call": "p2",
+     "expected": "6"
+    },
+    {
+     "name": "3",
+     "call": "p3",
+     "expected": "2"
+    },
+    {
+     "name": "4",
+     "call": "p4",
+     "expected": "4"
+    },
+    {
+     "name": "5",
+     "call": "p5",
+     "expected": "4"
+    }
+   ]
+  },
+  {
+   "id": "l08a-rolling-mean",
+   "title": "Rolling mean",
+   "section": "bonus",
+   "spec": "Write `rolling_mean(prices, window)`: for every position where a full window fits, the average of the last `window` prices. A list shorter than the window gives `[]`.\n\n```python\nrolling_mean([1, 2, 3, 4, 5], 3)  # [2.0, 3.0, 4.0]\nrolling_mean([1, 2], 3)           # []\n```",
+   "starter": "def rolling_mean(prices, window):\n    ...\n",
+   "hint": "The windows start at index 0, 1, …, `len(prices) - window`. A slice `prices[i:i + window]` is one window.",
+   "tests": [
+    {
+     "call": "rolling_mean([1, 2, 3, 4, 5], 3)",
+     "expected": "[2.0, 3.0, 4.0]"
+    },
+    {
+     "call": "rolling_mean([10, 20], 1)",
+     "expected": "[10.0, 20.0]"
+    },
+    {
+     "call": "rolling_mean([1, 2], 3)",
+     "expected": "[]"
+    }
+   ]
+  },
+  {
+   "id": "l08a-load-good-rows",
+   "title": "Keep the good rows, count the bad",
+   "section": "bonus",
+   "spec": "Write `load(lines)`: parse each line like `\"AAPL,BUY,100,189.50\"` into a dict (same rules as `parse_row` above: copy your function in). Skip any line that raises `ValueError`. Return a tuple `(good_rows, bad_count)`.\n\n```python\nload([\"AAPL,BUY,100,189.5\", \"oops\", \"F,SELL,x,12\"])\n# ([{'symbol': 'AAPL', 'side': 'BUY', 'qty': 100, 'price': 189.5}], 2)\n```",
+   "starter": "def load(lines):\n    ...\n",
+   "hint": "`try: good.append(parse_row(line))` / `except ValueError: bad = bad + 1`. Catch only `ValueError`, not everything.",
+   "tests": [
+    {
+     "call": "load([\"AAPL,BUY,100,189.5\", \"oops\", \"F,SELL,x,12\"])",
+     "expected": "([{'symbol': 'AAPL', 'side': 'BUY', 'qty': 100, 'price': 189.5}], 2)"
+    },
+    {
+     "call": "load([])",
+     "expected": "([], 0)"
+    }
+   ]
+  }
+ ]
+}

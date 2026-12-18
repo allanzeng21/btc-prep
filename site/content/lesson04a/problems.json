@@ -1,0 +1,189 @@
+{
+ "lesson": "4A",
+ "problems": [
+  {
+   "id": "l04a-count-above",
+   "title": "Count the prices above a level",
+   "section": "practice",
+   "spec": "Write `count_above(prices, level)`: return how many prices are **strictly greater** than `level`. Use the **count** pattern: start a counter at 0 and add 1 when the condition holds.\n\n```python\ncount_above([100, 105, 98, 110], 100)  # 2\ncount_above([], 50)                    # 0\n```",
+   "starter": "def count_above(prices, level):\n    ...\n",
+   "hint": "`count = 0` before the loop, `count = count + 1` inside an `if`, `return count` after the loop (not inside it).",
+   "tests": [
+    {
+     "call": "count_above([100, 105, 98, 110], 100)",
+     "expected": "2"
+    },
+    {
+     "call": "count_above([1, 2, 3], 0)",
+     "expected": "3"
+    },
+    {
+     "call": "count_above([100, 100], 100)",
+     "expected": "0"
+    },
+    {
+     "call": "count_above([], 50)",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "l04a-first-loss",
+   "title": "First losing day",
+   "section": "practice",
+   "spec": "`pnls` is a list of daily P&L numbers. Write `first_loss_day(pnls)`: return the **index** of the first negative number, or `None` if there is none. Use `enumerate` so you get each index and value together.\n\n```python\nfirst_loss_day([5, 3, -2, 4, -1])  # 2\nfirst_loss_day([-1])               # 0\nfirst_loss_day([1, 2])             # None\n```",
+   "starter": "def first_loss_day(pnls):\n    ...\n",
+   "hint": "This is the **find** pattern: `return` the moment you find it, inside the loop. Only after the loop ends do you `return None`.",
+   "tests": [
+    {
+     "call": "first_loss_day([5, 3, -2, 4, -1])",
+     "expected": "2"
+    },
+    {
+     "call": "first_loss_day([-1])",
+     "expected": "0"
+    },
+    {
+     "call": "first_loss_day([0, 0, -0.5])",
+     "expected": "2"
+    },
+    {
+     "call": "first_loss_day([1, 2])",
+     "expected": "None",
+     "passes_on_stub": true
+    }
+   ]
+  },
+  {
+   "id": "l04a-pair-notional",
+   "title": "Pair quantities with prices",
+   "section": "practice",
+   "spec": "You have two lists of the same length: quantities and prices. Write `notionals(qtys, prices)`: return a **new** list where item `i` is `qtys[i] * prices[i]`. Walk both lists together with `zip`.\n\n```python\nnotionals([100, 50], [10.0, 20.0])  # [1000.0, 1000.0]\nnotionals([], [])                   # []\n```",
+   "starter": "def notionals(qtys, prices):\n    ...\n",
+   "hint": "`for q, p in zip(qtys, prices):` gives you one quantity and its matching price on each pass. This is the **build** pattern: start with `out = []` and `append`.",
+   "tests": [
+    {
+     "call": "notionals([100, 50], [10.0, 20.0])",
+     "expected": "[1000.0, 1000.0]"
+    },
+    {
+     "call": "notionals([3], [2.5])",
+     "expected": "[7.5]"
+    },
+    {
+     "call": "notionals([], [])",
+     "expected": "[]"
+    }
+   ]
+  },
+  {
+   "id": "l04a-predict-builtins",
+   "title": "Predict, then run: built-ins",
+   "section": "practice",
+   "hide_expected": true,
+   "spec": "For each line, **predict** its value without running it, and write the prediction in place of `...`. Then press Check. If you miss one, run the line in the scratchpad and work out why.",
+   "starter": "# 1: sum([2, 4, 6]) / 3\np1 = ...\n\n# 2: max([3, -7, 5])\np2 = ...\n\n# 3: \"-\".join([\"BUY\", \"10\", \"AAPL\"])\np3 = ...\n\n# 4: len(list(zip([1, 2, 3], [4, 5])))\np4 = ...\n\n# 5: round(sum([0.1, 0.2, 0.3]), 2)\np5 = ...\n",
+   "tests": [
+    {
+     "name": "1",
+     "call": "p1",
+     "expected": "4.0"
+    },
+    {
+     "name": "2",
+     "call": "p2",
+     "expected": "5"
+    },
+    {
+     "name": "3",
+     "call": "p3",
+     "expected": "'BUY-10-AAPL'"
+    },
+    {
+     "name": "4",
+     "call": "p4",
+     "expected": "2"
+    },
+    {
+     "name": "5",
+     "call": "p5",
+     "expected": "0.6"
+    }
+   ]
+  },
+  {
+   "id": "l04a-returns",
+   "title": "Day-over-day returns",
+   "section": "practice",
+   "spec": "Write `simple_returns(prices)`: return a list of returns, one per day after the first, where each return is `(today - yesterday) / yesterday`. A list with fewer than 2 prices gives `[]`.\n\n```python\nsimple_returns([100, 110, 99])  # [0.1, -0.1]\nsimple_returns([100])           # []\n```",
+   "starter": "def simple_returns(prices):\n    ...\n",
+   "hint": "`zip(prices, prices[1:])` pairs each price with the next one: `(100, 110)`, then `(110, 99)`. Name them `yesterday, today` in the `for` line.",
+   "tests": [
+    {
+     "call": "simple_returns([100, 110, 99])",
+     "expected": "[0.1, -0.1]"
+    },
+    {
+     "call": "simple_returns([50, 50, 75])",
+     "expected": "[0.0, 0.5]"
+    },
+    {
+     "call": "simple_returns([100])",
+     "expected": "[]"
+    },
+    {
+     "call": "simple_returns([])",
+     "expected": "[]"
+    }
+   ]
+  },
+  {
+   "id": "l04a-longest-up-run",
+   "title": "Longest winning streak",
+   "section": "bonus",
+   "spec": "Write `longest_up_run(prices)`: the largest number of **consecutive** day-over-day increases. A flat or down day ends the run.\n\n```python\nlongest_up_run([1, 2, 3, 2, 3, 4, 5])  # 3\nlongest_up_run([5, 4, 3])              # 0\n```",
+   "starter": "def longest_up_run(prices):\n    ...\n",
+   "hint": "Track two numbers: `run` (the current streak) and `best` (the biggest streak so far). Reset `run` to 0 on a non-up day.",
+   "tests": [
+    {
+     "call": "longest_up_run([1, 2, 3, 2, 3, 4, 5])",
+     "expected": "3"
+    },
+    {
+     "call": "longest_up_run([5, 4, 3])",
+     "expected": "0"
+    },
+    {
+     "call": "longest_up_run([1, 2, 2, 3])",
+     "expected": "1"
+    },
+    {
+     "call": "longest_up_run([])",
+     "expected": "0"
+    }
+   ]
+  },
+  {
+   "id": "l04a-ticker-tape",
+   "title": "Ticker tape",
+   "section": "bonus",
+   "spec": "Write `tape(symbols, prices)`: return one string with each symbol and its price to 2 decimals, separated by `\" | \"`.\n\n```python\ntape([\"AAPL\", \"MSFT\"], [189.5, 410.25])  # 'AAPL 189.50 | MSFT 410.25'\ntape([], [])                              # ''\n```",
+   "starter": "def tape(symbols, prices):\n    ...\n",
+   "hint": "Build a list of small strings with an f-string (`f\"{s} {p:.2f}\"`), then `\" | \".join(that_list)`.",
+   "tests": [
+    {
+     "call": "tape([\"AAPL\", \"MSFT\"], [189.5, 410.25])",
+     "expected": "'AAPL 189.50 | MSFT 410.25'"
+    },
+    {
+     "call": "tape([\"X\"], [1])",
+     "expected": "'X 1.00'"
+    },
+    {
+     "call": "tape([], [])",
+     "expected": "''"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "lesson": "4A",
+ "zetamac": {
+  "fields": [
+   {
+    "key": "zetamac1",
+    "label": "Zetamac · default ranges"
+   },
+   {
+    "key": "zetamac2",
+    "label": "Zetamac · second round"
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "l04a-p1",
+   "label": "Probability 1",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Roll a fair die 4 times. Probability of at least one six?",
+   "answer": 0.518,
+   "format": "probability",
+   "tol": 0.005,
+   "note": "1 − (5/6)^4 = 0.518"
+  },
+  {
+   "id": "l04a-p2",
+   "label": "Probability 2",
+   "group": "probability",
+   "kind": "value",
+   "prompt": "Two fair dice: probability the sum is 10 or more?",
+   "answer": 0.167,
+   "format": "probability",
+   "tol": 0.005,
+   "note": "6/36: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6)"
+  },
+  {
+   "id": "l04a-c1",
+   "label": "CI 1",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "Length of the Golden Gate Bridge's main span, in meters?",
+   "truth": 1280,
+   "unit": "m",
+   "note": "1,280 m (4,200 ft)"
+  },
+  {
+   "id": "l04a-c2",
+   "label": "CI 2",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "In what year was the New York Stock Exchange founded (the Buttonwood Agreement)?",
+   "truth": 1792,
+   "unit": "year",
+   "note": "1792"
+  },
+  {
+   "id": "l04a-c3",
+   "label": "CI 3",
+   "group": "ci",
+   "kind": "interval",
+   "prompt": "Average distance from the Earth to the Moon, in km?",
+   "truth": 384400,
+   "unit": "km",
+   "note": "about 384,400 km"
+  }
+ ]
+}

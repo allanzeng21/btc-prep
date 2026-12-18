@@ -359,7 +359,7 @@ function extractSidebarContext(article, nn) {
 }
 
 export async function renderLesson(container, meta, base) {
-  const nn = String(meta.n).padStart(2, "0");
+  const nn = meta.key || String(meta.n).padStart(2, "0");
   const [md, probs, drill] = await Promise.all([
     fetch(`${base}content/lesson${nn}/lesson.md`, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`lesson${nn}/lesson.md not found`);

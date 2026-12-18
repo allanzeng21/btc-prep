@@ -2,7 +2,7 @@
 
 Usage (from the repo root):
     uv run python site/tools/validate_content.py                 # everything
-    uv run python site/tools/validate_content.py 7 8             # only lessons 7 and 8
+    uv run python site/tools/validate_content.py 7 8             # only lessons 7 and 8 (supplements: 4a)
     uv run python site/tools/validate_content.py --solutions DIR # also require DIR/lessonNN/<id>.py to pass
 
 Every problem's tests are run against its starter code; each test must FAIL
@@ -49,12 +49,25 @@ DRILL_FORMATS = {"number", "probability", "percent"}
 DRILL_VALUE_KEYS = {"id", "label", "group", "kind", "prompt", "answer", "format", "tol", "unit", "note", "placeholder"}
 DRILL_INTERVAL_KEYS = {"id", "label", "group", "kind", "prompt", "truth", "unit", "note"}
 ZETAMAC_KEYS = {"zetamac1", "zetamac2"}
-ID_RE = re.compile(r"^l(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*$")
-LAB_PATH_RE = re.compile(r"^lessons/lesson(\d\d)/[a-z0-9_]+\.py$")
+ID_RE = re.compile(r"^l(\d\d[a-z]?)-[a-z0-9]+(?:-[a-z0-9]+)*$")
+LAB_PATH_RE = re.compile(r"^lessons/lesson(\d\d[a-z]?)/[a-z0-9_]+\.py$")
 FENCE_RE = re.compile(r"^(```|~~~)")
 OPEN_RE = re.compile(r"^:::([a-z]+)(?:\s+(.*))?$")
 PROBLEMS_RE = re.compile(r"^:::problems\s+(\S+)\s*$")
 DRILL_RE = re.compile(r"^:::drill\s*$")
+
+
+def lesson_key(meta) -> str:
+    """Folder key: "04" for core lesson 4, "04a" for supplement 4A."""
+    n = meta.get("n")
+    return (f"{n:02d}" if isinstance(n, int) else "??") + meta.get("part", "")
+
+
+def lesson_label(nn: str):
+    """What "lesson" holds in JSON and the title shows: 4 for core, "4A" for a supplement."""
+    if nn[-1].isalpha():
+        return f"{int(nn[:-1])}{nn[-1].upper()}"
+    return int(nn)
 
 
 class Report:
@@ -106,7 +119,7 @@ def check_lesson_md(nn: str, text: str, meta: dict, problems: list, has_drill_fi
     where = f"lesson{nn}/lesson.md"
     lines = text.split("\n")
     first = lines[0].strip() if lines else ""
-    want_title = f"# Lesson {int(nn)} · {meta['title']}"
+    want_title = f"# Lesson {lesson_label(nn)} · {meta['title']}"
     if first != want_title:
         rep.err(where, f"first line must be exactly {want_title!r}, found {first!r}")
 
@@ -254,8 +267,8 @@ def check_drill(nn: str, data, rep: Report, seen_drill_ids: set):
     if not isinstance(data, dict) or not ({"lesson", "items"} <= set(data) <= DRILL_TOP_KEYS):
         rep.err(where, 'top level must have "lesson", "items", and optional "zetamac"')
         return
-    if data["lesson"] != int(nn):
-        rep.err(where, f'"lesson" must be {int(nn)}')
+    if data["lesson"] != lesson_label(nn):
+        rep.err(where, f'"lesson" must be {lesson_label(nn)!r}')
     if "zetamac" in data:
         z = data["zetamac"]
         if not isinstance(z, dict) or set(z) != {"fields"} or not isinstance(z["fields"], list):
@@ -322,8 +335,8 @@ def check_problems(nn: str, data, rep: Report, seen_ids: set) -> list:
     if not isinstance(data, dict) or set(data) != {"lesson", "problems"}:
         rep.err(where, 'top level must be {"lesson": N, "problems": [...]}')
         return []
-    if data["lesson"] != int(nn):
-        rep.err(where, f'"lesson" must be {int(nn)}')
+    if data["lesson"] != lesson_label(nn):
+        rep.err(where, f'"lesson" must be {lesson_label(nn)!r}')
     probs = data["problems"]
     if not isinstance(probs, list):
         rep.err(where, '"problems" must be a list')
@@ -451,7 +464,7 @@ def run_problem_tests(nn: str, problems: list, rep: Report, solutions: Path | No
 # ------------------------------------------------------------------------ main
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("lessons", nargs="*", type=int, help="only these lesson numbers")
+    ap.add_argument("lessons", nargs="*", type=str.lower, help="only these lessons, e.g. 7 8 4a")
     ap.add_argument("--solutions", type=Path, help="folder with lessonNN/<problem-id>.py private solutions")
     ap.add_argument("--no-run", action="store_true", help="skip running tests (structure checks only)")
     args = ap.parse_args(argv)
@@ -463,13 +476,22 @@ def main(argv=None):
         print(f"ERROR content/index.json: {exc}")
         return 1
     lessons = index.get("lessons") if isinstance(index, dict) else None
-    if not isinstance(lessons, list) or [l.get("n") for l in lessons] != list(range(1, TOTAL_LESSONS + 1)):
-        rep.err("content/index.json", f'"lessons" must list n = 1..{TOTAL_LESSONS} in order')
+    core = [l.get("n") for l in lessons if "part" not in l] if isinstance(lessons, list) else None
+    if not isinstance(lessons, list) or core != list(range(1, TOTAL_LESSONS + 1)):
+        rep.err("content/index.json", f'core lessons (no "part") must list n = 1..{TOTAL_LESSONS} in order')
         lessons = lessons if isinstance(lessons, list) else []
+    prev = None
     for l in lessons:
-        if set(l) != {"n", "title", "phase", "available"} or not isinstance(l.get("available"), bool) \
+        keys = set(l) - {"part"}
+        if keys != {"n", "title", "phase", "available"} or not isinstance(l.get("available"), bool) \
                 or not isinstance(l.get("title"), str) or not isinstance(l.get("phase"), str):
-            rep.err("content/index.json", f"lesson entry {l} must have exactly n, title, phase, available(bool)")
+            rep.err("content/index.json", f"lesson entry {l} must have exactly n, title, phase, available(bool), optional part")
+        if "part" in l:
+            # A supplement sits right after its core lesson (or an earlier supplement of it): 4, 4a, 4b.
+            if not re.fullmatch(r"[a-z]", str(l["part"])) or not prev or prev.get("n") != l.get("n") \
+                    or prev.get("part", "") >= l["part"]:
+                rep.err("content/index.json", f"supplement {l} must follow lesson {l.get('n')} with parts a, b, … in order")
+        prev = l
 
     seen_ids: set = set()
     seen_drill_ids: set = set()
@@ -478,11 +500,11 @@ def main(argv=None):
     checked = 0
     for meta in lessons:
         n = meta.get("n")
-        nn = f"{n:02d}" if isinstance(n, int) else "??"
+        nn = lesson_key(meta)
         folder = CONTENT / f"lesson{nn}"
         if not meta.get("available"):
             continue
-        if args.lessons and n not in args.lessons:
+        if args.lessons and str(lesson_label(nn)).lower() not in args.lessons:
             # still collect ids for duplicate detection
             pj = folder / "problems.json"
             if pj.exists():
@@ -525,13 +547,13 @@ def main(argv=None):
             rep.err(f"lesson{nn}", "lesson.md is missing")
             continue
         if check_lesson_md(nn, text, meta, data.get("problems", []) if isinstance(data, dict) else [], has_drill_file, rep):
-            placeholder_lessons.append(n)
+            placeholder_lessons.append(lesson_label(nn))
         if not args.no_run:
             run_problem_tests(nn, problems, rep, args.solutions, counts)
 
     for folder in sorted(CONTENT.glob("lesson*")):
-        m = re.fullmatch(r"lesson(\d\d)", folder.name)
-        if not m or not any(l.get("n") == int(m.group(1)) and l.get("available") for l in lessons):
+        m = re.fullmatch(r"lesson(\d\d[a-z]?)", folder.name)
+        if not m or not any(lesson_key(l) == m.group(1) and l.get("available") for l in lessons):
             rep.warn(folder.name, "folder exists but is not an available lesson in index.json")
 
     for w in rep.warnings:
