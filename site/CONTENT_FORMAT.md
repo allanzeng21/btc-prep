@@ -19,6 +19,7 @@ site/content/
     lesson.md                everything except the practice/bonus problems
     problems.json            the in-browser problems (specs, starter code, tests)
     drill.json               interactive drill questions, answers, and Zetamac fields
+    quiz.json                optional: multiple-choice questions for the Practice tab
 ```
 
 ## index.json
@@ -205,6 +206,34 @@ order, in the same namespace. Every test is one of:
 - `"value"` items require numeric `answer`, with optional `format` (`"number"` default, `"probability"` where `%` divides by 100, `"percent"` where the answer itself is a percentage), `tol`, `unit`, `note`, and `placeholder`.
 - `"interval"` items require numeric `truth` (no `answer`, `tol`, or `format`), with optional `unit` and `note`.
 - Every answer in `drill.json` must match the lesson's `:::reveal Drill answers`.
+
+## quiz.json (optional)
+
+Multiple-choice questions for the Practice tab, the mistake log and the question bank.
+
+```json
+{
+  "lesson": 4,
+  "questions": [
+    {
+      "id": "q04-01",
+      "kind": "predict",
+      "prompt": "What does this print?",
+      "code": "print(\"MSFT\"[1:3])",
+      "options": ["`SF`", "`MSF`", "`SFT`", "`MS`"],
+      "answer": 0,
+      "explain": "A slice `[1:3]` starts at index 1 and stops **before** index 3."
+    }
+  ]
+}
+```
+
+- `id` is `qNN-01`, `qNN-02`, … (`q04a-01` for a supplement). Never renumber: answers are saved by id.
+- `kind` is `predict` (what does the code print), `error` (which exception does it raise) or `concept` (no code).
+- `options` has 2–5 distinct markdown strings; `answer` is the index of the correct one. The site shuffles the options every round, so put the correct one wherever you like.
+- `explain` is markdown shown after answering. Say *why*, not just what.
+- **The validator runs every `predict` and `error` snippet.** For `predict`, the correct option (backticks stripped; `` `8`, then `None` `` means two lines; `nothing` means no output) must equal what the code prints, and no other option may also match. For `error`, the correct option must be the exception's class name.
+- Teach before you test: only syntax from this lesson or earlier.
 
 ## Full example
 

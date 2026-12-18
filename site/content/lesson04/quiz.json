@@ -1,0 +1,116 @@
+{
+ "lesson": 4,
+ "questions": [
+  {
+   "id": "q04-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(\"MSFT\"[1:3])",
+   "options": [
+    "`SF`",
+    "`MSF`",
+    "`SFT`",
+    "`MS`"
+   ],
+   "answer": 0,
+   "explain": "A slice `[1:3]` starts at index 1 and stops **before** index 3."
+  },
+  {
+   "id": "q04-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "a = [10, 20, 30]\nb = a\nb[0] = 99\nprint(a)",
+   "options": [
+    "`[99, 20, 30]`",
+    "`[10, 20, 30]`",
+    "`[99]`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`b = a` makes an **alias**, so both names point at one list."
+  },
+  {
+   "id": "q04-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "x = [1, 2]\ny = x.append(3)\nprint(y)",
+   "options": [
+    "`None`",
+    "`[1, 2, 3]`",
+    "`[1, 2]`",
+    "`3`"
+   ],
+   "answer": 0,
+   "explain": "`.append` changes the list and returns None."
+  },
+  {
+   "id": "q04-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "s = '  tsla '\ns.strip()\nprint(repr(s))",
+   "options": [
+    "`'  tsla '`",
+    "`'tsla'`",
+    "`'TSLA'`",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "String methods return a **new** string. `s.strip()` on its own line throws the result away."
+  },
+  {
+   "id": "q04-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print('BUY  10 AAPL'.split())",
+   "options": [
+    "`['BUY', '10', 'AAPL']`",
+    "`['BUY 10 AAPL']`",
+    "`['BUY', 10, 'AAPL']`",
+    "`('BUY', '10', 'AAPL')`"
+   ],
+   "answer": 0,
+   "explain": "`.split()` gives a list of **strings**, splitting on any run of spaces."
+  },
+  {
+   "id": "q04-06",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print('NVDA'[-1])",
+   "options": [
+    "`A`",
+    "`N`",
+    "`V`",
+    "`D`"
+   ],
+   "answer": 0,
+   "explain": "Index −1 is the last item."
+  },
+  {
+   "id": "q04-07",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print('-5'.isdigit())",
+   "options": [
+    "`False`",
+    "`True`",
+    "`-5`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`.isdigit()` is False because of the minus sign. That's why the Lesson 4 lab checks qty with `isdigit()` first."
+  },
+  {
+   "id": "q04-08",
+   "kind": "concept",
+   "prompt": "Why is `def add_fill(fill, book=[])` a bug?",
+   "options": [
+    "The default list is created once, so every call shares and grows the same list",
+    "Lists can't be default values",
+    "`book` shadows a built-in name",
+    "It returns None"
+   ],
+   "answer": 0,
+   "explain": "Defaults are evaluated when `def` runs. Use `book=None`, then create a new list inside the function."
+  }
+ ]
+}

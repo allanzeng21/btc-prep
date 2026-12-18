@@ -1,0 +1,115 @@
+{
+ "lesson": "4B",
+ "questions": [
+  {
+   "id": "q04b-01",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "prices = [101, 102, 103]\nprices[3]",
+   "options": [
+    "`IndexError`",
+    "`KeyError`",
+    "`ValueError`",
+    "`TypeError`"
+   ],
+   "answer": 0,
+   "explain": "Valid indexes for 3 items are 0, 1 and 2."
+  },
+  {
+   "id": "q04b-02",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "\"AAPL\" + 5",
+   "options": [
+    "`TypeError`",
+    "`ValueError`",
+    "`NameError`",
+    "`SyntaxError`"
+   ],
+   "answer": 0,
+   "explain": "You can't add a string and an int. Use `str(5)` or an f-string."
+  },
+  {
+   "id": "q04b-03",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "int(\"12.5\")",
+   "options": [
+    "`ValueError`",
+    "`TypeError`",
+    "`IndexError`",
+    "no error; it prints 12"
+   ],
+   "answer": 0,
+   "explain": "Right type (a string), but `int` can't read \"12.5\". Use `float` first."
+  },
+  {
+   "id": "q04b-04",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "fills = [1, 2].append(3)\nfills.append(4)",
+   "options": [
+    "`AttributeError`",
+    "`TypeError`",
+    "`NameError`",
+    "`IndexError`"
+   ],
+   "answer": 0,
+   "explain": "`[1, 2].append(3)` returns None, so `fills` is None, and None has no `.append`."
+  },
+  {
+   "id": "q04b-05",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "total = 10\nprint(totl)",
+   "options": [
+    "`NameError`",
+    "`ValueError`",
+    "`KeyError`",
+    "`SyntaxError`"
+   ],
+   "answer": 0,
+   "explain": "`totl` was never defined. It's a typo for `total`."
+  },
+  {
+   "id": "q04b-06",
+   "kind": "predict",
+   "prompt": "What does this print? (No crash.)",
+   "code": "prices = [3, 1, 2]\ncount = 0\nfor i in range(len(prices)):\n    if prices[i] > prices[i - 1]:\n        count = count + 1\nprint(count)",
+   "options": [
+    "`2`",
+    "`1`",
+    "`0`",
+    "`3`"
+   ],
+   "answer": 0,
+   "explain": "At i = 0, `prices[i - 1]` is `prices[-1]`, the last price (2). So 3 > 2 counts as an \"up day\" too. The sneaky negative-index bug from the lesson."
+  },
+  {
+   "id": "q04b-07",
+   "kind": "concept",
+   "prompt": "Where do you start reading a traceback?",
+   "options": [
+    "The last line: the error type and message",
+    "The first `File` line",
+    "The middle",
+    "The line with the most `^` marks"
+   ],
+   "answer": 0,
+   "explain": "Bottom up: the last line says *what*, the line above it says *where*, and going up shows *how you got there*."
+  },
+  {
+   "id": "q04b-08",
+   "kind": "concept",
+   "prompt": "Your code gives a wrong answer (no crash). What's the best first step?",
+   "options": [
+    "Make a trace table for the smallest input that shows the bug",
+    "Rewrite the function from scratch",
+    "Add try/except around it",
+    "Change several lines and rerun"
+   ],
+   "answer": 0,
+   "explain": "Reproduce it small, then trace. Test one guess at a time."
+  }
+ ]
+}

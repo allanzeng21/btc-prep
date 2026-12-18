@@ -1,0 +1,115 @@
+{
+ "lesson": "4A",
+ "questions": [
+  {
+   "id": "q04a-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(sum([2, 4, 6]) / 3)",
+   "options": [
+    "`4.0`",
+    "`4`",
+    "`12`",
+    "`3`"
+   ],
+   "answer": 0,
+   "explain": "`sum` is 12 and `/` always gives a float."
+  },
+  {
+   "id": "q04a-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(len(list(zip([1, 2, 3], [4, 5]))))",
+   "options": [
+    "`2`",
+    "`3`",
+    "`5`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`zip` stops at the **shorter** list, so there are 2 pairs."
+  },
+  {
+   "id": "q04a-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(\"-\".join([\"BUY\", \"10\", \"AAPL\"]))",
+   "options": [
+    "`BUY-10-AAPL`",
+    "`BUY10AAPL`",
+    "`['BUY', '10', 'AAPL']`",
+    "`-BUY-10-AAPL-`"
+   ],
+   "answer": 0,
+   "explain": "The glue goes *between* the items, not around them."
+  },
+  {
+   "id": "q04a-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "for i, s in enumerate(['AAPL', 'MSFT']):\n    last = f'{i} {s}'\nprint(last)",
+   "options": [
+    "`1 MSFT`",
+    "`0 AAPL`",
+    "`MSFT 1`",
+    "`2 MSFT`"
+   ],
+   "answer": 0,
+   "explain": "`enumerate` counts from 0, so MSFT is at index 1."
+  },
+  {
+   "id": "q04a-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "p = [100, 105, 102]\nout = []\nfor a, b in zip(p, p[1:]):\n    out.append(b - a)\nprint(out)",
+   "options": [
+    "`[5, -3]`",
+    "`[5, -3, 2]`",
+    "`[105, 102]`",
+    "`[-3]`"
+   ],
+   "answer": 0,
+   "explain": "`zip(p, p[1:])` pairs each price with the next one, so there are 2 changes for 3 prices."
+  },
+  {
+   "id": "q04a-06",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "max([])",
+   "options": [
+    "`ValueError`",
+    "`IndexError`",
+    "`TypeError`",
+    "no error; it prints `None`"
+   ],
+   "answer": 0,
+   "explain": "`max()` of an empty list raises `ValueError` (\"max() arg is an empty sequence\"). Guard empty lists first."
+  },
+  {
+   "id": "q04a-07",
+   "kind": "concept",
+   "prompt": "\"Return the first symbol over $500\" uses which loop pattern?",
+   "options": [
+    "Find: `return` inside the loop, `return None` after it",
+    "Accumulate",
+    "Count",
+    "Filter"
+   ],
+   "answer": 0,
+   "explain": "Find stops at the first match. Only the find pattern returns from inside the loop."
+  },
+  {
+   "id": "q04a-08",
+   "kind": "concept",
+   "prompt": "A function with an accumulator returns after just one item. The most likely bug?",
+   "options": [
+    "`return` is indented inside the loop",
+    "The accumulator starts at 0",
+    "It uses `+=`",
+    "The list is empty"
+   ],
+   "answer": 0,
+   "explain": "A `return` inside the loop ends the function on the first pass. Move it back to line up with `for`."
+  }
+ ]
+}

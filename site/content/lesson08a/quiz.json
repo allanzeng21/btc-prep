@@ -1,0 +1,113 @@
+{
+ "lesson": "8A",
+ "questions": [
+  {
+   "id": "q08a-01",
+   "kind": "concept",
+   "prompt": "Step 1 of the problem-solving method is…",
+   "options": [
+    "Restate the inputs and outputs in one sentence",
+    "Write the code",
+    "Look for a library",
+    "Write the tests"
+   ],
+   "answer": 0,
+   "explain": "Restate → examples by hand → plan in comments → code one step at a time → check the edges."
+  },
+  {
+   "id": "q08a-02",
+   "kind": "concept",
+   "prompt": "\"Skip the bad rows and keep going\" calls for…",
+   "options": [
+    "`try` / `except ValueError`",
+    "`raise ValueError`",
+    "An `assert`",
+    "A `while True` loop"
+   ],
+   "answer": 0,
+   "explain": "Skip and log for messy data you expect. `raise` when the program can't sensibly continue."
+  },
+  {
+   "id": "q08a-03",
+   "kind": "concept",
+   "prompt": "\"Sort fills by notional, biggest first\" is…",
+   "options": [
+    "`sorted(fills, key=lambda f: f.qty * f.price, reverse=True)`",
+    "`fills.sort()`",
+    "`max(fills)`",
+    "`sorted(fills, reverse=True)`"
+   ],
+   "answer": 0,
+   "explain": "`key=` says *what* to sort by; `reverse=True` puts the biggest first."
+  },
+  {
+   "id": "q08a-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print('a,1\\nb,2'.splitlines())",
+   "options": [
+    "`['a,1', 'b,2']`",
+    "`['a', '1', 'b', '2']`",
+    "`'a,1b,2'`",
+    "`2`"
+   ],
+   "answer": 0,
+   "explain": "`.splitlines()` splits a multi-line string into its lines."
+  },
+  {
+   "id": "q08a-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "for n, line in enumerate(['x'], start=1):\n    print(n, line)",
+   "options": [
+    "`1 x`",
+    "`0 x`",
+    "`x 1`",
+    "`1`"
+   ],
+   "answer": 0,
+   "explain": "`enumerate(..., start=1)` counts from 1, which is handy for line numbers."
+  },
+  {
+   "id": "q08a-06",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "p = [1, 2, 3, 4]\nprint([sum(p[i:i + 3]) / 3 for i in range(len(p) - 2)])",
+   "options": [
+    "`[2.0, 3.0]`",
+    "`[1.5, 2.5, 3.5]`",
+    "`[2, 3]`",
+    "`[6, 9]`"
+   ],
+   "answer": 0,
+   "explain": "Windows of 3: (1, 2, 3) → 2.0 and (2, 3, 4) → 3.0."
+  },
+  {
+   "id": "q08a-07",
+   "kind": "concept",
+   "prompt": "Why split a blotter into `parse_fill`, `load_fills`, `build_book` and `report`?",
+   "options": [
+    "Each piece can be tested alone, so a bug points to one box",
+    "It runs faster",
+    "Python requires it",
+    "It uses less memory"
+   ],
+   "answer": 0,
+   "explain": "Decomposition: each function has one job and a known input and output shape."
+  },
+  {
+   "id": "q08a-08",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(7 // 2 + 7 % 2)",
+   "options": [
+    "`4`",
+    "`3`",
+    "`2`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "7 // 2 = 3 and 7 % 2 = 1, so 3 + 1 = 4."
+  }
+ ]
+}

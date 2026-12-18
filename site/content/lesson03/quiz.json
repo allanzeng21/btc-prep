@@ -1,0 +1,115 @@
+{
+ "lesson": 3,
+ "questions": [
+  {
+   "id": "q03-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def double(x):\n    y = x * 2\n\nprint(double(4))",
+   "options": [
+    "`None`",
+    "`8`",
+    "`4`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "The function **prints** nothing and **returns** nothing, so the call's value is `None`. (Lesson 3's most important idea.)"
+  },
+  {
+   "id": "q03-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def double(x):\n    print(x * 2)\n\nprint(double(4))",
+   "options": [
+    "`8`, then `None`",
+    "`8`",
+    "`None`",
+    "`8`, then `8`"
+   ],
+   "answer": 0,
+   "explain": "Inside, `print` shows 8. The function returns nothing, so the outer `print` shows None."
+  },
+  {
+   "id": "q03-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def grow(amount, rate=0.5):\n    return amount * (1 + rate)\n\nprint(grow(100))",
+   "options": [
+    "`150.0`",
+    "`100.0`",
+    "`200.0`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`rate` keeps its default 0.5 because only `amount` was passed: 100 × 1.5 = 150.0."
+  },
+  {
+   "id": "q03-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "x = 5\ndef f():\n    x = 10\n    return x\nf()\nprint(x)",
+   "options": [
+    "`5`",
+    "`10`",
+    "`15`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`x = 10` inside the function makes a **local** name. The global x is untouched."
+  },
+  {
+   "id": "q03-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(2 + 3 * 4)",
+   "options": [
+    "`14`",
+    "`20`",
+    "`10`",
+    "`24`"
+   ],
+   "answer": 0,
+   "explain": "`*` happens before `+`: 2 + (3 × 4) = 14."
+  },
+  {
+   "id": "q03-06",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def sign(x):\n    if x < 0:\n        return 'neg'\n    return 'pos'\n\nprint(sign(-2))",
+   "options": [
+    "`neg`",
+    "`neg` then `pos`",
+    "`pos`",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "`return` ends the function at once. That's what makes a **guard clause** work."
+  },
+  {
+   "id": "q03-07",
+   "kind": "concept",
+   "prompt": "Which is a **pure** function?",
+   "options": [
+    "One that returns a value computed only from its arguments, and changes nothing else",
+    "One that prints its result",
+    "One that appends to a global list",
+    "One with no parameters"
+   ],
+   "answer": 0,
+   "explain": "A pure function depends only on its inputs and has no side effects, so it's easy to test."
+  },
+  {
+   "id": "q03-08",
+   "kind": "concept",
+   "prompt": "In `def pnl(entry, exit_price, qty):` and `pnl(10, 12, 5)`, what are `10, 12, 5`?",
+   "options": [
+    "Arguments",
+    "Parameters",
+    "Return values",
+    "Keywords"
+   ],
+   "answer": 0,
+   "explain": "Parameters are the names in the `def`; arguments are the values you pass when you call it."
+  }
+ ]
+}

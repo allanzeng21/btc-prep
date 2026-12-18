@@ -7,6 +7,7 @@ import { onStatus } from "./runner.js";
 import { pySidebar } from "./py-sidebar.js";
 import { renderReview, dueCount } from "./review.js";
 import { loadCatalog } from "./catalog.js";
+import { renderPractice, renderBank } from "./quiz.js";
 
 const BASE = new URL("../", import.meta.url).href; // site root
 const COMP = Date.UTC(2027, 1, 27); // Traders at Berkeley competition, Feb 27–28, 2027
@@ -107,7 +108,7 @@ function markActive() {
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const route = location.hash === "#/drills" || location.hash === "#/review" ? location.hash : m ? "" : "#/";
+  const route = ["#/drills", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : m ? "" : "#/";
   document.querySelectorAll(".topnav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === route));
 }
 
@@ -190,10 +191,37 @@ async function renderHome() {
   }
 
   const today = todayStrip();
+  const statN = (n, label) => h("div", { class: "hstat" }, h("b", { text: String(n) }), h("span", { text: label }));
+  const quizStat = h("b", { text: "…" });
+  const probStat = h("b", { text: "…" });
+  const quizBar = h("span", { class: "hbar-fill" });
+  const quizText = h("span", { class: "hbar-text", text: "Quiz progress" });
+  const hero = h("header", { class: "hero", "data-enter": "" },
+    h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "BTC PREP" }), h("span", { text: "Traders at Berkeley" }), h("span", { text: "·" }), h("span", { text: "Competition Feb 27–28, 2027" })),
+    h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
+    h("p", { class: "hero-sub", text: "From your first variable to a market-making bot, one lesson at a time." }),
+    h("div", { class: "hero-stats" },
+      statN(index.lessons.filter((l) => !l.part).length, "lessons"),
+      statN(index.lessons.filter((l) => l.part).length, "supplements"),
+      h("div", { class: "hstat" }, probStat, h("span", { text: "problems" })),
+      h("div", { class: "hstat" }, quizStat, h("span", { text: "quiz questions" })),
+      h("div", { class: "hbar", title: "Quiz questions answered" }, quizText, h("span", { class: "hbar-track" }, quizBar))),
+    h("div", { class: "hero-cta" },
+      h("a", { class: "btn primary btn-lg", href: next ? `#/lesson/${key(next)}` : "#/", text: next ? `${done ? "Continue" : "Start"} Lesson ${label(next)} →` : "Review your hardest labs →" }),
+      h("a", { class: "btn btn-lg", href: "#/practice", text: "Practice quiz" }),
+      h("a", { class: "btn ghost btn-lg", href: "#/review", text: "Spaced review" })),
+  );
+  loadCatalog(BASE, index).then((cat) => {
+    const qs = cat.rows.flatMap((r) => r.questions);
+    const ps = cat.rows.flatMap((r) => r.problems);
+    const answered = qs.filter((q) => progress.quizStat(q.id)).length;
+    quizStat.textContent = String(qs.length);
+    probStat.textContent = String(ps.length);
+    quizText.textContent = `Quiz ${answered} / ${qs.length} · Problems ${ps.filter((p) => progress.isPassed(p.id)).length} / ${ps.length}`;
+    quizBar.style.width = `${qs.length ? (100 * answered) / qs.length : 0}%`;
+  }).catch(() => {});
   const page = h("div", { class: "home" },
-    h("header", { class: "home-head", "data-enter": "" },
-      h("p", { class: "eyebrow", text: "Traders at Berkeley · trading competition prep" }),
-      h("h1", {}, "Python to quant, ", h("span", { class: "dim", text: "one lesson at a time." }))),
+    hero,
     today.el,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
     board,
@@ -289,6 +317,8 @@ async function fillBoardMastery(board) {
 }
 
 async function refreshReviewBadge() {
+  const mb = document.getElementById("mistake-count");
+  if (mb) mb.textContent = String(progress.mistakes().length);
   const badge = document.getElementById("review-badge");
   if (!badge || !index) return;
   try {
@@ -344,7 +374,13 @@ async function route() {
   markActive();
   const hash = location.hash;
   try {
-    if (hash === "#/review") {
+    if (hash === "#/practice" || hash === "#/mistakes") {
+      document.title = (hash === "#/practice" ? "Practice" : "Mistake log") + " · btc-prep";
+      await renderPractice(main, BASE, index, { mistakesOnly: hash === "#/mistakes" });
+    } else if (hash === "#/bank") {
+      document.title = "Question bank · btc-prep";
+      await renderBank(main, BASE, index);
+    } else if (hash === "#/review") {
       document.title = "Review · btc-prep";
       await renderReview(main, BASE, index);
     } else if (hash === "#/drills") {
@@ -417,7 +453,28 @@ function setupProgressButtons() {
   });
 }
 
+function setupTheme() {
+  const root = document.documentElement;
+  const mq = window.matchMedia("(prefers-color-scheme: light)");
+  const apply = (pref) => {
+    root.dataset.themePref = pref;
+    root.dataset.theme = pref === "light" || (pref === "system" && mq.matches) ? "light" : "dark";
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === pref)));
+  };
+  document.querySelectorAll("[data-theme-set]").forEach((b) =>
+    b.addEventListener("click", () => {
+      try {
+        localStorage.setItem("btcprep:theme", b.dataset.themeSet);
+      } catch {}
+      apply(b.dataset.themeSet);
+    }),
+  );
+  mq.addEventListener("change", () => root.dataset.themePref === "system" && apply("system"));
+  apply(root.dataset.themePref || "system");
+}
+
 async function main_() {
+  setupTheme();
   pySidebar.init();
   setupProgressButtons();
   index = await (await fetch(`${BASE}content/index.json`, { cache: "no-cache" })).json();

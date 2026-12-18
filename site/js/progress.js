@@ -6,13 +6,16 @@
 //   reviews: {problemId: {level, due: "YYYY-MM-DD", last: "YYYY-MM-DD"}}  spaced review schedule
 //   activity: {"YYYY-MM-DD": count}                                        days you studied (streak, heatmap)
 //   scroll: {"04": y}                                                       where you left each lesson
+//   quiz: {questionId: {right, wrong, last, ok}}                            quiz answer history
+//   mistakes: {questionId: iso}                                             the mistake log
+//   flags: {questionId: iso}                                                questions flagged for review
 const KEY = "btcprep:v1";
 
 // Column order of drills.csv. date first; the rest were added as the drill panel grew.
 export const DRILL_COLS = ["date", "zetamac1", "zetamac2", "prob_correct", "ci_hits", "prob_total", "ci_total", "math_correct", "math_total"];
 
 function empty() {
-  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {} };
+  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {}, quiz: {}, mistakes: {}, flags: {} };
 }
 
 function load() {
@@ -119,6 +122,38 @@ export const progress = {
     }
     return n;
   },
+  // ---- quiz ----
+  quizStat: (id) => state.quiz[id] || null,
+  // A wrong answer goes in the mistake log; a right answer in a mistake-log round takes it out.
+  recordAnswer(id, ok, { clearMistake = false } = {}) {
+    const s = state.quiz[id] || { right: 0, wrong: 0 };
+    if (ok) s.right += 1;
+    else s.wrong += 1;
+    s.last = new Date().toISOString();
+    s.ok = ok;
+    state.quiz[id] = s;
+    if (!ok) state.mistakes[id] = s.last;
+    else if (clearMistake) delete state.mistakes[id];
+    bump();
+    save();
+  },
+  mistakes: () => Object.keys(state.mistakes),
+  resetQuiz() {
+    state.quiz = {};
+    save();
+  },
+  isMistake: (id) => Boolean(state.mistakes[id]),
+  clearMistakes() {
+    state.mistakes = {};
+    save();
+  },
+  isFlagged: (id) => Boolean(state.flags[id]),
+  toggleFlag(id) {
+    if (state.flags[id]) delete state.flags[id];
+    else state.flags[id] = new Date().toISOString();
+    save();
+    return Boolean(state.flags[id]);
+  },
   // ---- resume position ----
   getScroll: (nn) => state.scroll[nn] || 0,
   setScroll(nn, y) {
@@ -208,6 +243,9 @@ export const progress = {
       reviews: plainObj(data.reviews),
       activity: plainObj(data.activity),
       scroll: plainObj(data.scroll),
+      quiz: plainObj(data.quiz),
+      mistakes: plainObj(data.mistakes),
+      flags: plainObj(data.flags),
     };
     save();
   },

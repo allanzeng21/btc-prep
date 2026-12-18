@@ -1,0 +1,115 @@
+{
+ "lesson": 5,
+ "questions": [
+  {
+   "id": "q05-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "pos = {\"AAPL\": 100}\nprint(pos.get(\"NVDA\", 0))",
+   "options": [
+    "`0`",
+    "`None`",
+    "an error",
+    "`{}`"
+   ],
+   "answer": 0,
+   "explain": "`.get(key, default)` returns the default when the key is missing."
+  },
+  {
+   "id": "q05-02",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "pos = {\"AAPL\": 100}\npos[\"NVDA\"]",
+   "options": [
+    "`KeyError`",
+    "`IndexError`",
+    "`ValueError`",
+    "`AttributeError`"
+   ],
+   "answer": 0,
+   "explain": "Square brackets on a missing key raise `KeyError`. Use `in` or `.get`."
+  },
+  {
+   "id": "q05-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(len({\"AAPL\", \"MSFT\", \"AAPL\"}))",
+   "options": [
+    "`2`",
+    "`3`",
+    "`1`",
+    "`{'AAPL', 'MSFT'}`"
+   ],
+   "answer": 0,
+   "explain": "A set keeps only unique items."
+  },
+  {
+   "id": "q05-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "c = {}\nfor s in [\"AAPL\", \"MSFT\", \"AAPL\"]:\n    c[s] = c.get(s, 0) + 1\nprint(c)",
+   "options": [
+    "`{'AAPL': 2, 'MSFT': 1}`",
+    "`{'AAPL': 1, 'MSFT': 1}`",
+    "`{'AAPL': 2}`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "The counting pattern: `.get(k, 0) + 1`."
+  },
+  {
+   "id": "q05-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "a = {\"AAPL\", \"MSFT\", \"NVDA\"}\nb = {\"AAPL\", \"TSLA\"}\nprint(sorted(a - b))",
+   "options": [
+    "`['MSFT', 'NVDA']`",
+    "`['AAPL']`",
+    "`['AAPL', 'MSFT', 'NVDA', 'TSLA']`",
+    "`['TSLA']`"
+   ],
+   "answer": 0,
+   "explain": "`a - b` keeps what's in a but not in b. `sorted` makes the order predictable."
+  },
+  {
+   "id": "q05-06",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "fill = (\"BUY\", 100)\nfill[1] = 200",
+   "options": [
+    "`TypeError`",
+    "`ValueError`",
+    "`KeyError`",
+    "no error"
+   ],
+   "answer": 0,
+   "explain": "Tuples are immutable: you can't assign to an item."
+  },
+  {
+   "id": "q05-07",
+   "kind": "concept",
+   "prompt": "What does `{}` create?",
+   "options": [
+    "An empty dict",
+    "An empty set",
+    "An empty list",
+    "An empty tuple"
+   ],
+   "answer": 0,
+   "explain": "`{}` is an empty dict. For an empty set, write `set()`."
+  },
+  {
+   "id": "q05-08",
+   "kind": "concept",
+   "prompt": "Which can be a dict key?",
+   "options": [
+    "A tuple like `(\"AAPL\", \"BUY\")`",
+    "A list like `[\"AAPL\"]`",
+    "A dict",
+    "A set"
+   ],
+   "answer": 0,
+   "explain": "Keys must be hashable, which means immutable. Lists, dicts and sets can change, so they can't be keys."
+  }
+ ]
+}

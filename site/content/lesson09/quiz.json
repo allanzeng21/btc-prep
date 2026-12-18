@@ -1,0 +1,111 @@
+{
+ "lesson": 9,
+ "questions": [
+  {
+   "id": "q09-01",
+   "kind": "concept",
+   "prompt": "In pytest, what makes a test function run?",
+   "options": [
+    "Its name starts with `test_` in a `test_*.py` file",
+    "A `@test` decorator",
+    "Calling it at the bottom",
+    "It returns True"
+   ],
+   "answer": 0,
+   "explain": "pytest discovers `test_*` functions in `test_*.py` files automatically."
+  },
+  {
+   "id": "q09-02",
+   "kind": "concept",
+   "prompt": "How do you check that code raises an error in pytest?",
+   "options": [
+    "`with pytest.raises(ValueError):`",
+    "`assert raises(ValueError)`",
+    "`try/except` and print",
+    "`assert ValueError`"
+   ],
+   "answer": 0,
+   "explain": "The `pytest.raises` context manager fails the test if the error *isn't* raised."
+  },
+  {
+   "id": "q09-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "assert 2 + 2 == 4\nprint('ok')",
+   "options": [
+    "`ok`",
+    "`AssertionError`",
+    "nothing",
+    "`True`"
+   ],
+   "answer": 0,
+   "explain": "`assert` does nothing when its condition is true."
+  },
+  {
+   "id": "q09-04",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "assert 0.1 + 0.2 == 0.3",
+   "options": [
+    "`AssertionError`",
+    "`ValueError`",
+    "`AssertError`",
+    "no error"
+   ],
+   "answer": 0,
+   "explain": "A false `assert` raises AssertionError. That's how a failing test is reported."
+  },
+  {
+   "id": "q09-05",
+   "kind": "concept",
+   "prompt": "Why write `assert x == pytest.approx(0.3)` instead of `assert x == 0.3`?",
+   "options": [
+    "Floats carry tiny rounding errors, so compare with a tolerance",
+    "`approx` is faster",
+    "`==` doesn't work in tests",
+    "`approx` rounds to 2 decimals"
+   ],
+   "answer": 0,
+   "explain": "0.1 + 0.2 is 0.30000000000000004, so a plain `==` fails. `pytest.approx` allows a tiny tolerance."
+  },
+  {
+   "id": "q09-06",
+   "kind": "concept",
+   "prompt": "What does `git switch -c feature` do?",
+   "options": [
+    "Creates a branch named feature and moves to it",
+    "Deletes the feature branch",
+    "Commits to feature",
+    "Merges feature into main"
+   ],
+   "answer": 0,
+   "explain": "`-c` creates the branch, then switches to it. `git switch main` goes back."
+  },
+  {
+   "id": "q09-07",
+   "kind": "concept",
+   "prompt": "What is a good test for `average([])`?",
+   "options": [
+    "Assert it returns None (or raises), whichever the spec says",
+    "Skip it; empty lists are rare",
+    "Assert it returns 0",
+    "Print the result"
+   ],
+   "answer": 0,
+   "explain": "Edge cases are where bugs live. Test exactly what the spec promises."
+  },
+  {
+   "id": "q09-08",
+   "kind": "concept",
+   "prompt": "What does a breakpoint in the debugger let you do?",
+   "options": [
+    "Pause and inspect variables at that line",
+    "Speed up the program",
+    "Skip a line",
+    "Catch exceptions"
+   ],
+   "answer": 0,
+   "explain": "Pause, look at the state, then step line by line, instead of guessing."
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "lesson": 1,
+ "questions": [
+  {
+   "id": "q01-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(7 / 2)",
+   "options": [
+    "`3.5`",
+    "`3`",
+    "`4`",
+    "`3.0`"
+   ],
+   "answer": 0,
+   "explain": "`/` always gives a float: 7 / 2 is 3.5."
+  },
+  {
+   "id": "q01-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(7 // 2)",
+   "options": [
+    "`3`",
+    "`3.5`",
+    "`4`",
+    "`-3`"
+   ],
+   "answer": 0,
+   "explain": "`//` is floor division: it divides and rounds **down** to a whole number."
+  },
+  {
+   "id": "q01-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(-7 // 2)",
+   "options": [
+    "`-4`",
+    "`-3`",
+    "`-3.5`",
+    "`3`"
+   ],
+   "answer": 0,
+   "explain": "Floor division rounds toward negative infinity, not toward zero: −3.5 rounds down to −4. A classic trap."
+  },
+  {
+   "id": "q01-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(7 % 2)",
+   "options": [
+    "`1`",
+    "`3`",
+    "`0`",
+    "`2`"
+   ],
+   "answer": 0,
+   "explain": "`%` is the remainder: 7 = 2 × 3 + **1**."
+  },
+  {
+   "id": "q01-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(0.1 + 0.2 == 0.3)",
+   "options": [
+    "`False`",
+    "`True`",
+    "`0.3`",
+    "`Error`"
+   ],
+   "answer": 0,
+   "explain": "0.1 and 0.2 can't be stored exactly in binary, so their sum is 0.30000000000000004. Compare floats with a tolerance, or use `Decimal` for money."
+  },
+  {
+   "id": "q01-06",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(type(4 + 6.0))",
+   "options": [
+    "`<class 'float'>`",
+    "`<class 'int'>`",
+    "`<class 'str'>`",
+    "`10`"
+   ],
+   "answer": 0,
+   "explain": "Mixing an int and a float gives a float, even if the result is a whole number."
+  },
+  {
+   "id": "q01-07",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "x = 1234.5\nprint(f\"${x:,.2f}\")",
+   "options": [
+    "`$1,234.50`",
+    "`$1234.5`",
+    "`$1,234.5`",
+    "`$1234.50`"
+   ],
+   "answer": 0,
+   "explain": "`:,.2f` adds thousands commas and exactly 2 decimals."
+  },
+  {
+   "id": "q01-08",
+   "kind": "concept",
+   "prompt": "You need exact cents in a P&L calculation. Which is the safest?",
+   "options": [
+    "`Decimal(\"0.10\")` built from a string",
+    "`Decimal(0.10)` built from a float",
+    "A plain float `0.10`",
+    "`round(0.10, 2)`"
+   ],
+   "answer": 0,
+   "explain": "Building `Decimal` from a **string** keeps the exact value. `Decimal(0.10)` copies the float's binary error into the Decimal."
+  }
+ ]
+}

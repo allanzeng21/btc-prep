@@ -13,7 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131824'/%3E%3Crect x='8' y='13' width='4' height='11' rx='1' fill='%235ab9fc'/%3E%3Crect x='14' y='7' width='4' height='17' rx='1' fill='%235ab9fc'/%3E%3Crect x='20' y='15' width='4' height='9' rx='1' fill='%235ab9fc'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="css/style.css">
@@ -44,6 +44,16 @@
     }
   }
   </script>
+  <script>
+    // Apply the saved theme before first paint (no flash). "system" follows the OS.
+    (function () {
+      var t = "system";
+      try { t = localStorage.getItem("btcprep:theme") || "system"; } catch (e) {}
+      var light = t === "light" || (t === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+      document.documentElement.dataset.themePref = t;
+    })();
+  </script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -51,12 +61,18 @@
   <header class="topbar">
     <button id="menu-btn" type="button" aria-label="Lessons menu" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
     <a class="brand" href="#/" aria-label="btc-prep overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>btc-prep</a>
-    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/drills">Drills</a></nav>
+    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/practice">Practice</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/bank">Question bank</a><a href="#/drills">Drills</a></nav>
+    <a class="mistake-pill" href="#/mistakes" title="Questions you got wrong. Redo them until they leave."><span aria-hidden="true">✗</span> Mistake log <b id="mistake-count">0</b></a>
     <span id="py-status" class="py-status" data-state="idle"></span>
     <button id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
       <span class="editor-toggle-icon" aria-hidden="true">&lt;/&gt;</span>
       <span>Python</span>
     </button>
+    <div class="theme-toggle" role="group" aria-label="Appearance">
+      <button type="button" data-theme-set="system" title="Follow system" aria-label="Follow system">◐</button>
+      <button type="button" data-theme-set="light" title="Light" aria-label="Light mode">☀</button>
+      <button type="button" data-theme-set="dark" title="Dark" aria-label="Dark mode">☾</button>
+    </div>
     <span id="countdown" class="countdown" title="Days to the Traders at Berkeley competition, Feb 27–28, 2027"></span>
   </header>
   <div id="scrim"></div>

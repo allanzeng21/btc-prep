@@ -12,17 +12,25 @@ export function loadCatalog(base, index) {
       .map(async (l) => {
         const key = lessonKey(l);
         try {
-          const r = await fetch(`${base}content/lesson${key}/problems.json`, { cache: "no-cache" });
+          const [r, qr] = await Promise.all([
+            fetch(`${base}content/lesson${key}/problems.json`, { cache: "no-cache" }),
+            fetch(`${base}content/lesson${key}/quiz.json`, { cache: "no-cache" }),
+          ]);
           const data = r.ok ? await r.json() : { problems: [] };
-          return { lesson: l, key, problems: data.problems || [] };
+          const quiz = qr.ok ? await qr.json() : { questions: [] };
+          return { lesson: l, key, problems: data.problems || [], questions: quiz.questions || [] };
         } catch {
-          return { lesson: l, key, problems: [] };
+          return { lesson: l, key, problems: [], questions: [] };
         }
       }),
   ).then((rows) => {
     const byId = new Map();
-    for (const row of rows) for (const p of row.problems) byId.set(p.id, { problem: p, lesson: row.lesson, key: row.key });
-    return { rows, byId };
+    const quizById = new Map();
+    for (const row of rows) {
+      for (const p of row.problems) byId.set(p.id, { problem: p, lesson: row.lesson, key: row.key });
+      for (const q of row.questions) quizById.set(q.id, { question: q, lesson: row.lesson, key: row.key });
+    }
+    return { rows, byId, quizById };
   });
   return cache;
 }

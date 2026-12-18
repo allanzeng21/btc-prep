@@ -1,0 +1,115 @@
+{
+ "lesson": 7,
+ "questions": [
+  {
+   "id": "q07-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print([x * 2 for x in range(5) if x % 2 == 0])",
+   "options": [
+    "`[0, 4, 8]`",
+    "`[0, 2, 4, 6, 8]`",
+    "`[0, 4]`",
+    "`[2, 6]`"
+   ],
+   "answer": 0,
+   "explain": "Keep the even x from 0–4 (0, 2, 4), then double each one."
+  },
+  {
+   "id": "q07-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(sorted(['AAPL', 'MU'], key=len))",
+   "options": [
+    "`['MU', 'AAPL']`",
+    "`['AAPL', 'MU']`",
+    "`[2, 4]`",
+    "`['MU']`"
+   ],
+   "answer": 0,
+   "explain": "`key=len` sorts by length, so 'MU' (2) comes before 'AAPL' (4)."
+  },
+  {
+   "id": "q07-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print((lambda q: q * 2)(5))",
+   "options": [
+    "`10`",
+    "`5`",
+    "`25`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "A lambda is a one-expression function: (lambda q: q * 2)(5) = 10."
+  },
+  {
+   "id": "q07-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def counter():\n    count = 0\n    def bump():\n        nonlocal count\n        count += 1\n        return count\n    return bump\n\nb = counter()\nb(); b()\nprint(b())",
+   "options": [
+    "`3`",
+    "`1`",
+    "`0`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "The closure remembers `count` between calls (`nonlocal`), so it's 3 after three calls."
+  },
+  {
+   "id": "q07-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print({s: len(s) for s in [\"AAPL\", \"MU\"]})",
+   "options": [
+    "`{'AAPL': 4, 'MU': 2}`",
+    "`['AAPL', 'MU']`",
+    "`{4: 'AAPL', 2: 'MU'}`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "A dict comprehension builds key: value pairs."
+  },
+  {
+   "id": "q07-06",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nprint(fact(5))",
+   "options": [
+    "`120`",
+    "`24`",
+    "`5`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "5 × 4 × 3 × 2 × 1 = 120. The base case stops the recursion at 1."
+  },
+  {
+   "id": "q07-07",
+   "kind": "concept",
+   "prompt": "What's the difference between `sorted(xs, key=f)` and `sorted(xs, key=f())`?",
+   "options": [
+    "`key=f` passes the function; `key=f()` calls it once and passes the result",
+    "No difference",
+    "`key=f()` is faster",
+    "`key=f` sorts in reverse"
+   ],
+   "answer": 0,
+   "explain": "`sorted` needs a function to call on each item, not the result of one call."
+  },
+  {
+   "id": "q07-08",
+   "kind": "concept",
+   "prompt": "A recursive function never stops (RecursionError). The likely cause?",
+   "options": [
+    "A missing or unreachable base case",
+    "Too many parameters",
+    "Using a lambda",
+    "Returning a list"
+   ],
+   "answer": 0,
+   "explain": "Every recursion needs a base case it's guaranteed to reach."
+  }
+ ]
+}

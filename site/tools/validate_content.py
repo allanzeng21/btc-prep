@@ -83,6 +83,85 @@ class Report:
         self.warnings.append(f"{where}: {msg}")
 
 
+# ------------------------------------------------------------------ quiz.json
+QUIZ_KINDS = {"predict", "error", "concept"}
+QUIZ_KEYS = {"id", "kind", "prompt", "code", "options", "answer", "explain"}
+QUIZ_ID_RE = re.compile(r"^q(\d\d[a-z]?)-\d\d$")
+
+
+def _norm_option(text: str) -> str:
+    """`[1, 2]` -> [1, 2];  `8`, then `None` -> 8\nNone;  nothing -> ''."""
+    t = text.strip()
+    if t == "nothing":
+        return ""
+    return t.replace("`, then `", "\n").strip("`")
+
+
+def run_snippet(code: str) -> tuple[str, str | None]:
+    """Run a quiz snippet in a fresh interpreter. Returns (stdout, exception class name or None)."""
+    wrapper = (
+        "import sys, io\n_buf = io.StringIO()\n_old = sys.stdout\nsys.stdout = _buf\n_err = None\n"
+        "try:\n    exec(compile(sys.stdin.read(), '<quiz>', 'exec'), {'__name__': '__main__'})\n"
+        "except BaseException as e:\n    _err = type(e).__name__\n"
+        "sys.stdout = _old\nimport json\nprint(json.dumps([_buf.getvalue(), _err]))\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        proc = subprocess.run([sys.executable, "-I", "-c", wrapper], input=code, capture_output=True, text=True, timeout=TIMEOUT_S, cwd=tmp)
+    out, err = json.loads(proc.stdout.strip().splitlines()[-1])
+    return out, err
+
+
+def check_quiz(nn: str, data, rep: Report, seen: set, run: bool):
+    where = f"lesson{nn}/quiz.json"
+    if not isinstance(data, dict) or set(data) != {"lesson", "questions"} or not isinstance(data["questions"], list):
+        rep.err(where, 'top level must be {"lesson": N, "questions": [...]}')
+        return 0
+    if data["lesson"] != lesson_label(nn):
+        rep.err(where, f'"lesson" must be {lesson_label(nn)!r}')
+    for k, q in enumerate(data["questions"]):
+        w = f"{where} #{k + 1}"
+        if not isinstance(q, dict) or not ({"id", "kind", "prompt", "options", "answer", "explain"} <= set(q) <= QUIZ_KEYS):
+            rep.err(w, f"keys must be {sorted(QUIZ_KEYS)} (code optional)")
+            continue
+        m = QUIZ_ID_RE.match(q["id"])
+        if not m or m.group(1) != nn:
+            rep.err(w, f"id must look like q{nn}-01, got {q['id']!r}")
+        if q["id"] in seen:
+            rep.err(w, f"duplicate id {q['id']}")
+        seen.add(q["id"])
+        w = f"{where} [{q['id']}]"
+        if q["kind"] not in QUIZ_KINDS:
+            rep.err(w, f"kind must be one of {sorted(QUIZ_KINDS)}")
+        opts = q["options"]
+        if not isinstance(opts, list) or not 2 <= len(opts) <= 5 or len(set(opts)) != len(opts):
+            rep.err(w, "options must be 2-5 distinct strings")
+            continue
+        if not isinstance(q["answer"], int) or not 0 <= q["answer"] < len(opts):
+            rep.err(w, "answer must be the index of the correct option")
+            continue
+        if q["kind"] in ("predict", "error") and not q.get("code"):
+            rep.err(w, f"a {q['kind']} question needs code")
+            continue
+        if not run or q["kind"] == "concept":
+            continue
+        out, exc = run_snippet(q["code"])
+        if q["kind"] == "error":
+            actual = exc or "(no error)"
+            if _norm_option(opts[q["answer"]]) != actual:
+                rep.err(w, f"code raises {actual}, but the marked answer is {opts[q['answer']]!r}")
+        else:
+            if exc:
+                rep.err(w, f"code raised {exc}; a predict question must run cleanly")
+                continue
+            actual = out.strip()
+            if _norm_option(opts[q["answer"]]) != actual:
+                rep.err(w, f"code prints {actual!r}, but the marked answer is {opts[q['answer']]!r}")
+            for i, o in enumerate(opts):
+                if i != q["answer"] and _norm_option(o) == actual:
+                    rep.err(w, f"option {i} also matches the real output")
+    return len(data["questions"])
+
+
 # ---------------------------------------------------------------- running code
 def run_check(code: str, tests: list, files: dict | None, packages: list) -> dict:
     """Run checker.check_code in a fresh subprocess with a timeout."""
@@ -495,6 +574,8 @@ def main(argv=None):
 
     seen_ids: set = set()
     seen_drill_ids: set = set()
+    seen_quiz_ids: set = set()
+    quiz_count = 0
     counts = {"verified": 0, "missing_solution": []}
     placeholder_lessons = []
     checked = 0
@@ -541,6 +622,12 @@ def main(argv=None):
                 rep.err(f"lesson{nn}/drill.json", f"invalid JSON: {exc}")
             else:
                 check_drill(nn, drill_data, rep, seen_drill_ids)
+        quiz_path = folder / "quiz.json"
+        if quiz_path.exists():
+            try:
+                quiz_count += check_quiz(nn, json.loads(quiz_path.read_text()), rep, seen_quiz_ids, not args.no_run)
+            except json.JSONDecodeError as exc:
+                rep.err(f"lesson{nn}/quiz.json", f"invalid JSON: {exc}")
         try:
             text = (folder / "lesson.md").read_text()
         except FileNotFoundError:
@@ -561,6 +648,7 @@ def main(argv=None):
     for e in rep.errors:
         print("ERROR", e)
     summary = f"{checked} lesson(s) checked, {len(rep.errors)} error(s), {len(rep.warnings)} warning(s)"
+    summary += f"; {quiz_count} quiz question(s)"
     if placeholder_lessons:
         summary += f"; placeholders in lessons {placeholder_lessons}"
     if args.solutions:

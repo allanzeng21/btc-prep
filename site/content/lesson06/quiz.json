@@ -1,0 +1,114 @@
+{
+ "lesson": 6,
+ "questions": [
+  {
+   "id": "q06-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def to_int(s):\n    try:\n        return int(s)\n    except ValueError:\n        return -1\n\nprint(to_int(\"x\"))",
+   "options": [
+    "`-1`",
+    "`7`",
+    "an error",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "`int(\"x\")` raises ValueError, which is caught, so the function returns −1."
+  },
+  {
+   "id": "q06-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "def to_int(s):\n    try:\n        return int(s)\n    except ValueError:\n        return -1\n\nprint(to_int(\"7\") + to_int(\"x\"))",
+   "options": [
+    "`6`",
+    "`7`",
+    "`-1`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "7 + (−1) = 6."
+  },
+  {
+   "id": "q06-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "try:\n    raise ValueError(\"qty must be positive, got -5\")\nexcept ValueError as err:\n    print(err)",
+   "options": [
+    "`qty must be positive, got -5`",
+    "`ValueError`",
+    "`-5`",
+    "nothing"
+   ],
+   "answer": 0,
+   "explain": "`except ValueError as err:` gives you the error object, and printing it shows the message you raised."
+  },
+  {
+   "id": "q06-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "import csv\nrow = next(csv.reader([\"AAPL,100,189.5\"]))\nprint(type(row[1]))",
+   "options": [
+    "`<class 'str'>`",
+    "`<class 'int'>`",
+    "`<class 'float'>`",
+    "`<class 'list'>`"
+   ],
+   "answer": 0,
+   "explain": "Everything read from a CSV is text. Convert with `int()` or `float()`."
+  },
+  {
+   "id": "q06-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "import json\nprint(json.loads('{\"a\": 1}'))",
+   "options": [
+    "`{'a': 1}`",
+    "`'{\"a\": 1}'`",
+    "`a`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "`json.loads` turns JSON text back into a Python dict."
+  },
+  {
+   "id": "q06-06",
+   "kind": "concept",
+   "prompt": "What does `open(path, \"w\")` do to an existing file?",
+   "options": [
+    "Erases it, then lets you write",
+    "Appends to the end",
+    "Opens it read-only",
+    "Raises an error"
+   ],
+   "answer": 0,
+   "explain": "`\"w\"` truncates the file. Use `\"a\"` to append."
+  },
+  {
+   "id": "q06-07",
+   "kind": "concept",
+   "prompt": "Why use `with open(...) as f:`?",
+   "options": [
+    "It closes the file automatically, even if an error happens",
+    "It makes reading faster",
+    "It's required for CSV",
+    "It creates the file if missing"
+   ],
+   "answer": 0,
+   "explain": "The `with` block guarantees the file is closed when the block ends."
+  },
+  {
+   "id": "q06-08",
+   "kind": "concept",
+   "prompt": "Why avoid a bare `except:`?",
+   "options": [
+    "It also hides real bugs, like a typo raising NameError",
+    "It's slower",
+    "It only catches ValueError",
+    "It's a syntax error"
+   ],
+   "answer": 0,
+   "explain": "Catch only what you expect (`except ValueError:`) so unexpected bugs still surface."
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "lesson": 8,
+ "questions": [
+  {
+   "id": "q08-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass Fill:\n    side: str\n    qty: int\n\nprint(Fill('BUY', 10))",
+   "options": [
+    "`Fill(side='BUY', qty=10)`",
+    "`<Fill object>`",
+    "`BUY 10`",
+    "`{'side': 'BUY', 'qty': 10}`"
+   ],
+   "answer": 0,
+   "explain": "`@dataclass` writes a readable `__repr__` for you."
+  },
+  {
+   "id": "q08-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass Q:\n    bid: float\n    ask: float\n\nprint(Q(1.0, 2.0) == Q(1.0, 2.0))",
+   "options": [
+    "`True`",
+    "`False`",
+    "an error",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "A dataclass also writes `__eq__`, which compares the fields."
+  },
+  {
+   "id": "q08-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass Q:\n    bid: float\n    ask: float\n    @property\n    def mid(self):\n        return (self.bid + self.ask) / 2\n\nprint(Q(1.0, 2.0).mid)",
+   "options": [
+    "`1.5`",
+    "`<bound method>`",
+    "an error",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "A `@property` is read like data, with no parentheses."
+  },
+  {
+   "id": "q08-04",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass Q:\n    bid: float\n    ask: float\n\nQ(1.0)",
+   "options": [
+    "`TypeError`",
+    "`AttributeError`",
+    "`ValueError`",
+    "no error"
+   ],
+   "answer": 0,
+   "explain": "The dataclass's `__init__` needs both fields, so calling it with one argument is a TypeError."
+  },
+  {
+   "id": "q08-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "class Pos:\n    def __init__(self, qty):\n        self.qty = qty\n    def add(self, n):\n        self.qty += n\n\np = Pos(10)\np.add(10)\nprint(p.qty)",
+   "options": [
+    "`20`",
+    "`10`",
+    "an error",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "Methods receive the object as `self`, so `self.qty` reads and changes its field."
+  },
+  {
+   "id": "q08-06",
+   "kind": "concept",
+   "prompt": "Why is `class Book:` with `self.orders = []` usually better than `class Book(list):`?",
+   "options": [
+    "Composition exposes only the operations you choose",
+    "Inheritance is slower",
+    "Lists can't be inherited",
+    "Composition uses less memory"
+   ],
+   "answer": 0,
+   "explain": "A Book that *is a* list gets `sort`, `reverse` and `insert`, which make no sense for an order book. A Book that *has* a list keeps its rules in one place."
+  },
+  {
+   "id": "q08-07",
+   "kind": "concept",
+   "prompt": "What is `self` in a method?",
+   "options": [
+    "The object the method was called on",
+    "The class",
+    "The first argument you pass",
+    "A global variable"
+   ],
+   "answer": 0,
+   "explain": "`p.add(10)` calls `Pos.add(p, 10)`, so `self` is `p`."
+  },
+  {
+   "id": "q08-08",
+   "kind": "concept",
+   "prompt": "What does `@property` give you over a plain attribute like `self.mid = ...`?",
+   "options": [
+    "A value computed on every read, so it can't go stale",
+    "Faster access",
+    "Immutability",
+    "A private field"
+   ],
+   "answer": 0,
+   "explain": "Compute mid from bid and ask each time, and it always matches them."
+  }
+ ]
+}

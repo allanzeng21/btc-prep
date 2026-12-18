@@ -1,0 +1,116 @@
+{
+ "lesson": 2,
+ "questions": [
+  {
+   "id": "q02-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(list(range(3)))",
+   "options": [
+    "`[0, 1, 2]`",
+    "`[1, 2, 3]`",
+    "`[0, 1, 2, 3]`",
+    "`[1, 2]`"
+   ],
+   "answer": 0,
+   "explain": "`range(3)` starts at 0 and stops **before** 3."
+  },
+  {
+   "id": "q02-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "print(list(range(2, 10, 2)))",
+   "options": [
+    "`[2, 4, 6, 8]`",
+    "`[2, 4, 6, 8, 10]`",
+    "`[0, 2, 4, 6, 8]`",
+    "`[2, 4, 6]`"
+   ],
+   "answer": 0,
+   "explain": "`range(2, 10, 2)` steps by 2 and stops before 10."
+  },
+  {
+   "id": "q02-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "x = 50\nif x > 100:\n    print(\"large\")\nelif x > 10:\n    print(\"medium\")\nelif x > 0:\n    print(\"small\")",
+   "options": [
+    "`small`",
+    "`medium`",
+    "`large`",
+    "nothing"
+   ],
+   "answer": 1,
+   "explain": "`if`/`elif` checks in order and runs only the **first** true branch. 50 > 10 is true, so it never reaches the last test."
+  },
+  {
+   "id": "q02-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "prices = []\nif not prices:\n    print(\"empty\")\nelse:\n    print(\"full\")",
+   "options": [
+    "`empty`",
+    "`full`",
+    "`[]`",
+    "nothing"
+   ],
+   "answer": 0,
+   "explain": "An empty list is **falsy**, so `not []` is True."
+  },
+  {
+   "id": "q02-05",
+   "kind": "predict",
+   "prompt": "What is `total` at the end?",
+   "code": "total = 0\nfor i in range(1, 5):\n    if i == 3:\n        break\n    total = total + i\nprint(total)",
+   "options": [
+    "`3`",
+    "`6`",
+    "`10`",
+    "`1`"
+   ],
+   "answer": 0,
+   "explain": "`break` leaves the loop immediately, so only 1 and 2 are added."
+  },
+  {
+   "id": "q02-06",
+   "kind": "predict",
+   "prompt": "What is `total` at the end?",
+   "code": "total = 0\nfor i in range(1, 5):\n    if i == 3:\n        continue\n    total = total + i\nprint(total)",
+   "options": [
+    "`7`",
+    "`3`",
+    "`10`",
+    "`4`"
+   ],
+   "answer": 0,
+   "explain": "`continue` skips only this pass: 1 + 2 + 4 = 7."
+  },
+  {
+   "id": "q02-07",
+   "kind": "predict",
+   "prompt": "How many times does the loop body run? (The code prints the count.)",
+   "code": "x = 8\nn = 0\nwhile x > 1:\n    x = x // 2\n    n = n + 1\nprint(n)",
+   "options": [
+    "`3`",
+    "`4`",
+    "`2`",
+    "`8`"
+   ],
+   "answer": 0,
+   "explain": "x goes 8 → 4 → 2 → 1. The loop runs while x > 1, so 3 times."
+  },
+  {
+   "id": "q02-08",
+   "kind": "concept",
+   "prompt": "Which value is **truthy**?",
+   "options": [
+    "`\"0\"` (the string zero)",
+    "`0`",
+    "`\"\"`",
+    "`None`"
+   ],
+   "answer": 0,
+   "explain": "A non-empty string is truthy, even if it contains the character 0. The number 0, the empty string and None are all falsy."
+  }
+ ]
+}

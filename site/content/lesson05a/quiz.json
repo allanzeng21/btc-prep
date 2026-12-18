@@ -1,0 +1,115 @@
+{
+ "lesson": "5A",
+ "questions": [
+  {
+   "id": "q05a-01",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "book = {\"AAPL\": {\"bid\": 189.4, \"trades\": [189.5, 189.45]}}\nprint(book[\"AAPL\"][\"trades\"][-1])",
+   "options": [
+    "`189.45`",
+    "`189.5`",
+    "`[189.5, 189.45]`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "Peel one layer at a time: dict → dict → list → the last float."
+  },
+  {
+   "id": "q05a-02",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "book = {\"AAPL\": {\"bid\": 189.4}}\nprint(book.get(\"TSLA\", {}).get(\"bid\"))",
+   "options": [
+    "`None`",
+    "`{}`",
+    "an error",
+    "`0`"
+   ],
+   "answer": 0,
+   "explain": "`.get('TSLA', {})` gives an empty dict, and `.get('bid')` on that gives None. No crash."
+  },
+  {
+   "id": "q05a-03",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "q = {\"bid\": 189.4, \"ask\": 189.6}\nprint(list(q))",
+   "options": [
+    "`['bid', 'ask']`",
+    "`[189.4, 189.6]`",
+    "`[('bid', 189.4), ('ask', 189.6)]`",
+    "`2`"
+   ],
+   "answer": 0,
+   "explain": "Looping over a dict, or calling `list()` on it, gives its **keys**."
+  },
+  {
+   "id": "q05a-04",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "g = {\"Tech\": [\"AAPL\"]}\ng[\"Tech\"].append(\"MSFT\")\nprint(g)",
+   "options": [
+    "`{'Tech': ['AAPL', 'MSFT']}`",
+    "`{'Tech': ['AAPL']}`",
+    "an error",
+    "`['AAPL', 'MSFT']`"
+   ],
+   "answer": 0,
+   "explain": "The inner list is mutable, so appending changes it inside the dict. There's no need to put it back."
+  },
+  {
+   "id": "q05a-05",
+   "kind": "predict",
+   "prompt": "What does this print?",
+   "code": "trades = [{\"sym\": \"A\", \"qty\": 100}, {\"sym\": \"B\", \"qty\": 50}]\ntotal = 0\nfor t in trades:\n    total = total + t[\"qty\"]\nprint(total)",
+   "options": [
+    "`150`",
+    "`100`",
+    "`50`",
+    "an error"
+   ],
+   "answer": 0,
+   "explain": "Each `t` is one dict (one row), so `t['qty']` reads its quantity."
+  },
+  {
+   "id": "q05a-06",
+   "kind": "error",
+   "prompt": "Which error does this raise?",
+   "code": "trades = [{\"qty\": 100}]\ntrades[\"qty\"]",
+   "options": [
+    "`TypeError`",
+    "`KeyError`",
+    "`IndexError`",
+    "no error"
+   ],
+   "answer": 0,
+   "explain": "`trades` is a **list**, and you can't index a list with a string. (\"list indices must be integers\")"
+  },
+  {
+   "id": "q05a-07",
+   "kind": "concept",
+   "prompt": "You need, for each sector, all of its symbols. Which shape fits?",
+   "options": [
+    "Dict of lists: `{\"Tech\": [\"AAPL\", \"MSFT\"]}`",
+    "List of dicts",
+    "Dict of dicts",
+    "A set"
+   ],
+   "answer": 0,
+   "explain": "Many items per key means a dict whose values are lists."
+  },
+  {
+   "id": "q05a-08",
+   "kind": "concept",
+   "prompt": "Why store a trade as `{\"price\": 190.0, ...}` rather than `[..., 190.0]`?",
+   "options": [
+    "`t[\"price\"]` says what it means, and survives new columns",
+    "Dicts are faster to loop over",
+    "Lists can't hold floats",
+    "Dicts use less memory"
+   ],
+   "answer": 0,
+   "explain": "Named fields are self-documenting, and adding a column doesn't shift positions."
+  }
+ ]
+}
