@@ -176,7 +176,15 @@ body.nav-open #menu-btn span:nth-child(3) { transform: translateY(-6px) rotate(-
 .side-tools { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem; border-top: 1px solid var(--line); margin-top: 1rem; font-size: 0.88rem; }
 .side-tools a { min-height: 36px; display: flex; align-items: center; }
 
-main { margin-left: var(--sidebar); padding: calc(var(--top) + 3rem) clamp(1.25rem, 4vw, 4rem) 6rem; outline: none; transition: margin-right 0.2s var(--ease); }
+main { margin-left: var(--sidebar); padding: calc(var(--top) + 3rem) clamp(1.25rem, 4vw, 4rem) 6rem; outline: none; transition: margin-right 0.2s var(--ease), margin-left 0.25s var(--ease); }
+
+/* Desktop: the menu button closes and reopens the lessons sidebar. */
+@media (min-width: 901px) {
+  #menu-btn { display: flex; }
+  #sidebar { transition: transform 0.25s var(--ease), visibility 0s linear 0s; }
+  body.nav-closed #sidebar { transform: translateX(-100%); visibility: hidden; transition: transform 0.25s var(--ease), visibility 0s linear 0.25s; }
+  body.nav-closed main { margin-left: 0; }
+}
 body.editor-open main { margin-right: var(--editor-width); }
 body.py-resizing main { transition: none; }
 body.py-resizing { user-select: none; cursor: col-resize; }

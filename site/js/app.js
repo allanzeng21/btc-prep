@@ -367,10 +367,22 @@ function lessonHeader(meta, article) {
   if (m) h1.textContent = m[1];
 }
 
+// ---------- lessons sidebar toggle ----------
+const NAV_CLOSED_KEY = "btcprep:nav-closed";
+const isDesktopNav = () => window.matchMedia("(min-width: 901px)").matches;
+function syncMenuButton() {
+  const menu = document.getElementById("menu-btn");
+  const open = isDesktopNav() ? !document.body.classList.contains("nav-closed") : document.body.classList.contains("nav-open");
+  menu.setAttribute("aria-expanded", String(open));
+  const label = open ? "Close lessons sidebar" : "Open lessons sidebar";
+  menu.setAttribute("aria-label", label);
+  menu.title = label;
+}
+
 // ---------- routing ----------
 async function route() {
   document.body.classList.remove("nav-open");
-  document.getElementById("menu-btn").setAttribute("aria-expanded", "false");
+  syncMenuButton();
   markActive();
   const hash = location.hash;
   try {
@@ -442,10 +454,18 @@ function setupProgressButtons() {
     }
   });
   const menu = document.getElementById("menu-btn");
+  if (localStorage.getItem(NAV_CLOSED_KEY) === "1") document.body.classList.add("nav-closed");
+  syncMenuButton();
   menu.addEventListener("click", () => {
-    const open = document.body.classList.toggle("nav-open");
-    menu.setAttribute("aria-expanded", String(open));
+    if (isDesktopNav()) {
+      const closed = document.body.classList.toggle("nav-closed");
+      localStorage.setItem(NAV_CLOSED_KEY, closed ? "1" : "0");
+    } else {
+      document.body.classList.toggle("nav-open");
+    }
+    syncMenuButton();
   });
+  window.matchMedia("(min-width: 901px)").addEventListener("change", syncMenuButton);
   document.getElementById("scrim").addEventListener("click", () => {
     document.body.classList.remove("nav-open");
     menu.setAttribute("aria-expanded", "false");
