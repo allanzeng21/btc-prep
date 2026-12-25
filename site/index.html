@@ -56,15 +56,15 @@
   </script>
   <script type="module" src="js/app.js"></script>
 </head>
-<body>
+<body data-workspace="learning">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <button id="menu-btn" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
     <a class="brand" href="#/" aria-label="Learning Lab home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Learning Lab</a>
-    <nav class="topnav" aria-label="Main"><a href="#/">Home</a><a href="#/quant">Quant Lab</a><a href="#/practice">Practice</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/bank">Questions</a><a href="#/reference">Functions</a></nav>
-    <a class="mistake-pill" href="#/mistakes" title="Questions you got wrong. Redo them until they leave."><span aria-hidden="true">✗</span> Mistake log <b id="mistake-count">0</b></a>
-    <span id="py-status" class="py-status" data-state="idle"></span>
-    <button id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
+    <nav class="topnav" aria-label="Main"><a href="#/">Home</a><a href="#/quant">Quant Lab</a><a data-quant-only href="#/practice">Practice</a><a data-quant-only href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a data-quant-only href="#/bank">Questions</a><a data-quant-only href="#/reference">Functions</a></nav>
+    <a class="mistake-pill" data-quant-only href="#/mistakes" title="Questions you got wrong. Redo them until they leave."><span aria-hidden="true">✗</span> Mistake log <b id="mistake-count">0</b></a>
+    <span data-quant-only id="py-status" class="py-status" data-state="idle"></span>
+    <button data-quant-only id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
       <span class="editor-toggle-icon" aria-hidden="true">&lt;/&gt;</span>
       <span>Python</span>
     </button>
@@ -76,22 +76,22 @@
   </header>
   <div id="scrim"></div>
   <aside id="sidebar" aria-label="Learning navigation">
-    <div class="meter" id="meter">
+    <div data-quant-only class="meter" id="meter">
       <div class="meter-text"><span>Course progress</span><span id="meter-count">0/44</span></div>
       <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
     </div>
     <ol id="lesson-nav"></ol>
     <div class="side-tools">
-      <a href="#/reference">Function library</a>
-      <a href="#/review">Review queue</a>
+      <a data-quant-only href="#/reference">Function library</a>
+      <a data-quant-only href="#/review">Review queue</a>
       <a href="#/">All workspaces</a>
-      <button id="export-btn" type="button" class="btn ghost">Export Quant progress</button>
-      <button id="import-btn" type="button" class="btn ghost">Import Quant progress</button>
-      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <button data-quant-only id="export-btn" type="button" class="btn ghost">Export Quant progress</button>
+      <button data-quant-only id="import-btn" type="button" class="btn ghost">Import Quant progress</button>
+      <input data-quant-only id="import-file" type="file" accept="application/json,.json" hidden>
     </div>
   </aside>
   <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
-  <aside id="py-sidebar" aria-label="Python editor" hidden>
+  <aside data-quant-only id="py-sidebar" aria-label="Python editor" hidden>
     <div id="py-resize" class="py-resize" role="separator" aria-orientation="vertical" aria-label="Resize Python editor"></div>
     <div class="py-head">
       <div class="py-tabs" id="py-tabs" role="tablist" aria-label="Editor tabs"></div>

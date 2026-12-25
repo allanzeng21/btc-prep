@@ -39,7 +39,7 @@ const modes={
   "Teach me":"Explain the intuition, then the exact steps with one worked example. Ask one teach-back question before moving on.",
   "Socratic tutor":"Give only the next useful hint. Ask me to justify each step; do not reveal the final answer until requested.",
   "Practice quiz":"Give one question at a time, adjust difficulty from my answers, and track the concepts I miss.",
-  "Debug my code":"Identify the exact mistaken line, explain the relevant syntax or function, and give a small analogous exercise.",
+  "Check my work":"Identify the exact step where my reasoning went wrong, explain the underlying concept, and give one similar exercise.",
   "Exam review":"Create a focused review from the provided material, prioritize gaps, and quiz me rather than just summarizing.",
   "Study notes":"Organize the provided material into concise notes, concepts, examples and active-recall questions."
 };
@@ -91,7 +91,7 @@ export function renderLearningHome(main,quant){
   const title=el("input",{placeholder:"Course title",maxlength:"100",required:""});
   const add=el("form",{class:"ll-inline"},field("Course code",code),field("Course title",title),el("button",{class:"btn primary",type:"submit",text:"Add course"}));
   add.addEventListener("submit",e=>{e.preventDefault();if(!code.value.trim()||!title.value.trim())return;read().courses.push(fresh(id(),code.value.trim(),title.value.trim(),"Custom workspace"));status.textContent=save()?"Course added.":storageError;add.reset();draw();renderLearningNavRefresh();});
-  main.replaceChildren(el("div",{class:"ll-page"},
+  main.replaceChildren(el("div",{class:"ll-page ll-dashboard"},
     el("header",{class:"ll-hero"},el("span",{class:"ll-code",text:"PERSONAL LEARNING CENTER"}),el("h1",{text:"Learning Lab"}),el("p",{text:"Your classes, independent learning and AI tutoring in one place. Work at your pace."}),
       el("div",{class:"ll-actions"},link(quant.next||"#/quant",quant.next?"Resume Quant Lab →":"Open Quant Lab","btn primary"),button("Export workspace notes",exportState))),
     el("div",{class:"ll-section-head"},el("h2",{text:"Your learning workspaces"}),el("span",{class:"muted",text:"Spring 2027 starter templates · syllabi pending"})),grid,
@@ -151,7 +151,7 @@ export function renderCourse(main,slug){
   const agent=panel("AI study session",el("p",{class:"muted",text:"Create a tutoring brief, copy it, then open the provider you prefer. Attach relevant source PDFs yourself; the tutor cannot see local files automatically."}),
     el("div",{class:"ll-inline"},field("Tutoring mode",mode),field("AI tutor",provider)),field("Topic",currentTopic),field("Question or goal",question),field("Your attempt",attempt),
     el("label",{class:"ll-check"},include,"Include saved course notes in the brief"),el("div",{class:"ll-actions"},button("Generate study brief",generate,"btn primary"),button("Copy brief",()=>{generate();copy(output.value,output,tutorStatus);}),button("Open selected tutor ↗",()=>window.open(providerLinks[provider.value],"_blank","noopener,noreferrer"))),field("Generated brief",output),tutorStatus);
-  main.replaceChildren(el("div",{class:"ll-page"},link("#/","← All workspaces","btn ghost"),
+  main.replaceChildren(el("div",{class:"ll-page ll-course"},el("div",{class:"ll-back"},link("#/","← All workspaces","btn ghost")),
     el("header",{class:"ll-hero"},el("span",{class:"ll-code",text:c.code}),el("h1",{text:c.title}),el("p",{text:c.id==="green-book"?"Deferred workspace. No probability practice is assigned. Attach your Green Book PDF when you want to begin.":"Build your own course sequence around actual lecture materials and assignments."})),
-    status,el("div",{class:"ll-course-grid"},panel("Study queue",topicForm,topics),panel("Source materials",el("p",{class:"muted",text:"PDFs, notes and notebooks stay on this device (up to 50 MB per file). No automatic extraction yet."}),field("Attach source files",fileInput),fileStatus,sources),panel("Course notes",field("Saved notes",notes)),agent)));
+    status,el("div",{class:"ll-course-grid"},el("div",{class:"ll-workspace-stack"},panel("Study queue",topicForm,topics),panel("Source materials",el("p",{class:"muted",text:"PDFs, notes and notebooks stay on this device (up to 50 MB per file). No automatic extraction yet."}),field("Attach source files",fileInput),fileStatus,sources),panel("Course notes",field("Saved notes",notes))),agent)));
 }

@@ -124,6 +124,14 @@ const DEFERRED = new Set(["21","22","23","24"]);
 const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available&&!DEFERRED.has(key(l)));
 const activeIndex=()=>({...index,lessons:index.lessons.filter(l=>!DEFERRED.has(key(l)))});
 const learningRoute=()=>!location.hash||location.hash==="#/"||location.hash.startsWith("#/course/");
+// Python UI belongs exclusively to Quant Lab routes (including its own practice tools).
+const quantRoute=(hash=location.hash)=>["#/quant","#/reference","#/practice","#/mistakes","#/bank","#/review"].includes(hash)||/^#\/lesson\/\d+[a-z]?$/.test(hash);
+function syncWorkspace(hash=location.hash){
+  const quant=quantRoute(hash);
+  document.body.dataset.workspace=quant?"quant":"learning";
+  pySidebar.setEnabled(quant);
+  return quant;
+}
 const trackPhase=l=>UNITS.find(u=>u.ids.includes(key(l)))?.name||l.phase;
 const nextLesson = () => studyOrder().find((l) => !isDone(l)) || null;
 
@@ -453,8 +461,9 @@ function syncMenuButton() {
 async function route() {
   document.body.classList.remove("nav-open");
   syncMenuButton();
-  buildNav();
   const hash = location.hash;
+  syncWorkspace(hash);
+  buildNav();
   try {
     if(learningRoute()){
       pySidebar.setContext(null);

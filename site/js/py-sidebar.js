@@ -87,6 +87,7 @@ let editor = null;
 let editorPromise = null;
 let suppressChange = false;
 let isOpen = false;
+let enabled = false;
 let tabs = [];
 let activeTabId = "scratch";
 
@@ -224,7 +225,7 @@ async function selectTab(tabId, { focus = false } = {}) {
 }
 
 function open({ remember = false, focus = false } = {}) {
-  if (!aside) return;
+  if (!aside || !enabled) return;
   if (window.innerWidth <= 1100) {
     document.body.classList.remove("nav-open");
     const menuBtn = document.getElementById("menu-btn");
@@ -255,6 +256,7 @@ function close({ remember = false } = {}) {
 }
 
 function toggle() {
+  if (!enabled) return;
   if (isOpen) close({ remember: true });
   else open({ remember: true, focus: true });
 }
@@ -307,7 +309,12 @@ function buildTabs(ctx) {
   return list;
 }
 
+function setEnabled(value) {
+  enabled=Boolean(value);
+  if(!enabled) close({remember:false});
+}
 function setContext(ctx) {
+  if(ctx&&!enabled)return;
   tabs = buildTabs(ctx);
   activeTabId = tabs[0].id;
   renderTabs();
@@ -334,6 +341,7 @@ function setContext(ctx) {
 }
 
 async function openTab(tabId, { focus = true } = {}) {
+  if(!enabled)return;
   const target = tabs.find((t) => t.id === tabId) || tabs.at(-1);
   if (!target) return;
   activeTabId = target.id;
@@ -347,6 +355,7 @@ async function openTab(tabId, { focus = true } = {}) {
 }
 
 async function loadSnippet(rawCode, { tabId = "scratch", isPycon = false, force = false } = {}) {
+  if(!enabled)return;
   const code = isPycon ? cleanPycon(rawCode) : rawCode.trimEnd() + "\n";
   const target = tabs.find((t) => t.id === tabId) || tabs.at(-1);
   if (!target) return;
@@ -468,7 +477,7 @@ function init() {
   });
 
   window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "`") {
+    if (enabled && e.ctrlKey && e.key === "`") {
       e.preventDefault();
       toggle();
     }
@@ -479,6 +488,7 @@ function init() {
 
 export const pySidebar = {
   init,
+  setEnabled,
   open,
   close,
   toggle,

@@ -188,7 +188,7 @@ main { margin-left: var(--sidebar); padding: calc(var(--top) + 3rem) clamp(1.25r
 body.editor-open main { margin-right: var(--editor-width); }
 body.py-resizing main { transition: none; }
 body.py-resizing { user-select: none; cursor: col-resize; }
-main > *:not(.home) { max-width: var(--measure); }
+main > * { min-width: 0; }
 #scrim { display: none; }
 
 @media (max-width: 900px) {
@@ -934,17 +934,21 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 650px) { .reference-controls select { flex:1 1 9rem; } }
 
 /* Learning Lab workspace layouts, using the existing theme tokens. */
-.ll-page{max-width:1160px;margin:0 auto;display:grid;gap:24px;padding-bottom:48px}
-.ll-hero{padding:30px 0 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.ll-page{width:100%;max-width:none;margin:0;display:grid;gap:18px;padding-bottom:30px;container-type:inline-size}
+.ll-hero{padding:0 0 18px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 .ll-hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;margin:0;letter-spacing:-.045em}
 .ll-hero p,.ll-card p{margin:0;color:var(--muted)}
 .ll-code{font:500 .78rem/1.4 var(--mono);color:var(--accent);letter-spacing:.04em}
 .ll-actions,.ll-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .ll-section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .ll-section-head h2,.ll-panel h2,.ll-card h2{font-size:1.18rem;margin:0;line-height:1.3}
-.ll-grid,.ll-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ll-grid,.ll-course-grid{display:grid;gap:14px;align-items:start}
+.ll-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.ll-course-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ll-workspace-stack{display:grid;gap:14px;min-width:0}
+.ll-back{justify-self:start}
 .ll-card,.ll-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.ll-card{color:var(--ink);text-decoration:none;min-height:155px;transition:border-color .15s}
+.ll-card{color:var(--ink);text-decoration:none;min-height:145px;transition:border-color .15s}
 .ll-card:hover{border-color:var(--accent);text-decoration:none}
 .ll-quant{border-color:var(--accent);background:var(--accent-soft)}
 .ll-count{font-size:.83rem;color:var(--muted);margin-top:auto}
@@ -959,8 +963,8 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .ll-done{text-decoration:line-through;color:var(--muted)}
 .ll-disclaimer{font-size:.8rem;color:var(--muted);margin:0}
 #meter[hidden]{display:none}
-@media(max-width:950px){.ll-course-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.ll-grid{grid-template-columns:1fr}.ll-card,.ll-panel{padding:15px}}
+@container (max-width:55rem){.ll-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ll-course-grid{grid-template-columns:1fr}}
+@container (max-width:34rem){.ll-grid{grid-template-columns:1fr}.ll-card,.ll-panel{padding:15px}}
 
 /* Incremental tutoring: visible reasoning steps, examples and staged help. */
 .guided-lesson{border:1px solid var(--line-strong);border-left:3px solid var(--accent);background:var(--surface);border-radius:var(--r-lg);padding:18px;margin:24px 0;display:grid;gap:10px}
@@ -977,3 +981,18 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .guide-debug{padding:12px;background:var(--warn-bg);border-left:2px solid var(--warn);display:grid;gap:6px}
 .quant-reset{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 15px;border:1px solid var(--line);border-radius:var(--r);margin:12px 0}
 .quant-reset p{margin:0;flex:1 1 230px;font-size:.85rem}
+
+/* Workspace-aware shell and fluid desktop layout. */
+body:not([data-workspace="quant"]) [data-quant-only]{display:none!important}
+body[data-workspace="learning"] .theme-toggle{margin-left:auto}
+body[data-workspace="learning"] #lesson-nav li a{grid-template-columns:minmax(4.5rem,6rem) minmax(0,1fr);gap:.35rem;padding:.55rem}
+body[data-workspace="learning"] #lesson-nav .n{overflow-wrap:anywhere}
+body[data-workspace="learning"] #lesson-nav .t{overflow-wrap:anywhere}
+main > .home, main > .section-rail, main > .lesson, main > .quiz-page, main > .bank-page, main > .review-page{max-width:none;width:100%}
+main > .lesson .md > p:not(.callout),main > .lesson .md > ul,main > .lesson .md > ol{max-width:90ch}
+main > .lesson pre,main > .lesson .editor,main > .lesson .problem,main > .lesson .output{min-width:0}
+.ll-field textarea{min-height:4rem}
+.ll-card h2{overflow-wrap:anywhere}
+@media(min-width:901px){main{padding:calc(var(--top) + 2rem) clamp(1.25rem,2.3vw,2.75rem) 4rem}}
+@media(max-width:1100px){.topnav{min-width:0;overflow-x:auto;scrollbar-width:none}.topnav a{flex:none}.topbar>.brand,.topbar>#menu-btn,.topbar>.editor-toggle,.topbar>.mistake-pill{flex-shrink:0}.topnav::-webkit-scrollbar{display:none}}
+@media(max-width:600px){main{padding:calc(var(--top) + 1.2rem) .85rem 3rem}.ll-page{gap:14px}.ll-hero h1{font-size:2.2rem}.ll-hero{padding-bottom:14px}}
