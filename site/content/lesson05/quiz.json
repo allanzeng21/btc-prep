@@ -110,6 +110,45 @@
    ],
    "answer": 0,
    "explain": "Keys must be hashable, which means immutable. Lists, dicts and sets can change, so they can't be keys."
+  },
+  {
+   "id": "q05-09",
+   "kind": "concept",
+   "prompt": "You have `winners = {}` and variables `symbol` and `value`. Which operation stores the numeric value under the symbol?",
+   "options": [
+    "`winners[symbol] = value`",
+    "`winners.append(value)`",
+    "`winners[value] = symbol`",
+    "`winners = value`"
+   ],
+   "answer": 0,
+   "explain": "A dictionary assignment creates or updates the key. A dictionary has no append method, and reversing the assignment reverses the mapping."
+  },
+  {
+   "id": "q05-10",
+   "kind": "concept",
+   "prompt": "Which operation gives each stock symbol and its return together when `returns` is a dictionary?",
+   "options": [
+    "`returns.items()`",
+    "`enumerate(returns)`",
+    "`returns.keys()`",
+    "`returns.values()`"
+   ],
+   "answer": 0,
+   "explain": "items yields (key, value) pairs. enumerate supplies an index and a key, not the dictionary value."
+  },
+  {
+   "id": "q05-11",
+   "kind": "concept",
+   "prompt": "Two dictionaries contain weights and returns for the same symbols but in different insertion orders. Which pattern correctly matches each weight to its return?",
+   "options": [
+    "`for s, w in weights.items():` then accumulate `w * returns[s]`",
+    "Zip the two dictionaries' values without checking their order",
+    "Multiply weights by their numeric indexes from enumerate",
+    "Add all weights and all returns separately"
+   ],
+   "answer": 0,
+   "explain": "Match by symbol (the shared key), not by iteration position. The order of dictionary entries does not matter to key lookup."
   }
  ]
 }
