@@ -3,10 +3,11 @@ const pad = (n) => String(n).padStart(2, "0");
 export const lessonKey = (l) => pad(l.n) + (l.part || "");
 export const lessonLabel = (l) => `${l.n}${(l.part || "").toUpperCase()}`;
 
-let cache = null;
+const caches = new Map();
 export function loadCatalog(base, index) {
-  if (cache) return cache;
-  cache = Promise.all(
+  const cacheKey = base + '|' + index.lessons.filter(l=>l.available).map(lessonKey).join(',');
+  if (caches.has(cacheKey)) return caches.get(cacheKey);
+  const cache = Promise.all(
     index.lessons
       .filter((l) => l.available)
       .map(async (l) => {
@@ -32,5 +33,6 @@ export function loadCatalog(base, index) {
     }
     return { rows, byId, quizById };
   });
+  caches.set(cacheKey,cache);
   return cache;
 }
