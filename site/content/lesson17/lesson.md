@@ -108,6 +108,38 @@ normals = rng.normal(0.0, 0.01, size=252)          # mean 0, standard deviation 
 
 **Common mistakes today:** `np.random.randint` (the old global API: use a seeded `rng`); `rng.integers(1, 6)` (that never gives 6); mixing up `axis=0` and `axis=1`; a shape mismatch error you can read but didn't print `.shape` to diagnose.
 
+### 5. From Python loops to arrays: the same pattern, new tool
+
+Before using a vectorized operation, write down the input shape and the desired output shape. For example, with five prices the returns array has four elements. Slicing the current prices and previous prices produces two arrays of exactly equal length.
+
+| Task | Plain Python tool | NumPy tool |
+|---|---|---|
+| Pair adjacent prices | slices + zip | two shifted array slices |
+| Add daily P&L | sum | array.sum() |
+| Keep positive returns | loop + if | boolean mask |
+| Average a numeric list | sum / len | array.mean() |
+| Weighted portfolio return | pair, multiply, accumulate | dot product or elementwise multiply + sum |
+
+Try this small experiment, then change the numbers:
+
+```python
+import numpy as np
+p = np.array([50., 55., 52.25, 57.475])
+previous = p[:-1]
+current = p[1:]
+print(previous)
+print(current)
+print((current / previous - 1).round(3))
+```
+
+Predict the three returns first. Use the shape and the output to debug any off-by-one error. Avoid rounding the real values until display.
+
+**Research checkpoint:** make a new array for simulated daily P&L with positive and negative entries. Compute the total, sample standard deviation (use ddof=1), proportion of winning days and all losing observations. Then reproduce the total and win rate using only Python loops. Compare the outputs. Note which operations use all observations and which filter.
+
+:::hint
+To count winning observations in NumPy, create a boolean mask. True is represented as 1 during numeric reduction; a mean of the mask gives a fraction.
+:::
+
 ## Worked example
 
 Type this into `lessons/lesson17/worked.py` and run it with `uv run python lessons/lesson17/worked.py`.
