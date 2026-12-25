@@ -9,7 +9,7 @@ import bashLang from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12
 import { createEditor } from "./editor.js";
 import { runPython, checkPython, warmUp } from "./runner.js";
 import { progress } from "./progress.js";
-import { renderDrillPanel } from "./drill-panel.js";
+import { lessonGuides } from "./guidance.js";
 import { pySidebar } from "./py-sidebar.js";
 import { lessonReference } from "./reference.js";
 
@@ -183,8 +183,6 @@ function renderNodes(children, ctx) {
       const box = el("div", { class: "problems" });
       list.forEach((p, idx) => box.append(problemCard(p, idx + 1, node.arg, ctx)));
       out.push(box);
-    } else if (node.type === "drill") {
-      if (ctx.drill) out.push(renderDrillPanel(ctx.drill, ctx.nn));
     }
   }
   return out;
@@ -240,7 +238,19 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
   card.append(editorHost, bar, output);
   let hintUsed = false;
   let checkedOnce = false;
-  if (p.hint) card.append(hintGroup([[renderMarkdown(p.hint)]], () => (hintUsed = true)));
+  // Hints build from a concrete test to the problem-specific hint to a trace checklist.
+  const guide = lessonGuides[ctx.nn || p.id.match(/^l(\d\d[a-z]?)-/)?.[1]];
+  const publicCase = !p.hide_expected && p.tests.find(t=>!t.hide_expected && t.call && t.expected!=null);
+  const plan = [
+    el("p", {}, "Before writing code, say what the function receives and what it must return. Is the result a number, list, dictionary, or other shape?"),
+    publicCase ? el("div",{class:"guide-case"},el("code",{},publicCase.call),el("span",{}," → "),el("code",{},String(publicCase.expected))) : el("p",{},"Use a small input from the problem spec; predict its result yourself first."),
+    guide ? el("p",{},guide[1][0]) : null
+  ].filter(Boolean);
+  const syntax = p.hint ? [renderMarkdown(p.hint)] : [el("p",{},"Use the worked example and function library to identify the closest operation. Write the loop or array operation for one small input first.")];
+  const trace = [el("p",{},"Trace one iteration or one row at a time. Check intermediate values and types with print(), then verify return placement and the final result's structure."),
+    guide ? el("p",{},guide[1][2]) : null,
+    el("a",{href:"#/reference",target:"_blank",rel:"noopener"},"Open the function library in a new tab")].filter(Boolean);
+  card.append(el("div",{class:"guide-problem"},el("strong",{},"Need a hand?"),el("p",{class:"muted"}, "Reveal one step at a time. Try again after each hint."),hintGroup([plan,syntax,trace], () => (hintUsed=true))));
 
   let editor = null;
   const busy = (on) => [runBtn, checkBtn].forEach((b) => (b.disabled = on));
@@ -334,6 +344,12 @@ function renderCheck(r, p) {
     list.append(li);
   }
   nodes.push(list);
+  if(!r.passed){
+    const first=r.results.find(t=>!t.passed);
+    const actual=String(first?.actual??"");
+    const reason=actual==="None"?"Your function returned None. Check for a missing return, returning inside the wrong branch, or assigning a method that returns None.":r.error?"Fix the first exception before changing the algorithm. Inspect the variables on that line and rerun the smallest case.":"Compare the first failed result to your own hand trace. Check the shape (list vs dictionary vs scalar), strict vs inclusive conditions, and any off-by-one index.";
+    nodes.push(el("div",{class:"guide-debug"},el("strong",{},"Next debugging step"),el("p",{},reason),el("p",{},"Change one thing, run again, then check all tests.")));
+  }
   if (r.stdout) nodes.push(el("details", {}, el("summary", {}, "Your program's output"), el("pre", { class: "stdout" }, r.stdout)));
   return nodes;
 }
@@ -377,6 +393,28 @@ function extractSidebarContext(article, nn) {
   return { nn, worked, lab };
 }
 
+
+function guidedLesson(nn){
+  const guide=lessonGuides[nn];
+  const steps=guide?.[1] || ["State the input and expected output in your own words.","Trace a tiny example by hand before implementing it.","Run an example, inspect intermediate values, then attempt the practice problems."];
+  const box=el("section",{class:"guided-lesson","aria-label":"Guided lesson introduction"},
+    el("p",{class:"guide-label"},"LEARN WITH GUIDANCE"),
+    el("h3",{},guide?.[0] || "Work through the lesson in three steps"),
+    el("ol",{class:"guide-steps"},...steps.map(step=>el("li",{},step))));
+  if(guide){
+    const code=guide[2], output=guide[3];
+    const demo=el("div",{class:"guide-demo"},
+      el("p",{},"Read the example, predict the output, then run it. This is a smaller illustration, not the answer to a practice problem."),
+      renderMarkdown("\x60\x60\x60python\n"+code+"\n\x60\x60\x60"),
+      revealBlock("Example output",[el("pre",{},output)]),
+      el("p",{},guide[4]),revealBlock("Explain why",[el("p",{},guide[5])]));
+    const details=el("details",{class:"guide-details"},el("summary",{},"Walk through a small example"),demo);
+    box.append(details);
+  }
+  box.append(el("p",{class:"guide-footer"},"After the worked example, use the recall cards. Each coding problem has three layers of hints if you get stuck."));
+  return box;
+}
+
 // Preserve original lesson files, but omit scheduled warm-ups from the study view.
 export function withoutWarmups(md){
   return md.replace(/^## Drill[ \t]*\r?\n[\s\S]*?(?=^## |$(?![\s\S]))/gm,"")
@@ -394,7 +432,7 @@ export async function renderLesson(container, meta, base) {
 
   ]);
   const problems = probs.problems || [];
-  const ctx = { problems, drill:null, nn, onPass: () => updateFooter() };
+  const ctx = { problems, nn, onPass: () => updateFooter() };
   const tree = parseDirectives(withoutWarmups(md));
   const article = el("article", { class: "lesson" }, ...renderNodes(tree.children, ctx));
 
@@ -412,12 +450,13 @@ export async function renderLesson(container, meta, base) {
   });
   updateFooter();
   article.append(el("footer", { class: "lesson-foot" }, status, toggle));
+  const conceptHeading = [...article.querySelectorAll("h2")].find(h=>h.textContent.trim()==="Concept");
+  if(conceptHeading) conceptHeading.before(guidedLesson(nn));
   const practiceHeading = [...article.querySelectorAll("h2")].find(h=>h.textContent.trim()==="Practice problems");
   if(practiceHeading) practiceHeading.before(lessonReference(nn, meta.studyPriorKeys||[]));
   const rail = sectionRail(article, problems);
   for (const heading of article.querySelectorAll("h2")) {
     if (heading.textContent.trim() === "Today's plan") heading.textContent = "Lesson outline";
-    if (heading.textContent.trim() === "Drill") heading.textContent = "Optional quant warm-up";
   }
   container.replaceChildren(rail.nav, article);
   rail.watch();
@@ -433,7 +472,7 @@ export async function renderLesson(container, meta, base) {
 
 // ---------- section rail: a sticky map of the lesson with scroll-spy ----------
 const RAIL_LABELS = {
-  "Today's plan": "Outline", Drill: "Warm-up", Concept: "Concept", "Worked example": "Example",
+  "Today's plan": "Outline", Concept: "Concept", "Worked example": "Example",
   "Practice problems": "Practice", Lab: "Lab", "Check yourself": "Check", "Optional bonus": "Bonus", "Answer key": "Answers",
 };
 function sectionRail(article, problems) {

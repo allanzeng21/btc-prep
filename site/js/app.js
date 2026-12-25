@@ -1,7 +1,6 @@
-// Router + sidebar. Routes: #/ (overview), #/lesson/NN (or NNa for a supplement), #/review, #/drills.
+// Router + sidebar. Learning workspaces, Quant Lab, lessons, practice and review.
 // Anything else opens the overview.
 import { renderLesson } from "./lesson.js";
-import { renderDrills } from "./drills.js";
 import { renderLearningHome, renderLearningNav, renderCourse } from "./learning.js";
 import { progress } from "./progress.js";
 import { onStatus } from "./runner.js";
@@ -300,8 +299,11 @@ async function renderHome() {
     quizText.textContent = `Quiz ${answered} / ${qs.length} · Problems ${ps.filter((p) => progress.isPassed(p.id)).length} / ${ps.length}`;
     quizBar.style.width = `${qs.length ? (100 * answered) / qs.length : 0}%`;
   }).catch(() => {});
+  const reset=h("button",{type:"button",class:"btn ghost",text:"Start fresh · Reset Quant Lab"});
+  reset.addEventListener("click",resetQuantProgress);
+  const resetPanel=h("div",{class:"quant-reset"},h("p",{class:"muted",text:"Want to redo the course from lesson 1? Reset completion, practice, quiz history and saved Quant Lab code on this browser."}),reset);
   const page = h("div", { class: "home" },
-    hero,
+    hero,resetPanel,
     reviewPanel.el,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
     board,
@@ -313,7 +315,7 @@ async function renderHome() {
 
 }
 
-// ---------- today: the daily loop (review → lesson → drills) ----------
+// ---------- optional review and study history ----------
 function reviewStrip() {
   const due = h("span", { class: "big", text: "…" });
   const dueSub = h("span", { class: "sub", text: "problems you've solved, coming back" });
@@ -475,9 +477,7 @@ async function route() {
       document.title = "Review · Quant Lab";
       await renderReview(main, BASE, activeIndex());
     } else if (hash === "#/drills") {
-      document.title = "Drills · Quant Lab";
-      pySidebar.setContext(null);
-      await renderDrills(main, BASE);
+      return location.replace("#/quant");
     } else {
       const m = hash.match(/^#\/lesson\/(\d+[a-z]?)$/);
       const meta = m && index.lessons.find((l) => key(l) === pad(m[1].replace(/[a-z]$/, "")) + m[1].replace(/^\d+/, "") && l.available);
@@ -507,6 +507,11 @@ async function route() {
   }
 }
 
+function resetQuantProgress(){
+  if(!confirm("Reset all Quant Lab progress on this browser? This clears lesson completion, passed problems, saved Quant Lab code, quiz and review history. Your other Learning Lab workspaces are not affected. Export progress first if you want a backup."))return;
+  try{progress.resetAll();window.location.hash="#/quant";window.location.reload();}
+  catch(err){alert("Reset was not saved: "+err.message);}
+}
 function setupProgressButtons() {
   document.getElementById("export-btn").addEventListener("click", () => {
     const blob = new Blob([progress.exportJson()], { type: "application/json" });

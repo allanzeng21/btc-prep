@@ -22,8 +22,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Validate lesson content
         run: uv run python site/tools/validate_content.py
-      - name: Copy drills.csv into the site
-        run: cp drills.csv site/drills.csv
+      - name: Verify guided examples
+        run: uv run python site/tools/validate_guidance.py
+      - name: Exclude retired drill assets from deployment
+        run: uv run python site/tools/prepare_publish.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

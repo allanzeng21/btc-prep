@@ -961,3 +961,19 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 #meter[hidden]{display:none}
 @media(max-width:950px){.ll-course-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.ll-grid{grid-template-columns:1fr}.ll-card,.ll-panel{padding:15px}}
+
+/* Incremental tutoring: visible reasoning steps, examples and staged help. */
+.guided-lesson{border:1px solid var(--line-strong);border-left:3px solid var(--accent);background:var(--surface);border-radius:var(--r-lg);padding:18px;margin:24px 0;display:grid;gap:10px}
+.guided-lesson h3,.guided-lesson p,.guide-problem p,.guide-debug p{margin:0}
+.guide-label{font:500 .7rem/1.4 var(--mono);letter-spacing:.08em;color:var(--accent)}
+.guide-steps{margin:0;padding-left:1.5rem;display:grid;gap:6px}
+.guide-details{border-top:1px solid var(--line);padding-top:10px}
+.guide-details summary{cursor:pointer;color:var(--accent);font-weight:600}
+.guide-demo{display:grid;gap:10px;padding:12px 0 0}
+.guide-demo pre{white-space:pre-wrap}
+.guide-footer{font-size:.85rem;color:var(--muted)}
+.guide-problem{padding:12px;border:1px solid var(--line);border-radius:var(--r);margin:12px 0;display:grid;gap:6px}
+.guide-case{overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:6px}
+.guide-debug{padding:12px;background:var(--warn-bg);border-left:2px solid var(--warn);display:grid;gap:6px}
+.quant-reset{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 15px;border:1px solid var(--line);border-radius:var(--r);margin:12px 0}
+.quant-reset p{margin:0;flex:1 1 230px;font-size:.85rem}

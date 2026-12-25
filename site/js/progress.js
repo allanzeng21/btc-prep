@@ -22,7 +22,7 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
-    return { ...empty(), ...JSON.parse(raw) };
+    return { ...empty(), ...JSON.parse(raw), drills: [], drillAnswers: {} };
   } catch {
     return empty();
   }
@@ -32,7 +32,6 @@ let state = load();
 // First load after the revamp: rebuild the study calendar from timestamps already saved.
 if (!Object.keys(state.activity || {}).length) {
   const days = [...Object.values(state.passed), ...Object.values(state.completed)].map((iso) => localDay(iso));
-  for (const r of state.drills) if (r.date) days.push(r.date);
   for (const d of days) state.activity[d] = (state.activity[d] || 0) + 1;
 }
 function localDay(iso) {
@@ -71,6 +70,16 @@ function save() {
 
 export const progress = {
   get: () => state,
+  resetAll() {
+    // Explicit user action: clear only Quant Lab storage, not other workspaces/theme.
+    const fresh=empty();
+    localStorage.setItem(KEY,JSON.stringify(fresh));
+    Object.values(this._codeTimers).forEach(clearTimeout);
+    Object.values(this._drillTimers).forEach(clearTimeout);
+    this._codeTimers={};this._drillTimers={};
+    state=fresh;
+    listeners.forEach(fn=>fn(state));
+  },
   onChange: (fn) => listeners.add(fn),
   isPassed: (id) => Boolean(state.passed[id]),
   markPassed(id) {
@@ -224,22 +233,21 @@ export const progress = {
   importJson(text) {
     const data = JSON.parse(text);
     if (typeof data !== "object" || data === null || data.version !== 1) {
-      throw new Error("This file isn't a btc-prep progress export (version 1).");
+      throw new Error("This file isn't a Quant Lab progress export (version 1).");
     }
     for (const k of ["passed", "completed", "code"]) {
       if (typeof data[k] !== "object" || data[k] === null || Array.isArray(data[k])) {
         throw new Error(`Export is missing "${k}".`);
       }
     }
-    if (!Array.isArray(data.drills)) throw new Error('Export is missing "drills".');
-    const answers = data.drillAnswers; // added later; older exports don't have it
+    // Old exports can contain removed drill records; discard only that retired data.
     state = {
       ...empty(),
       passed: data.passed,
       completed: data.completed,
       code: data.code,
-      drills: data.drills,
-      drillAnswers: typeof answers === "object" && answers !== null && !Array.isArray(answers) ? answers : {},
+      drills: [],
+      drillAnswers: {},
       reviews: plainObj(data.reviews),
       activity: plainObj(data.activity),
       scroll: plainObj(data.scroll),

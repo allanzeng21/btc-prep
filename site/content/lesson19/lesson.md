@@ -10,7 +10,7 @@
 | Concept: Series and DataFrame, loc vs iloc, DatetimeIndex, missing data, resample, pct_change | 15 |
 | Worked example | 5 |
 | Practice problems | 12 |
-| Lab: clean five years of prices; returns at three frequencies; your drills.csv | 18 |
+| Lab: clean five years of prices; returns at three frequencies; quote summary | 18 |
 
 ## Drill
 
@@ -167,7 +167,7 @@ These load pandas on first Run, which takes several seconds.
 ## Lab
 
 :::lab lessons/lesson19/prices.py
-**Clean five years of prices, compute returns, and analyze your drills.** First generate the messy data file. It has duplicate rows, a missing price, a bad price and gaps, as real downloads do. Create `lessons/lesson19/make_prices.py`:
+**Clean five years of prices, compute returns, and summarize a small quote table.** First generate the messy data file. It has duplicate rows, a missing price, a bad price and gaps, as real downloads do. Create `lessons/lesson19/make_prices.py`:
 
 ```python
 """Write a messy five-year daily price file to lessons/lesson19/prices_raw.csv."""
@@ -193,7 +193,7 @@ uv run python lessons/lesson19/make_prices.py
 Then the starter for `lessons/lesson19/prices.py`:
 
 ```python
-"""Lesson 19 lab: clean prices, returns at three frequencies, drills.csv."""
+"""Lesson 19 lab: clean prices, returns at three frequencies, synthetic quotes."""
 import pandas as pd
 
 raw = pd.read_csv("lessons/lesson19/prices_raw.csv")
@@ -212,10 +212,9 @@ for name, r in [("daily", daily), ("weekly", weekly), ("monthly", monthly)]:
     print(f"{name:<8} n={len(r):>5}  mean {r.mean():+.4%}  std {r.std():.4%}")
 print("best month:", monthly.idxmax().strftime("%Y-%m"), f"{monthly.max():+.2%}")
 
-d = pd.read_csv("drills.csv", parse_dates=["date"]).set_index("date")
-# TODO 4: add a column zetamac_best = the larger of zetamac1 and zetamac2
-#         (d[["zetamac1", "zetamac2"]].max(axis=1)), then print describe() for
-#         zetamac_best, prob_correct and ci_hits, keeping the count, mean and max rows
+quotes = pd.DataFrame({"volume": [100, 200, 150, 250], "spread_cents": [1, 2, 1, 2]})
+# TODO 4: calculate the mean of each column using .mean(); convert the result
+#         to an ordinary dictionary with .to_dict(), and print it with the label "mean quote metrics:"
 ```
 
 Run it from the repo root:
@@ -224,7 +223,7 @@ Run it from the repo root:
 uv run python lessons/lesson19/prices.py
 ```
 
-Expected output (the drills table at the end comes from **your** `drills.csv`, so yours will differ; this one is from four days of data):
+Expected output from the seeded synthetic prices and quote table:
 
 ```
 raw rows: 1301
@@ -236,10 +235,7 @@ daily    n= 1296  mean +0.0270%  std 1.1723%
 weekly   n=  260  mean +0.1309%  std 2.7457%
 monthly  n=   59  mean +0.5517%  std 5.6460%
 best month: 2022-04 +13.69%
-       zetamac_best  prob_correct  ci_hits
-count          4.00           4.0      4.0
-mean          41.25           2.0      1.5
-max           47.00           2.0      3.0
+mean quote metrics: {'volume': 175.0, 'spread_cents': 1.5}
 ```
 
 Look at the std column: weekly is about √5 ≈ 2.2 times daily and monthly about √21 times. That "volatility grows with the square root of time" rule holds when returns are independent from day to day.
