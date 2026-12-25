@@ -84,6 +84,16 @@ plt.savefig("chart.png", dpi=120)
 
 **Common mistakes today:** `shift(-1)` in a signal (it uses tomorrow); `rolling` on unsorted dates; `merge` creating duplicate rows because a key appears twice on both sides; charts without units.
 
+### 5. Research workflow: joins, lagged features and rolling windows
+
+You can study this lesson before advanced algorithms. The key idea behind an as-of join is simply: for every trade, find the most recent quote whose time is at or before the trade time. You do not need binary search yet; the algorithm comes later. For timed drills that refer to earlier algorithms or game-theory lessons, treat them as optional and revisit them later.
+
+**Practice before the lab:** construct a dated price Series with eight observations. Create a two-period moving average, a one-period lag of that average, and daily returns. Write down the observation used on each row before looking at the output. Compare the lagged moving average with the current return without using a negative shift. This demonstrates why a strategy must not use information from the future.
+
+:::hint
+A trailing window at row t includes row t; if a trading signal must be known before row t, lag the calculated feature by one row. This is different from shifting prices backward to reveal tomorrow's close.
+:::
+
 ## Worked example
 
 Type this into `lessons/lesson20/worked.py`.
