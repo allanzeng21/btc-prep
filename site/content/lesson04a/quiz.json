@@ -110,6 +110,32 @@
    ],
    "answer": 0,
    "explain": "A `return` inside the loop ends the function on the first pass. Move it back to line up with `for`."
+  },
+  {
+   "id": "q04a-09",
+   "kind": "concept",
+   "prompt": "Which expression pairs each price in `prices` with the next price, excluding any unmatched value?",
+   "options": [
+    "`zip(prices[:-1], prices[1:])`",
+    "`enumerate(prices)`",
+    "`zip(prices)`",
+    "`zip(prices, prices)`"
+   ],
+   "answer": 0,
+   "explain": "The two slices have equal length and are shifted by one. enumerate pairs an index with an item; a single iterable given to zip yields one-item tuples."
+  },
+  {
+   "id": "q04a-10",
+   "kind": "concept",
+   "prompt": "For a function that builds a list of all daily returns, where should the empty output list be initialized and returned?",
+   "options": [
+    "Inside the function before the loop; return after the loop",
+    "Inside each loop iteration; return after the loop",
+    "Outside the function; return after the loop",
+    "Inside the function before the loop; return inside the loop"
+   ],
+   "answer": 0,
+   "explain": "Initialize once per function call, append during iteration, and return only after all pairs have been processed."
   }
  ]
 }
