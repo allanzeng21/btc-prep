@@ -1,0 +1,70 @@
+{
+  "lesson": "19A",
+  "questions": [
+    {
+      "id": "q19a-01",
+      "kind": "concept",
+      "prompt": "Which expression aggregates shares per symbol?",
+      "options": [
+        "df['symbol'].sum()",
+        "df.groupby('symbol')['qty'].sum()",
+        "df.iloc[0]",
+        "df['qty'].tolist()"
+      ],
+      "answer": 1,
+      "explain": "Group by the key, select quantity and sum within each group."
+    },
+    {
+      "id": "q19a-02",
+      "kind": "concept",
+      "prompt": "Which join keeps all positions even when prices are missing?",
+      "options": [
+        "inner",
+        "left",
+        "right",
+        "cross"
+      ],
+      "answer": 1,
+      "explain": "A left join preserves rows from positions when positions is the left table."
+    },
+    {
+      "id": "q19a-03",
+      "kind": "concept",
+      "prompt": "What does df.loc[mask, ['symbol','price']] return?",
+      "options": [
+        "Rows matching mask and selected columns",
+        "Only the column names",
+        "The first two rows",
+        "Always a scalar"
+      ],
+      "answer": 0,
+      "explain": "loc selects rows by labels or a Boolean mask and columns by label."
+    },
+    {
+      "id": "q19a-04",
+      "kind": "concept",
+      "prompt": "Why sort dates before requesting groupby last?",
+      "options": [
+        "last sorts itself",
+        "last uses the row order",
+        "dates must be integers",
+        "it removes duplicate symbols"
+      ],
+      "answer": 1,
+      "explain": "Order must reflect time before taking the last value."
+    },
+    {
+      "id": "q19a-05",
+      "kind": "concept",
+      "prompt": "What should you do first with unknown prices?",
+      "options": [
+        "Replace all with 0",
+        "Ignore missingness silently",
+        "Inspect missingness and decide how to handle it",
+        "Convert to integers"
+      ],
+      "answer": 2,
+      "explain": "An explicit missing-data policy avoids fabricated observations."
+    }
+  ]
+}

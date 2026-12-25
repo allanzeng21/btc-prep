@@ -1,0 +1,72 @@
+{
+  "lesson": "4C",
+  "questions": [
+    {
+      "id": "q04c-01",
+      "kind": "concept",
+      "prompt": "Which tool pairs the old and new prices?",
+      "options": [
+        "zip with shifted slices",
+        "enumerate alone",
+        "len",
+        "sum"
+      ],
+      "answer": 0,
+      "explain": "zip receives two shifted sequences; enumerate labels positions."
+    },
+    {
+      "id": "q04c-02",
+      "kind": "predict",
+      "prompt": "What is printed?",
+      "code": "x = [1]\nprint(x.append(2))",
+      "options": [
+        "`[1, 2]`",
+        "`None`",
+        "`[1]`",
+        "`2`"
+      ],
+      "answer": 1,
+      "explain": "append modifies the list and returns None."
+    },
+    {
+      "id": "q04c-03",
+      "kind": "predict",
+      "prompt": "What is printed?",
+      "code": "print(list(enumerate([7, 8])))",
+      "options": [
+        "`[(0, 7), (1, 8)]`",
+        "`[(7, 8)]`",
+        "`[7, 8]`",
+        "an error"
+      ],
+      "answer": 0,
+      "explain": "enumerate yields index-value tuples."
+    },
+    {
+      "id": "q04c-04",
+      "kind": "concept",
+      "prompt": "Which result shape suggests an early return?",
+      "options": [
+        "All positive values",
+        "First matching position",
+        "Every daily change",
+        "A list of stock names"
+      ],
+      "answer": 1,
+      "explain": "Finding the first match can stop the search."
+    },
+    {
+      "id": "q04c-05",
+      "kind": "concept",
+      "prompt": "A list has five prices. How many adjacent returns?",
+      "options": [
+        "5",
+        "4",
+        "6",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "Each return needs two adjacent prices; n-1 returns for n prices."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "lesson": "20A",
+  "questions": [
+    {
+      "id": "q20a-01",
+      "kind": "concept",
+      "prompt": "What does shift(1) do to a signal series?",
+      "options": [
+        "Moves each value one row later",
+        "Moves each value one row earlier",
+        "Sorts the series",
+        "Drops negative values"
+      ],
+      "answer": 0,
+      "explain": "A one-row positive shift aligns prior signals with current rows."
+    },
+    {
+      "id": "q20a-02",
+      "kind": "concept",
+      "prompt": "When is today's close-based signal available in the toy model?",
+      "options": [
+        "Before today's close",
+        "After observing today's close",
+        "Yesterday",
+        "At any time"
+      ],
+      "answer": 1,
+      "explain": "The input price is not available before the close."
+    },
+    {
+      "id": "q20a-03",
+      "kind": "concept",
+      "prompt": "Which value is appropriate for the first strategy return when there is no position?",
+      "options": [
+        "Missing source price = 0",
+        "0 strategy return",
+        "Today's closing price",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "No exposure means no strategy P&L for the first observation."
+    },
+    {
+      "id": "q20a-04",
+      "kind": "concept",
+      "prompt": "Signal [0,1,0] and returns [0,0.1,-0.2]: what is the last strategy return with lag?",
+      "options": [
+        "0.1",
+        "0",
+        "-0.2",
+        "0.2"
+      ],
+      "answer": 2,
+      "explain": "Last row uses previous signal 1, times -0.2."
+    },
+    {
+      "id": "q20a-05",
+      "kind": "concept",
+      "prompt": "What does a high in-sample backtest return establish?",
+      "options": [
+        "Future profitability",
+        "A guaranteed trading edge",
+        "A result under those assumptions only",
+        "That no data errors exist"
+      ],
+      "answer": 2,
+      "explain": "Further validation and realistic assumptions are required."
+    }
+  ]
+}

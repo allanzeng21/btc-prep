@@ -1,0 +1,101 @@
+{
+  "lesson": "4C",
+  "problems": [
+    {
+      "id": "l04c-adjacent-diffs",
+      "title": "Adjacent differences",
+      "section": "practice",
+      "spec": "Write `changes(prices)`. Return a new list of consecutive dollar changes, not percentage returns. Empty or one-item inputs give an empty list.\n\nExample: `changes([100, 105, 102])` returns `[5, -3]`.",
+      "starter": "def changes(prices):\n    ...\n",
+      "hint": "Pair prices[:-1] and prices[1:], subtract old from new, and collect each result.",
+      "tests": [
+        {
+          "call": "changes([100, 105, 102])",
+          "expected": "[5, -3]"
+        },
+        {
+          "call": "changes([7])",
+          "expected": "[]"
+        },
+        {
+          "call": "changes([])",
+          "expected": "[]"
+        },
+        {
+          "call": "changes([5, 5, 8])",
+          "expected": "[0, 3]"
+        }
+      ]
+    },
+    {
+      "id": "l04c-first-threshold",
+      "title": "Locate the first large move",
+      "section": "practice",
+      "spec": "Write `first_at_least(values, limit)`. Return the first index whose value is at least limit; return -1 if none.\n\nExample: `first_at_least([2, 9, 8], 8)` returns `1`.",
+      "starter": "def first_at_least(values, limit):\n    ...\n",
+      "hint": "Which tool provides both index and value?",
+      "tests": [
+        {
+          "call": "first_at_least([2, 9, 8], 8)",
+          "expected": "1"
+        },
+        {
+          "call": "first_at_least([3], 3)",
+          "expected": "0"
+        },
+        {
+          "call": "first_at_least([], 2)",
+          "expected": "-1"
+        },
+        {
+          "call": "first_at_least([2, 3], 5)",
+          "expected": "-1"
+        }
+      ]
+    },
+    {
+      "id": "l04c-pair-notional",
+      "title": "Trade notionals",
+      "section": "practice",
+      "spec": "Write `notionals(quantities, prices)`. Inputs are same-length lists. Return each quantity multiplied by the corresponding price. Use an appropriate pairing tool.\n\nExample: `notionals([2, 3], [10, 20])` returns `[20, 60]`.",
+      "starter": "def notionals(quantities, prices):\n    ...\n",
+      "hint": "A pair contains quantity and price; collect their product.",
+      "tests": [
+        {
+          "call": "notionals([2, 3], [10, 20])",
+          "expected": "[20, 60]"
+        },
+        {
+          "call": "notionals([], [])",
+          "expected": "[]"
+        },
+        {
+          "call": "notionals([1, 0, 4], [7, 8, 2])",
+          "expected": "[7, 0, 8]"
+        }
+      ]
+    },
+    {
+      "id": "l04c-summarize",
+      "title": "Summarize a P&L sequence",
+      "section": "practice",
+      "spec": "Write `summarize(pnls)`. Return a list [total, number_of_positive_days, largest_absolute_move]. Empty input returns [0, 0, 0].\n\nExample: `summarize([5, -8, 2])` returns `[-1, 2, 8]`.",
+      "starter": "def summarize(pnls):\n    ...\n",
+      "hint": "Use sum, a counter, and max of absolute values; handle the empty list first.",
+      "tests": [
+        {
+          "call": "summarize([5, -8, 2])",
+          "expected": "[-1, 2, 8]"
+        },
+        {
+          "call": "summarize([])",
+          "expected": "[0, 0, 0]"
+        },
+        {
+          "call": "summarize([0, -2, -1])",
+          "expected": "[-3, 0, 2]"
+        }
+      ]
+    }
+  ]
+}

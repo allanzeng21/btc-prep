@@ -1,0 +1,93 @@
+{
+  "lesson": "5B",
+  "problems": [
+    {
+      "id": "l05b-filter-winners",
+      "title": "Filter a return dictionary",
+      "section": "practice",
+      "spec": "Write `filter_winners(portfolio, threshold)`. Return a dictionary preserving symbol and original return only when return is strictly greater than threshold. Do not modify portfolio.\n\nExample: `filter_winners({'A': 0.2, 'B': 0.1, 'C': -0.1}, 0.1)` returns `{'A': 0.2}`.",
+      "starter": "def filter_winners(portfolio, threshold):\n    ...\n",
+      "hint": "Iterate portfolio.items(); assign the symbol as the key in a new dictionary.",
+      "tests": [
+        {
+          "call": "filter_winners({'A': 0.2, 'B': 0.1, 'C': -0.1}, 0.1)",
+          "expected": "{'A': 0.2}"
+        },
+        {
+          "call": "filter_winners({}, 0.0)",
+          "expected": "{}"
+        },
+        {
+          "call": "filter_winners({'X': 0.4, 'Y': 0.5}, 0.3)",
+          "expected": "{'X': 0.4, 'Y': 0.5}"
+        }
+      ]
+    },
+    {
+      "id": "l05b-net-positions",
+      "title": "Aggregate signed trade quantities",
+      "section": "practice",
+      "spec": "Write `net_positions(trades)`. Each trade is a dict with symbol and qty. Return total signed quantity by symbol. Keep zero totals.\n\nExample: `net_positions([{'symbol':'X','qty':4},{'symbol':'X','qty':-1},{'symbol':'Y','qty':2}])` returns `{'X': 3, 'Y': 2}`.",
+      "starter": "def net_positions(trades):\n    ...\n",
+      "hint": "Use .get(symbol, 0) before adding qty.",
+      "tests": [
+        {
+          "call": "net_positions([{'symbol':'X','qty':4},{'symbol':'X','qty':-1},{'symbol':'Y','qty':2}])",
+          "expected": "{'X': 3, 'Y': 2}"
+        },
+        {
+          "call": "net_positions([])",
+          "expected": "{}"
+        },
+        {
+          "call": "net_positions([{'symbol':'A','qty':2},{'symbol':'A','qty':-2}])",
+          "expected": "{'A': 0}"
+        }
+      ]
+    },
+    {
+      "id": "l05b-dollar-values",
+      "title": "Value a portfolio",
+      "section": "practice",
+      "spec": "Write `market_values(positions, prices)`. Return a dict mapping each symbol in positions to quantity times price. All prices exist. Preserve negative and zero values.\n\nExample: `market_values({'X':3,'Y':-2}, {'X':10,'Y':20})` returns `{'X': 30, 'Y': -40}`.",
+      "starter": "def market_values(positions, prices):\n    ...\n",
+      "hint": "Loop over positions.items(); prices[symbol] reads the matching price.",
+      "tests": [
+        {
+          "call": "market_values({'X':3,'Y':-2}, {'X':10,'Y':20})",
+          "expected": "{'X': 30, 'Y': -40}"
+        },
+        {
+          "call": "market_values({}, {})",
+          "expected": "{}"
+        },
+        {
+          "call": "market_values({'A':0}, {'A':99})",
+          "expected": "{'A': 0}"
+        }
+      ]
+    },
+    {
+      "id": "l05b-missing-prices",
+      "title": "Detect missing price data",
+      "section": "practice",
+      "spec": "Write `missing_prices(positions, prices)`. Return a list of position symbols absent from prices, in position insertion order.\n\nExample: `missing_prices({'X':1,'Y':2,'Z':3}, {'Y':9})` returns `['X', 'Z']`.",
+      "starter": "def missing_prices(positions, prices):\n    ...\n",
+      "hint": "Membership in a dictionary tests keys; iterate the positions.",
+      "tests": [
+        {
+          "call": "missing_prices({'X':1,'Y':2,'Z':3}, {'Y':9})",
+          "expected": "['X', 'Z']"
+        },
+        {
+          "call": "missing_prices({}, {})",
+          "expected": "[]"
+        },
+        {
+          "call": "missing_prices({'A':9}, {'A':0})",
+          "expected": "[]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "lesson": "17A",
+  "problems": [
+    {
+      "id": "l17a-vector-returns",
+      "title": "Vectorized adjacent returns",
+      "section": "practice",
+      "spec": "Write `vector_returns(prices)`. Convert positive input prices to a NumPy float array and return adjacent decimal returns as a list. No Python loop needed.\n\nExample: `vector_returns([100,110,99])` returns `[0.1, -0.1]`.",
+      "starter": "def vector_returns(prices):\n    ...\n",
+      "hint": "Divide adjacent shifted arrays and subtract 1, then .tolist().",
+      "tests": [
+        {
+          "call": "vector_returns([100,110,99])",
+          "expected": "[0.1, -0.1]"
+        },
+        {
+          "call": "vector_returns([7])",
+          "expected": "[]"
+        },
+        {
+          "call": "vector_returns([])",
+          "expected": "[]"
+        }
+      ],
+      "packages": [
+        "numpy"
+      ]
+    },
+    {
+      "id": "l17a-positive-mask",
+      "title": "Filter using a Boolean mask",
+      "section": "practice",
+      "spec": "Write `positive_values(values)`. Convert values into an array and return positive elements as a Python list, in original order.\n\nExample: `positive_values([-2,0,3,1])` returns `[3, 1]`.",
+      "starter": "def positive_values(values):\n    ...\n",
+      "hint": "Create a mask a > 0 and select a[mask].",
+      "tests": [
+        {
+          "call": "positive_values([-2,0,3,1])",
+          "expected": "[3, 1]"
+        },
+        {
+          "call": "positive_values([])",
+          "expected": "[]"
+        },
+        {
+          "call": "positive_values([-5,0])",
+          "expected": "[]"
+        }
+      ],
+      "packages": [
+        "numpy"
+      ]
+    },
+    {
+      "id": "l17a-column-mean",
+      "title": "Compute per-asset mean",
+      "section": "practice",
+      "spec": "Write `column_means(prices)`. Input is a nonempty rectangular list of rows; columns are assets. Return means for each column as floats in a list.\n\nExample: `column_means([[1,4],[3,8]])` returns `[2.0, 6.0]`.",
+      "starter": "def column_means(prices):\n    ...\n",
+      "hint": "np.array(..., dtype=float).mean(axis=0).tolist().",
+      "tests": [
+        {
+          "call": "column_means([[1,4],[3,8]])",
+          "expected": "[2.0, 6.0]"
+        },
+        {
+          "call": "column_means([[2,5,8]])",
+          "expected": "[2.0, 5.0, 8.0]"
+        },
+        {
+          "call": "column_means([[10],[20],[30]])",
+          "expected": "[20.0]"
+        }
+      ],
+      "packages": [
+        "numpy"
+      ]
+    },
+    {
+      "id": "l17a-weighted-panel",
+      "title": "Weighted row totals",
+      "section": "practice",
+      "spec": "Write `weighted_values(prices, quantities)`. Each row has one price per asset. quantities is a same-length vector. Return one weighted sum per row as a Python list.\n\nExample: `weighted_values([[10,20],[11,18]], [2,3])` returns `[80, 76]`.",
+      "starter": "def weighted_values(prices, quantities):\n    ...\n",
+      "hint": "Broadcast the quantity vector across the price matrix, then reduce axis=1.",
+      "tests": [
+        {
+          "call": "weighted_values([[10,20],[11,18]], [2,3])",
+          "expected": "[80, 76]"
+        },
+        {
+          "call": "weighted_values([[2,4,6]], [1,0,-1])",
+          "expected": "[-4]"
+        },
+        {
+          "call": "weighted_values([[5],[8]], [3])",
+          "expected": "[15, 24]"
+        }
+      ],
+      "packages": [
+        "numpy"
+      ]
+    }
+  ]
+}

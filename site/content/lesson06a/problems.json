@@ -1,0 +1,101 @@
+{
+  "lesson": "6A",
+  "problems": [
+    {
+      "id": "l06a-daily-returns",
+      "title": "Adjacent percentage returns",
+      "section": "practice",
+      "spec": "Write `daily_returns(prices)`. For a list of strictly positive prices, return one decimal return per adjacent pair. Fewer than two prices yields [].\n\nExample: `daily_returns([100, 110, 99])` returns `[0.1, -0.1]`.",
+      "starter": "def daily_returns(prices):\n    ...\n",
+      "hint": "Use zip with slices and (new-old)/old; do not round.",
+      "tests": [
+        {
+          "call": "daily_returns([100, 110, 99])",
+          "expected": "[0.1, -0.1]"
+        },
+        {
+          "call": "daily_returns([10])",
+          "expected": "[]"
+        },
+        {
+          "call": "daily_returns([])",
+          "expected": "[]"
+        },
+        {
+          "call": "daily_returns([100, 100])",
+          "expected": "[0.0]"
+        }
+      ]
+    },
+    {
+      "id": "l06a-compound",
+      "title": "Compound a return sequence",
+      "section": "practice",
+      "spec": "Write `cumulative_return(returns)`. Return the compounded return as a decimal, not the final equity. Empty list means zero return.\n\nExample: `cumulative_return([0.1, -0.1])` returns `-0.01`.",
+      "starter": "def cumulative_return(returns):\n    ...\n",
+      "hint": "Start growth at 1.0, multiply by 1+r, subtract 1 after loop.",
+      "tests": [
+        {
+          "call": "cumulative_return([0.1, -0.1])",
+          "expected": "-0.01"
+        },
+        {
+          "call": "cumulative_return([])",
+          "expected": "0.0"
+        },
+        {
+          "call": "cumulative_return([0.25, 0.2])",
+          "expected": "0.5"
+        }
+      ]
+    },
+    {
+      "id": "l06a-equity",
+      "title": "Construct the equity curve",
+      "section": "practice",
+      "spec": "Write `equity_curve(returns, start)`. Return list including starting equity and one updated value per return. Inputs use decimal returns.\n\nExample: `equity_curve([0.1, -0.1], 100)` returns `[100.0, 110.0, 99.0]`.",
+      "starter": "def equity_curve(returns, start):\n    ...\n",
+      "hint": "Append start before processing; update wealth and append once per period.",
+      "tests": [
+        {
+          "call": "equity_curve([0.1, -0.1], 100)",
+          "expected": "[100.0, 110.0, 99.0]"
+        },
+        {
+          "call": "equity_curve([], 50)",
+          "expected": "[50.0]"
+        },
+        {
+          "call": "equity_curve([0.5, 0.0], 20)",
+          "expected": "[20.0, 30.0, 30.0]"
+        }
+      ]
+    },
+    {
+      "id": "l06a-drawdown",
+      "title": "Largest peak-to-trough drawdown",
+      "section": "practice",
+      "spec": "Write `largest_drawdown(equity)`. Input is a nonempty list of positive equity values. Return maximum drawdown as nonnegative decimal.\n\nExample: `largest_drawdown([100, 120, 90, 110])` returns `0.25`.",
+      "starter": "def largest_drawdown(equity):\n    ...\n",
+      "hint": "Maintain running peak and biggest drawdown using max.",
+      "tests": [
+        {
+          "call": "largest_drawdown([100, 120, 90, 110])",
+          "expected": "0.25"
+        },
+        {
+          "call": "largest_drawdown([100, 105, 110])",
+          "expected": "0.0"
+        },
+        {
+          "call": "largest_drawdown([80, 60, 120, 90])",
+          "expected": "0.25"
+        },
+        {
+          "call": "largest_drawdown([50])",
+          "expected": "0.0"
+        }
+      ]
+    }
+  ]
+}

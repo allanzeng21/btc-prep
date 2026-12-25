@@ -1,0 +1,109 @@
+{
+  "lesson": "20A",
+  "problems": [
+    {
+      "id": "l20a-lag-exposure",
+      "title": "Lag binary signals",
+      "section": "practice",
+      "spec": "Write `lag_exposure(signals)`. Given a list of integer signals, return list same length, with first exposure zero and previous signal on subsequent rows. Empty list yields []. Use pandas shift.\n\nExample: `lag_exposure([0,1,1,0])` returns `[0, 0, 1, 1]`.",
+      "starter": "def lag_exposure(signals):\n    ...\n",
+      "hint": "Create an int Series and shift one row with fill_value=0.",
+      "tests": [
+        {
+          "call": "lag_exposure([0,1,1,0])",
+          "expected": "[0, 0, 1, 1]"
+        },
+        {
+          "call": "lag_exposure([1])",
+          "expected": "[0]"
+        },
+        {
+          "call": "lag_exposure([])",
+          "expected": "[]"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l20a-strategy-returns",
+      "title": "Calculate lagged toy returns",
+      "section": "practice",
+      "spec": "Write `strategy_returns(prices)`. Input is nonempty list of ordered positive prices. Signal is 1 when observed return is positive, else 0. Return one strategy return per price, first zero. Exposure is prior day's signal.\n\nExample: `strategy_returns([100,110,99])` returns `[0.0, 0.0, -0.1]`.",
+      "starter": "def strategy_returns(prices):\n    ...\n",
+      "hint": "pct_change, positive mask, shift one and multiply. Fill only initial strategy return with zero.",
+      "tests": [
+        {
+          "call": "strategy_returns([100,110,99])",
+          "expected": "[0.0, 0.0, -0.1]"
+        },
+        {
+          "call": "strategy_returns([100,90,99])",
+          "expected": "[0.0, 0.0, 0.0]"
+        },
+        {
+          "call": "strategy_returns([100,110,121])",
+          "expected": "[0.0, 0.0, 0.1]"
+        },
+        {
+          "call": "strategy_returns([50])",
+          "expected": "[0.0]"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l20a-wealth-path",
+      "title": "Compound strategy wealth",
+      "section": "practice",
+      "spec": "Write `wealth_path(returns)`. Starting wealth is 1. Return one wealth value per supplied decimal return (no extra initial row). Empty input gives [].\n\nExample: `wealth_path([0.0,0.1,-0.1])` returns `[1.0, 1.1, 0.99]`.",
+      "starter": "def wealth_path(returns):\n    ...\n",
+      "hint": "Use (1 + pd.Series(returns, dtype=float)).cumprod().tolist().",
+      "tests": [
+        {
+          "call": "wealth_path([0.0,0.1,-0.1])",
+          "expected": "[1.0, 1.1, 0.99]"
+        },
+        {
+          "call": "wealth_path([])",
+          "expected": "[]"
+        },
+        {
+          "call": "wealth_path([-0.5,0.5])",
+          "expected": "[0.5, 0.75]"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l20a-turnover",
+      "title": "Measure position turnover",
+      "section": "practice",
+      "spec": "Write `turnover(exposure)`. Input is a list of 0/1 positions, starting previous exposure assumed 0. Return absolute changes at every row, including first. Empty list yields [].\n\nExample: `turnover([0,1,1,0])` returns `[0, 1, 0, 1]`.",
+      "starter": "def turnover(exposure):\n    ...\n",
+      "hint": "Use Series minus its one-row shift with fill_value=0, take abs and convert to list.",
+      "tests": [
+        {
+          "call": "turnover([0,1,1,0])",
+          "expected": "[0, 1, 0, 1]"
+        },
+        {
+          "call": "turnover([1,0,1])",
+          "expected": "[1, 1, 1]"
+        },
+        {
+          "call": "turnover([])",
+          "expected": "[]"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    }
+  ]
+}

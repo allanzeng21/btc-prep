@@ -1,0 +1,71 @@
+{
+  "lesson": "6A",
+  "questions": [
+    {
+      "id": "q06a-01",
+      "kind": "concept",
+      "prompt": "What is the combined return of +50% then -50%?",
+      "options": [
+        "0%",
+        "-25%",
+        "+25%",
+        "-50%"
+      ],
+      "answer": 1,
+      "explain": "1.5 × 0.5 − 1 equals -0.25."
+    },
+    {
+      "id": "q06a-02",
+      "kind": "concept",
+      "prompt": "How many values should an equity curve contain for four returns?",
+      "options": [
+        "4",
+        "3",
+        "5",
+        "8"
+      ],
+      "answer": 2,
+      "explain": "Include the initial equity followed by four updates."
+    },
+    {
+      "id": "q06a-03",
+      "kind": "concept",
+      "prompt": "Which expression gives drawdown from peak 120 to current 90?",
+      "options": [
+        "(120-90)/90",
+        "(90-120)/90",
+        "(120-90)/120",
+        "90/120"
+      ],
+      "answer": 2,
+      "explain": "Divide the drop by the peak."
+    },
+    {
+      "id": "q06a-04",
+      "kind": "concept",
+      "prompt": "Which return belongs to prices [100, 120]?",
+      "options": [
+        "0.2",
+        "20",
+        "1.2",
+        "-0.2"
+      ],
+      "answer": 0,
+      "explain": "Simple return is (120-100)/100."
+    },
+    {
+      "id": "q06a-05",
+      "kind": "predict",
+      "prompt": "What does this print?",
+      "code": "def f(x):\n    y = x + 1\nprint(f(3))",
+      "options": [
+        "`None`",
+        "`3`",
+        "`4`",
+        "`7`"
+      ],
+      "answer": 0,
+      "explain": "A print-only function has an implicit return of None."
+    }
+  ]
+}

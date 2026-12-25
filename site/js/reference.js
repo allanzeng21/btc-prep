@@ -531,7 +531,19 @@ export const referenceEntries = [
   "2",
   "Default aggfunc is mean; use sum for summed quantities.",
   "Show total buy and sell quantities per ticker."
- ]
+ ],
+["Adjacent pairs + enumerate","Lists and loops","04c","Index changes while pairing consecutive values.","p = [10, 15, 12]\nprint(list(enumerate(zip(p[:-1], p[1:]), start=1)))","[(1, (10, 15)), (2, (15, 12))]","The index labels the new observation if you start at 1.","Find the date index of a move between adjacent prices."],
+["Accumulating by key","Dictionaries","05b","Add repeated records under the same key.","d = {}\nfor k, x in [('A', 2), ('B', 3), ('A', 4)]:\n    d[k] = d.get(k, 0) + x\nprint(d)","{'A': 6, 'B': 3}","Assignment alone overwrites; get supplies the previous total.","Total quantities by symbol in many records."],
+["Dictionary membership","Dictionaries","05b","Check if a key is present without KeyError.","p = {'X': 0}\nprint('X' in p, 'Y' in p)","True False","A present key with value zero is not missing.","Check whether every position has a price."],
+["Compound growth loop","Lists and loops","06a","Multiply successive growth factors.","g = 1.0\nfor r in [0.5, -0.5]:\n    g *= 1 + r\nprint(g - 1)","-0.25","Adding returns is not the same as compounding them.","Calculate exact compounded decimal return from periods."],
+["Running peak","Lists and loops","06a","Track the largest value seen so far.","peak = 100\nfor equity in [120, 90]:\n    peak = max(peak, equity)\nprint((peak - equity) / peak)","0.25","Divide drawdown by the running peak, not by current equity.","Compute the peak-to-trough fractional decline."],
+["ndarray.tolist()","NumPy","17a","Convert an array into native Python lists or scalars.","import numpy as np\nprint(np.array([[1, 2], [3, 4]]).tolist())","[[1, 2], [3, 4]]","The shape is preserved as nested lists.","Return array results to ordinary Python code or tests."],
+["np.cumprod()","NumPy","17a","Compute cumulative products, including growth factors.","import numpy as np\nprint(np.cumprod([1.5, 0.5]).tolist())","[1.5, 0.75]","Use 1 + returns, not the returns themselves.","Build an equity curve from growth factors."],
+["Array row/column slices","NumPy","17a","Select a complete row or column.","import numpy as np\na = np.array([[1,2],[3,4]])\nprint(a[:, 0].tolist())","[1, 3]","The first index is row; second is column.","Retrieve a single asset's entire price history."],
+[".copy()","pandas","19a","Create an independent DataFrame before modifying a filtered subset.","import pandas as pd\nd = pd.DataFrame({'x':[1,2]})\na = d.loc[d['x']>1].copy()\na['x'] = 9\nprint(d['x'].tolist())","[1, 2]","Avoid chained assignment on filtered views.","Modify only a deliberately separate subset."],
+[".sort_values() / .last()","pandas","19a","Sort observations before taking last per group.","import pandas as pd\nd = pd.DataFrame({'s':['X','X','Y'],'t':[2,1,1],'p':[11,10,8]})\nprint(d.sort_values('t').groupby('s')['p'].last().to_dict())","{'X': 11, 'Y': 8}","last follows order; sort by date first.","Get the latest observed price by ticker."],
+[".astype(int)","pandas","20a","Convert Boolean signals to zero and one.","import pandas as pd\nprint((pd.Series([2,-1,0]) > 0).astype(int).tolist())","[1, 0, 0]","Convert the comparison, not the raw return values.","Turn a positive-return condition into a binary signal."],
+[".cumprod()","pandas","20a","Compound the growth factors in a Series.","import pandas as pd\nprint((1+pd.Series([0.5,-0.5])).cumprod().tolist())","[1.5, 0.75]","Align and lag strategy signals before computing returns.","Show how wealth changes period by period."]
 ]
   .map(([name, topic, lesson, when, code, output, pitfall, recall]) => ({ name, topic, lesson, when, code, output, pitfall, recall }));
 

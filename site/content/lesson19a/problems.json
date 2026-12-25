@@ -1,0 +1,93 @@
+{
+  "lesson": "19A",
+  "problems": [
+    {
+      "id": "l19a-notional-group",
+      "title": "Group trade notionals",
+      "section": "practice",
+      "spec": "Write `total_notional(records)`. Nonempty trade records have symbol, qty and price. Return dict of summed notional (qty times price) per symbol.\n\nExample: `total_notional([{'symbol':'X','qty':2,'price':10},{'symbol':'X','qty':1,'price':12},{'symbol':'Y','qty':3,'price':5}])` returns `{'X': 32, 'Y': 15}`.",
+      "starter": "def total_notional(records):\n    ...\n",
+      "hint": "Create a DataFrame, assign notional, groupby symbol and sum.",
+      "tests": [
+        {
+          "call": "total_notional([{'symbol':'X','qty':2,'price':10},{'symbol':'X','qty':1,'price':12},{'symbol':'Y','qty':3,'price':5}])",
+          "expected": "{'X': 32, 'Y': 15}"
+        },
+        {
+          "call": "total_notional([{'symbol':'A','qty':0,'price':4}])",
+          "expected": "{'A': 0}"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l19a-clean-prices",
+      "title": "Remove missing observations",
+      "section": "practice",
+      "spec": "Write `clean_prices(records)`. Nonempty records with date and price. Return nonmissing prices in ascending date order as a list. Dates are ISO date strings.\n\nExample: `clean_prices([{'date':'2027-01-03','price':12},{'date':'2027-01-01','price':10},{'date':'2027-01-02','price':None}])` returns `[10.0, 12.0]`.",
+      "starter": "def clean_prices(records):\n    ...\n",
+      "hint": "dropna with subset, sort_values date, select price, tolist.",
+      "tests": [
+        {
+          "call": "clean_prices([{'date':'2027-01-03','price':12},{'date':'2027-01-01','price':10},{'date':'2027-01-02','price':None}])",
+          "expected": "[10.0, 12.0]"
+        },
+        {
+          "call": "clean_prices([{'date':'2027-01-01','price':None}])",
+          "expected": "[]"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l19a-join-missing",
+      "title": "Find symbols with no lookup value",
+      "section": "practice",
+      "spec": "Write `unmatched_symbols(positions, prices)`. Both inputs nonempty lists of dicts. positions has symbol and qty, prices has symbol and price (no nulls or duplicated symbols in prices). Return symbols without matching price, in positions order.\n\nExample: `unmatched_symbols([{'symbol':'X','qty':2},{'symbol':'Y','qty':3}], [{'symbol':'X','price':10}])` returns `['Y']`.",
+      "starter": "def unmatched_symbols(positions, prices):\n    ...\n",
+      "hint": "Left merge on symbol, then select where merged price isna().",
+      "tests": [
+        {
+          "call": "unmatched_symbols([{'symbol':'X','qty':2},{'symbol':'Y','qty':3}], [{'symbol':'X','price':10}])",
+          "expected": "['Y']"
+        },
+        {
+          "call": "unmatched_symbols([{'symbol':'A','qty':0}], [{'symbol':'A','price':0}])",
+          "expected": "[]"
+        },
+        {
+          "call": "unmatched_symbols([{'symbol':'Z','qty':1},{'symbol':'A','qty':1}], [{'symbol':'Q','price':1}])",
+          "expected": "['Z', 'A']"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "l19a-last-price",
+      "title": "Latest observed price per symbol",
+      "section": "practice",
+      "spec": "Write `last_prices(records)`. Nonempty records with symbol, date (ISO string), price (not missing); no duplicate symbol/date. Return last observed price per symbol in a dict.\n\nExample: `last_prices([{'symbol':'X','date':'2027-01-02','price':11},{'symbol':'Y','date':'2027-01-01','price':8},{'symbol':'X','date':'2027-01-01','price':10}])` returns `{'X': 11, 'Y': 8}`.",
+      "starter": "def last_prices(records):\n    ...\n",
+      "hint": "Sort by date first, then groupby symbol and select price.last().",
+      "tests": [
+        {
+          "call": "last_prices([{'symbol':'X','date':'2027-01-02','price':11},{'symbol':'Y','date':'2027-01-01','price':8},{'symbol':'X','date':'2027-01-01','price':10}])",
+          "expected": "{'X': 11, 'Y': 8}"
+        },
+        {
+          "call": "last_prices([{'symbol':'A','date':'2027-01-01','price':2}])",
+          "expected": "{'A': 2}"
+        }
+      ],
+      "packages": [
+        "pandas"
+      ]
+    }
+  ]
+}

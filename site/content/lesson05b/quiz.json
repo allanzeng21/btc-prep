@@ -1,0 +1,73 @@
+{
+  "lesson": "5B",
+  "questions": [
+    {
+      "id": "q05b-01",
+      "kind": "concept",
+      "prompt": "Which line inserts ticker and return into winners?",
+      "options": [
+        "winners.append(ticker, ret)",
+        "winners[ticker] = ret",
+        "winners = ticker, ret",
+        "winners.items(ticker)"
+      ],
+      "answer": 1,
+      "explain": "Assignment by key stores a value in the dictionary."
+    },
+    {
+      "id": "q05b-02",
+      "kind": "predict",
+      "prompt": "What does this print?",
+      "code": "d = {'X': 7}\nprint(d.get('X', 2))",
+      "options": [
+        "`7`",
+        "`2`",
+        "`0`",
+        "KeyError"
+      ],
+      "answer": 0,
+      "explain": "get returns the existing value."
+    },
+    {
+      "id": "q05b-03",
+      "kind": "predict",
+      "prompt": "What does this print?",
+      "code": "print(list(enumerate({'X': 7})))",
+      "options": [
+        "`[('X', 7)]`",
+        "`[(0, 'X')]`",
+        "`[7]`",
+        "`['X']`"
+      ],
+      "answer": 1,
+      "explain": "enumerate provides index and key for a dictionary."
+    },
+    {
+      "id": "q05b-04",
+      "kind": "predict",
+      "prompt": "What is printed?",
+      "code": "d = {'X': 2}\nd['X'] = 3\nprint(d)",
+      "options": [
+        "`{'X': 3}`",
+        "`{'X': 2, 'X': 3}`",
+        "`{'X': 2}`",
+        "`{'X': 5}`"
+      ],
+      "answer": 0,
+      "explain": "Assigning to a key overwrites, rather than adds."
+    },
+    {
+      "id": "q05b-05",
+      "kind": "concept",
+      "prompt": "Why aggregate records with get(symbol, 0)?",
+      "options": [
+        "It adds a missing key by itself",
+        "It gives a previous total or zero for first occurrence",
+        "It converts the dict into a list",
+        "It sorts tickers"
+      ],
+      "answer": 1,
+      "explain": "get provides a fallback; the assignment stores the newly accumulated total."
+    }
+  ]
+}

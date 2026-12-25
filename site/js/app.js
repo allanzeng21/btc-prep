@@ -40,18 +40,24 @@ const UNITS = [
       "04",
       "04a",
       "04b",
+      "04c",
       "05",
       "05a",
-      "06"
+      "05b",
+      "06",
+      "06a"
     ]
   },
   {
     "name": "Phase 2 · NumPy, pandas and research",
     "ids": [
       "17",
+      "17a",
       "19",
+      "19a",
       "18",
-      "20"
+      "20",
+      "20a"
     ]
   },
   {
@@ -271,7 +277,7 @@ async function renderHome() {
   const hero = h("header", { class: "hero", "data-enter": "" },
     h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "QUANT LAB" }), h("span", { text: "Self-paced course" })),
     h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
-    h("p", { class: "hero-sub", text: "Learn the language, choose the right tools, and develop quantitative research and trading skills through continuous practice." }),
+    h("p", { class: "hero-sub", text: "Build fluency through function recall, guided examples, auto-checked coding problems and research projects. Move from Python to NumPy and pandas at your own pace." }),
     h("p", { class: "hero-sub" }, "Foundations → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems and trading. Probability and statistics are deferred; advanced lessons may reference them."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
