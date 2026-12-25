@@ -7,7 +7,7 @@
 | Part | Minutes |
 |---|---|
 | Drill (new: counting with C(n, k)) | 10 |
-| Concept: dicts, tuples, sets, Counter | 15 |
+| Concept: dicts, tuples, sets, Counter and dictionary checkpoint | 20 |
 | Worked example | 5 |
 | Practice problems | 12 |
 | Lab: position ledger | 18 |
@@ -63,6 +63,55 @@ for symbol in ["AAPL", "MSFT", "AAPL"]:
 ```
 
 A dict's value can be anything, including a list or another dict. That's a **nested structure**: `ledger = {"cash": 1000.0, "positions": {"AAPL": 10}}`, and `ledger["positions"]["AAPL"]` is `10`.
+
+### 1a. Dictionary assignment, filtering and matching by symbol
+
+A list stores values by numeric position; a dict stores them by key. The expression `out[symbol] = value` means "create or update this key". It does **not** fetch a value and it is not the same as `.append()`.
+
+```python
+out = {}
+symbol = "XYZ"
+out[symbol] = 2
+out[symbol] = 5
+print(out)
+```
+
+Output: `{'XYZ': 5}`. The second assignment overwrites the first; it does not create a second entry.
+
+Compare three ways to iterate over `positions = {"XYZ": 5, "ABC": -2}`:
+
+| Expression | First item yielded |
+|---|---|
+| `for symbol in positions` | `"XYZ"` |
+| `enumerate(positions)` | `(0, "XYZ")` |
+| `positions.items()` | `("XYZ", 5)` |
+
+Here's a small filtering example: keep only positive positions, preserving the numeric quantities.
+
+```python
+positions = {"XYZ": 5, "ABC": -2, "DEF": 0}
+longs = {}
+for symbol, quantity in positions.items():
+    if quantity > 0:
+        longs[symbol] = quantity
+print(longs)
+```
+
+Output: `{'XYZ': 5}`. A dictionary has no `.append()` method; formatting a key/value pair as a string also loses its numeric value.
+
+**Micro-checkpoint:** write a function `above_threshold(marks, level)` that returns a dictionary containing only symbols with marks strictly above the level. Try `{"X": 12, "Y": 9, "Z": 10}` and level `10`; then try an empty dictionary. Next write `total_value(positions, marks)` to sum quantity × price for every symbol. Assume every position has a matching mark. For positions `{"X": 3, "Y": 2}` and marks `{"X": 10, "Y": 20}`, expect `70`.
+
+:::hint
+For the first function, build an empty dict, iterate over the input's `.items()`, and assign a value under its symbol only when the condition holds.
+:::
+
+:::hint
+For the second, start a numeric total at zero. The symbol from one dict is also a key in the other dict, regardless of their insertion order. Accumulate the product, then return after the loop.
+:::
+
+:::reveal Check expected results
+The first function returns `{'X': 12}` and `{}` for the empty case. The second returns `70` because 3 × 10 + 2 × 20 = 70. If you needed a hint, repeat with different input values before moving on.
+:::
 
 ### 2. Tuples: fixed records
 
