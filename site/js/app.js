@@ -28,7 +28,18 @@ const label = (l) => `${l.n}${(l.part || "").toUpperCase()}`;
 const shortN = (l) => pad(l.n) + (l.part || "").toUpperCase();
 const available = () => index.lessons.filter((l) => l.available);
 const isDone = (l) => progress.isCompleted(key(l));
-const nextLesson = () => available().find((l) => !isDone(l)) || null;
+// Data-first study route. Keep the canonical index, lesson IDs and phase groups intact
+// (progress and question-bank records are keyed by those IDs).
+const EARLY_DATA = ["17", "19"];
+function studyOrder() {
+  const lessons = available();
+  const early = EARLY_DATA.map((id) => lessons.find((l) => key(l) === id)).filter(Boolean);
+  const rest = lessons.filter((l) => !EARLY_DATA.includes(key(l)));
+  const anchor = rest.findIndex((l) => key(l) === "06");
+  if (anchor < 0) return lessons;
+  return [...rest.slice(0, anchor + 1), ...early, ...rest.slice(anchor + 1)];
+}
+const nextLesson = () => studyOrder().find((l) => !isDone(l)) || null;
 
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -139,7 +150,7 @@ async function renderHome() {
 
   const nextCard = next
     ? h("a", { class: "tile tile-next", href: `#/lesson/${key(next)}` },
-        h("span", { class: "label", text: "Up next" }),
+        h("span", { class: "label", text: "Up next · data-first path" }),
         h("span", { class: "next-n", text: `Lesson ${shortN(next)}` }),
         h("span", { class: "next-t", text: next.title }),
         h("span", { class: "next-p", text: phaseLabel(next.phase) }),
@@ -199,7 +210,8 @@ async function renderHome() {
   const hero = h("header", { class: "hero", "data-enter": "" },
     h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "BTC PREP" }), h("span", { text: "Traders at Berkeley" }), h("span", { text: "·" }), h("span", { text: "Competition Feb 27–28, 2027" })),
     h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
-    h("p", { class: "hero-sub", text: "From your first variable to a market-making bot, one lesson at a time." }),
+    h("p", { class: "hero-sub", text: "Build Python fluency, then get into NumPy and pandas early. Return to systems and competition prep with a working data toolkit." }),
+    h("p", { class: "hero-sub" }, "Recommended route: finish foundations through Lesson 6 → ", h("a", { href: "#/lesson/17", text: "NumPy (17)" }), " → ", h("a", { href: "#/lesson/19", text: "pandas I (19)" }), " → return to Lesson 7. The sidebar keeps the original course numbering; no lessons or progress are removed."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
       statN(index.lessons.filter((l) => l.part).length, "supplements"),
@@ -330,11 +342,11 @@ async function refreshReviewBadge() {
 
 // ---------- lesson extras ----------
 function lessonPager(meta) {
-  const avail = available();
+  const avail = studyOrder();
   const i = avail.findIndex((l) => key(l) === key(meta));
   const link = (l, dir) =>
     h("a", { class: `pager-${dir}`, href: `#/lesson/${key(l)}` },
-      h("span", { text: dir === "prev" ? "← Previous" : "Next →" }),
+      h("span", { text: dir === "prev" ? "← Previous in study path" : "Next in study path →" }),
       h("strong", { text: `${label(l)}. ${l.title}` }));
   const p = h("nav", { class: "pager", "aria-label": "Lesson navigation" });
   if (i > 0) p.append(link(avail[i - 1], "prev"));
