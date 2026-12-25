@@ -11,6 +11,7 @@ import { runPython, checkPython, warmUp } from "./runner.js";
 import { progress } from "./progress.js";
 import { renderDrillPanel } from "./drill-panel.js";
 import { pySidebar } from "./py-sidebar.js";
+import { lessonReference } from "./reference.js";
 
 hljs.registerLanguage("python", pythonLang);
 hljs.registerLanguage("bash", bashLang);
@@ -405,7 +406,13 @@ export async function renderLesson(container, meta, base) {
   });
   updateFooter();
   article.append(el("footer", { class: "lesson-foot" }, status, toggle));
+  const practiceHeading = [...article.querySelectorAll("h2")].find(h=>h.textContent.trim()==="Practice problems");
+  if(practiceHeading) practiceHeading.before(lessonReference(nn, meta.studyPriorKeys||[]));
   const rail = sectionRail(article, problems);
+  for (const heading of article.querySelectorAll("h2")) {
+    if (heading.textContent.trim() === "Today's plan") heading.textContent = "Lesson outline";
+    if (heading.textContent.trim() === "Drill") heading.textContent = "Optional quant warm-up";
+  }
   container.replaceChildren(rail.nav, article);
   rail.watch();
   const prevOnPass = ctx.onPass;
@@ -420,7 +427,7 @@ export async function renderLesson(container, meta, base) {
 
 // ---------- section rail: a sticky map of the lesson with scroll-spy ----------
 const RAIL_LABELS = {
-  "Today's plan": "Plan", Drill: "Drill", Concept: "Concept", "Worked example": "Example",
+  "Today's plan": "Outline", Drill: "Warm-up", Concept: "Concept", "Worked example": "Example",
   "Practice problems": "Practice", Lab: "Lab", "Check yourself": "Check", "Optional bonus": "Bonus", "Answer key": "Answers",
 };
 function sectionRail(article, problems) {
