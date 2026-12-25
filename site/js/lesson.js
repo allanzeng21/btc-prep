@@ -10,6 +10,7 @@ import { createEditor } from "./editor.js";
 import { runPython, checkPython, warmUp } from "./runner.js";
 import { progress } from "./progress.js";
 import { lessonGuides } from "./guidance.js";
+import { lessonScrollMetrics, scrollLessonTo } from "./panel-windows.js";
 import { pySidebar } from "./py-sidebar.js";
 import { lessonReference } from "./reference.js";
 
@@ -507,8 +508,9 @@ function sectionRail(article, problems) {
   let raf = 0;
   const spy = () => {
     raf = 0;
-    if (!nav.isConnected) return window.removeEventListener("scroll", onScroll);
-    const line = window.innerHeight * 0.3;
+    if (!nav.isConnected) {window.removeEventListener("scroll", onScroll);document.getElementById("main")?.removeEventListener("scroll",onScroll);window.removeEventListener("resize",onScroll);return;}
+    const metrics=lessonScrollMetrics();
+    const line = metrics.top + metrics.viewport * 0.3;
     let cur = h2s[0];
     for (const h of h2s) if (h.getBoundingClientRect().top < line) cur = h;
     links.forEach((a) => a.classList.toggle("active", a.dataset.target === cur?.id));
@@ -518,6 +520,8 @@ function sectionRail(article, problems) {
   };
   const watch = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
+    document.getElementById("main")?.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",onScroll);
     spy();
   };
   return { nav, watch, refresh };
@@ -526,28 +530,27 @@ function sectionRail(article, problems) {
 // ---------- resume where you left off ----------
 let scrollTimer = null;
 let scrollKey = null;
-window.addEventListener(
-  "scroll",
-  () => {
-    if (!scrollKey) return;
-    clearTimeout(scrollTimer);
-    const key = scrollKey;
-    scrollTimer = setTimeout(() => {
-      if (scrollKey === key) progress.setScroll(key, window.scrollY);
-    }, 500);
-  },
-  { passive: true },
-);
+function recordLessonScroll(){
+  if(!scrollKey)return;
+  clearTimeout(scrollTimer);
+  const key=scrollKey;
+  scrollTimer=setTimeout(()=>{
+    if(scrollKey===key)progress.setScroll(key,lessonScrollMetrics().y);
+  },500);
+}
+window.addEventListener("scroll",recordLessonScroll,{passive:true});
+document.getElementById("main")?.addEventListener("scroll",recordLessonScroll,{passive:true});
 window.addEventListener("hashchange", () => (scrollKey = null));
 function resumeChip(container, nn) {
   const y = progress.getScroll(nn);
   // Don't record the jump to the top that a fresh render does.
   setTimeout(() => (scrollKey = nn), 800);
   if (y < 600) return;
-  const pct = Math.min(99, Math.round((100 * y) / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+  const metrics=lessonScrollMetrics();
+  const pct = Math.min(99, Math.round((100 * y) / Math.max(1, metrics.total - metrics.viewport)));
   const chip = el("button", { type: "button", class: "resume-chip" }, `↓ Resume where you left off (${pct}%)`);
   chip.addEventListener("click", () => {
-    window.scrollTo({ top: y, behavior: "smooth" });
+    scrollLessonTo(y,"smooth");
     chip.remove();
   });
   container.append(chip);

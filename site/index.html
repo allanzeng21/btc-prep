@@ -90,9 +90,17 @@
       <input data-quant-only id="import-file" type="file" accept="application/json,.json" hidden>
     </div>
   </aside>
-  <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+  <div id="lesson-window">
+    <div id="lesson-window-bar" class="panel-titlebar lesson-titlebar" hidden>
+      <div id="lesson-drag-handle" class="panel-drag-handle" tabindex="0" role="button" aria-label="Move lesson window with arrow keys" title="Drag to undock and move the lesson window"><span aria-hidden="true" class="panel-grip-icon">⠿</span> Lesson window</div>
+      <button id="lesson-window-float" type="button" class="panel-control" aria-pressed="false" title="Switch between docked and floating lesson">Float</button>
+      <button id="reset-panel-layout" type="button" class="panel-control" title="Restore the default lesson and Python layout">Reset layout</button>
+    </div>
+    <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+  </div>
   <aside data-quant-only id="py-sidebar" aria-label="Python editor" hidden>
     <div id="py-resize" class="py-resize" role="separator" aria-orientation="vertical" aria-label="Resize Python editor"></div>
+    <div id="python-window-bar" class="panel-titlebar"><div id="python-drag-handle" class="panel-drag-handle" tabindex="0" role="button" aria-label="Move Python window with arrow keys" title="Drag to undock and move the Python editor"><span aria-hidden="true" class="panel-grip-icon">⠿</span> Python editor</div><button id="python-window-float" class="panel-control" type="button" aria-pressed="false" title="Switch between docked and floating editor">Float</button></div>
     <div class="py-head">
       <div class="py-tabs" id="py-tabs" role="tablist" aria-label="Editor tabs"></div>
       <button id="py-close" type="button" class="py-close" aria-label="Close Python editor" title="Close editor">×</button>

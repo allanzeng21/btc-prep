@@ -1,6 +1,7 @@
 // Router + sidebar. Learning workspaces, Quant Lab, lessons, practice and review.
 // Anything else opens the overview.
 import { renderLesson } from "./lesson.js";
+import { panelWindows } from "./panel-windows.js";
 import { renderLearningHome, renderLearningNav, renderCourse } from "./learning.js";
 import { progress } from "./progress.js";
 import { onStatus } from "./runner.js";
@@ -463,6 +464,7 @@ async function route() {
   syncMenuButton();
   const hash = location.hash;
   syncWorkspace(hash);
+  panelWindows.setLessonActive(/^#\/lesson\/\d+[a-z]?$/.test(hash));
   buildNav();
   try {
     if(learningRoute()){
@@ -510,6 +512,7 @@ async function route() {
       }
     }
     window.scrollTo(0, 0);
+    main.scrollTop=0;
     main.focus({ preventScroll: true });
   } catch (err) {
     main.replaceChildren(h("pre", { class: "err", text: String(err) }));
@@ -592,6 +595,7 @@ function setupTheme() {
 async function main_() {
   setupTheme();
   pySidebar.init();
+  panelWindows.init();
   setupProgressButtons();
   index = await (await fetch(`${BASE}content/index.json`, { cache: "no-cache" })).json();
   buildNav();

@@ -996,3 +996,49 @@ main > .lesson pre,main > .lesson .editor,main > .lesson .problem,main > .lesson
 @media(min-width:901px){main{padding:calc(var(--top) + 2rem) clamp(1.25rem,2.3vw,2.75rem) 4rem}}
 @media(max-width:1100px){.topnav{min-width:0;overflow-x:auto;scrollbar-width:none}.topnav a{flex:none}.topbar>.brand,.topbar>#menu-btn,.topbar>.editor-toggle,.topbar>.mistake-pill{flex-shrink:0}.topnav::-webkit-scrollbar{display:none}}
 @media(max-width:600px){main{padding:calc(var(--top) + 1.2rem) .85rem 3rem}.ll-page{gap:14px}.ll-hero h1{font-size:2.2rem}.ll-hero{padding-bottom:14px}}
+
+/* Quant Lab movable panels. Docked view is unchanged apart from the small title bar. */
+:root{--panel-bar:36px}
+#lesson-window{display:contents}
+.panel-titlebar{height:var(--panel-bar);min-height:var(--panel-bar);display:flex;align-items:center;gap:6px;padding:3px 8px;background:var(--surface);border-bottom:1px solid var(--line-strong);flex-shrink:0;user-select:none}
+.panel-titlebar[hidden]{display:none!important}
+.panel-drag-handle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:grab;touch-action:none;font:500 .72rem/1.1 var(--mono);color:var(--muted);letter-spacing:.025em;padding:6px;border-radius:var(--r)}
+.panel-drag-handle:hover{color:var(--ink);background:var(--raised)}
+.panel-grip-icon{font-size:1rem;color:var(--accent)}
+.panel-control{font:500 .72rem/1 var(--mono);padding:6px 9px;background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.panel-control:hover{color:var(--ink);border-color:var(--accent)}
+.lesson-titlebar{position:fixed;top:var(--top);left:var(--sidebar);right:0;z-index:19}
+body.nav-closed .lesson-titlebar{left:0}
+body.editor-open:not(.editor-floated) .lesson-titlebar{right:var(--editor-width)}
+body.lesson-window-active:not(.lesson-floated) main{padding-top:calc(var(--top) + var(--panel-bar) + 1.65rem)}
+body.lesson-window-active:not(.lesson-floated) .section-rail{top:calc(var(--top) + var(--panel-bar))}
+body.lesson-window-active:not(.lesson-floated) .lesson h2{scroll-margin-top:calc(var(--panel-bar) + 2rem)}
+#lesson-window.is-floating{display:flex;flex-direction:column;position:fixed;background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:0 16px 60px rgba(0,0,0,.44);min-width:0;min-height:0}
+#lesson-window.is-floating .lesson-titlebar{position:static;left:auto;right:auto;top:auto;z-index:auto;border-radius:var(--r-lg) var(--r-lg) 0 0}
+#lesson-window.is-floating main{flex:1 1 auto;margin:0!important;padding:14px clamp(.8rem,2vw,1.6rem) 2rem!important;overflow:auto;min-height:0;scroll-padding-top:3.1rem;width:100%;transition:none;border-radius:0 0 var(--r-lg) var(--r-lg)}
+#lesson-window.is-floating .section-rail{top:0;max-width:100%;margin-top:0;z-index:5}
+#lesson-window.is-floating .lesson h2{scroll-margin-top:.6rem}
+#lesson-window.is-floating .resume-chip{position:sticky;bottom:12px;left:auto;right:auto;width:max-content;max-width:100%;margin:10px auto;display:block}
+#py-sidebar.is-floating{position:fixed;right:auto;bottom:auto;min-width:0;min-height:0;border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:0 16px 60px rgba(0,0,0,.44)}
+#py-sidebar.is-floating .panel-titlebar{border-radius:var(--r-lg) var(--r-lg) 0 0}
+#py-sidebar.is-floating .py-console{min-height:60px;max-height:42%}
+#py-sidebar.is-floating .py-editor-wrap{min-height:80px}
+#py-sidebar.is-floating #py-resize{display:none}
+body.editor-floated main{margin-right:0}
+body.editor-floated:not(.nav-open) #scrim{display:none}
+.window-grip{display:none;position:absolute;touch-action:none;z-index:9}
+.is-floating>.window-grip{display:block}
+.grip-n,.grip-s{height:9px;left:12px;right:12px;cursor:ns-resize}
+.grip-n{top:-4px}.grip-s{bottom:-4px}
+.grip-e,.grip-w{width:9px;top:12px;bottom:12px;cursor:ew-resize}
+.grip-e{right:-4px}.grip-w{left:-4px}
+.grip-ne,.grip-nw,.grip-se,.grip-sw{width:15px;height:15px}
+.grip-ne{right:-4px;top:-4px;cursor:nesw-resize}
+.grip-nw{left:-4px;top:-4px;cursor:nwse-resize}
+.grip-se{right:-4px;bottom:-4px;cursor:nwse-resize}
+.grip-sw{left:-4px;bottom:-4px;cursor:nesw-resize}
+.grip-se:after{content:"";position:absolute;right:5px;bottom:5px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);width:6px;height:6px;border-radius:0 0 2px 0}
+body.panel-dragging{user-select:none}
+body.panel-dragging .panel-drag-handle{cursor:grabbing}
+@media(max-width:1100px){body.editor-open:not(.editor-floated) .lesson-titlebar{right:0}}
+@media(max-width:900px), (max-height:359px){#lesson-window-bar,#python-window-bar{display:none!important}body.lesson-window-active:not(.lesson-floated) main{padding-top:calc(var(--top) + 1.5rem)}body.lesson-window-active:not(.lesson-floated) .section-rail{top:var(--top)}body.lesson-window-active:not(.lesson-floated) .lesson h2{scroll-margin-top:0}}
