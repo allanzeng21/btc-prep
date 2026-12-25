@@ -1,7 +1,8 @@
 // Router + sidebar. Routes: #/ (overview), #/lesson/NN (or NNa for a supplement), #/review, #/drills.
 // Anything else opens the overview.
 import { renderLesson } from "./lesson.js";
-import { renderDrills, loadDrillRows } from "./drills.js";
+import { renderDrills } from "./drills.js";
+import { renderLearningHome, renderLearningNav, renderCourse } from "./learning.js";
 import { progress } from "./progress.js";
 import { onStatus } from "./runner.js";
 import { pySidebar } from "./py-sidebar.js";
@@ -70,7 +71,7 @@ const UNITS = [
     ]
   },
   {
-    "name": "Phase 4 · Probability and statistics",
+    "name": "Phase 4 · Probability and statistics (deferred)",
     "ids": [
       "21",
       "22",
@@ -114,7 +115,10 @@ function phases() {
   if(remaining.size)groups.push({name:"Phase 7 · Additional material",lessons:[...remaining.values()]});
   return groups;
 }
-const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available);
+const DEFERRED = new Set(["21","22","23","24"]);
+const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available&&!DEFERRED.has(key(l)));
+const activeIndex=()=>({...index,lessons:index.lessons.filter(l=>!DEFERRED.has(key(l)))});
+const learningRoute=()=>!location.hash||location.hash==="#/"||location.hash.startsWith("#/course/");
 const trackPhase=l=>UNITS.find(u=>u.ids.includes(key(l)))?.name||l.phase;
 const nextLesson = () => studyOrder().find((l) => !isDone(l)) || null;
 
@@ -135,6 +139,8 @@ const phaseNum = (name) => (name.match(/^Phase (\d+)/) || [])[1] || "";
 // ---------- sidebar ----------
 function buildNav() {
   nav.replaceChildren();
+  document.getElementById("meter").hidden=learningRoute();
+  if(learningRoute()){renderLearningNav(nav);markActive();return;}
   for (const p of phases()) {
     nav.append(
       h("li", { class: "phase" },
@@ -172,12 +178,12 @@ function refreshProgress() {
 function markActive() {
   const m = location.hash.match(/^#\/lesson\/(\d+)([a-z]?)/);
   nav.querySelectorAll("a").forEach((a) => {
-    const on = Boolean(m) && a.dataset.n === pad(Number(m[1])) + m[2];
+    const on = learningRoute() ? a.getAttribute("href")===(location.hash||"#/") : Boolean(m) && a.dataset.n === pad(Number(m[1])) + m[2];
     a.classList.toggle("active", on);
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const route = ["#/reference", "#/drills", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : m ? "" : "#/";
+  const route = learningRoute() ? "#/" : ["#/reference", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : "#/quant";
   document.querySelectorAll(".topnav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === route));
 }
 
@@ -198,7 +204,7 @@ function sparkline(values) {
 }
 
 async function renderHome() {
-  const avail = available();
+  const avail = studyOrder();
   const done = avail.filter(isDone).length;
   const next = nextLesson();
   const remaining = avail.length - done;
@@ -211,24 +217,24 @@ async function renderHome() {
         h("span", { class: "next-p", text: phaseLabel(trackPhase(next)) }),
         h("span", { class: "btn primary next-go", text: done ? "Continue lesson →" : "Start lesson →" }))
     : h("div", { class: "tile tile-next" },
-        h("span", { class: "label", text: "All lessons done" }),
+        h("span", { class: "label", text: "Active path complete" }),
         h("span", { class: "next-t", text: "Redo the bonus problems and labs you found hardest." }));
 
-  const drillTile = h("a", { class: "tile tile-drills", href: "#/drills" }, h("span", { class: "label", text: "Zetamac, best of two" }));
+
   const stats = h("div", { class: "stats" },
     h("a", {class:"tile tile-stat",href:"#/reference"},
       h("span",{class:"label",text:"Function library"}),
       h("span",{class:"big",text:String(referenceEntries.length)}),
       h("span",{class:"sub",text:"Runnable examples and recall cards"})),
     h("div", { class: "tile tile-stat" },
-      h("span", { class: "label", text: "Lessons complete" }),
+      h("span", { class: "label", text: "Active lessons complete" }),
       h("span", { class: "big" }, String(done), h("small", { text: `/${avail.length}` })),
       h("span", { class: "bar" }, h("span", { style: `width:${(100 * done) / avail.length}%` }))),
     h("div", { class: "tile tile-stat" },
-      h("span", { class: "label", text: "Lessons remaining" }),
+      h("span", { class: "label", text: "Active lessons remaining" }),
       h("span", { class: "big", text: String(remaining) }),
       h("span", { class: "sub", text: "Work at your own pace" })),
-    drillTile,
+    h("a", {class:"tile tile-stat",href:"#/course/green-book"}, h("span",{class:"label",text:"Probability and Green Book"}),h("span",{class:"big",text:"Later"}),h("span",{class:"sub",text:"Not part of your active study path"})),
   );
 
   const board = h("section", { class: "board", "aria-labelledby": "board-h" },
@@ -266,7 +272,7 @@ async function renderHome() {
     h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "QUANT LAB" }), h("span", { text: "Self-paced course" })),
     h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
     h("p", { class: "hero-sub", text: "Learn the language, choose the right tools, and develop quantitative research and trading skills through continuous practice." }),
-    h("p", { class: "hero-sub" }, "Foundations → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems, statistics and trading. No deadline or daily quota."),
+    h("p", { class: "hero-sub" }, "Foundations → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems and trading. Probability and statistics are deferred; advanced lessons may reference them."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
       statN(index.lessons.filter((l) => l.part).length, "supplements"),
@@ -274,7 +280,7 @@ async function renderHome() {
       h("div", { class: "hstat" }, quizStat, h("span", { text: "quiz questions" })),
       h("div", { class: "hbar", title: "Quiz questions answered" }, quizText, h("span", { class: "hbar-track" }, quizBar))),
     h("div", { class: "hero-cta" },
-      h("a", { class: "btn primary btn-lg", href: next ? `#/lesson/${key(next)}` : "#/", text: next ? `${done ? "Continue" : "Start"} Lesson ${label(next)} →` : "Review your hardest labs →" }),
+      h("a", { class: "btn primary btn-lg", href: next ? `#/lesson/${key(next)}` : "#/practice", text: next ? `${done ? "Continue" : "Start"} Lesson ${label(next)} →` : "Review your hardest labs →" }),
       h("a", { class: "btn btn-lg", href: "#/practice", text: "Practice quiz" }),
       h("a", { class: "btn ghost btn-lg", href: "#/reference", text: "Function library" }),
       h("a", { class: "btn ghost btn-lg", href: "#/review", text: "Spaced review" })),
@@ -298,19 +304,7 @@ async function renderHome() {
   reviewPanel.fill();
   fillBoardMastery(board);
 
-  // Drills tile fills in once the CSV arrives.
-  try {
-    const rows = await loadDrillRows(BASE);
-    const best = rows.map((r) => (r.zetamac1 == null && r.zetamac2 == null ? null : Math.max(r.zetamac1 ?? 0, r.zetamac2 ?? 0)));
-    const last = best.filter((v) => v != null).at(-1);
-    drillTile.append(
-      h("span", { class: "big", text: last != null ? String(last) : "–" }),
-      sparkline(best) || h("span", { class: "sub", text: "Log a session to see your trend" }),
-      h("span", { class: "sub", text: `${rows.length} session${rows.length === 1 ? "" : "s"} logged` }),
-    );
-  } catch {
-    drillTile.append(h("span", { class: "sub", text: "Open the drills log" }));
-  }
+
 }
 
 // ---------- today: the daily loop (review → lesson → drills) ----------
@@ -332,7 +326,7 @@ function reviewStrip() {
   );
   async function fill() {
     try {
-      const n = await dueCount(BASE, index);
+      const n = await dueCount(BASE, activeIndex());
       due.textContent = String(n);
       dueSub.textContent = n ? `due today · about ${Math.max(1, Math.round(n * 1.5))} min` : "nothing due today";
       el.querySelector(".tile-review").classList.toggle("has-due", n > 0);
@@ -390,7 +384,7 @@ async function refreshReviewBadge() {
   const badge = document.getElementById("review-badge");
   if (!badge || !index) return;
   try {
-    const n = await dueCount(BASE, index);
+    const n = await dueCount(BASE, activeIndex());
     badge.textContent = n ? String(n) : "";
     badge.hidden = !n;
   } catch {}
@@ -398,7 +392,7 @@ async function refreshReviewBadge() {
 
 // ---------- lesson extras ----------
 function lessonPager(meta) {
-  const avail = studyOrder();
+  const avail = DEFERRED.has(key(meta)) ? available().filter(l=>DEFERRED.has(key(l))) : studyOrder();
   const i = avail.findIndex((l) => key(l) === key(meta));
   const link = (l, dir) =>
     h("a", { class: `pager-${dir}`, href: `#/lesson/${key(l)}` },
@@ -451,22 +445,29 @@ function syncMenuButton() {
 async function route() {
   document.body.classList.remove("nav-open");
   syncMenuButton();
-  markActive();
+  buildNav();
   const hash = location.hash;
   try {
-    if (hash === "#/reference") {
+    if(learningRoute()){
+      pySidebar.setContext(null);
+      document.title="Learning Lab · Personal Learning Center";
+      if(hash.startsWith("#/course/"))renderCourse(main,decodeURIComponent(hash.slice(9)));
+      else {const next=nextLesson();renderLearningHome(main,{done:studyOrder().filter(isDone).length,total:studyOrder().length,next:next?`#/lesson/${key(next)}`:null});}
+    } else if(hash==="#/quant"){
+      document.title="Quant Lab · Learning Lab";pySidebar.setContext(null);await renderHome();
+    } else if (hash === "#/reference") {
       document.title = "Function library · Quant Lab";
       pySidebar.setContext(null);
       renderFunctionLibrary(main);
     } else if (hash === "#/practice" || hash === "#/mistakes") {
       document.title = (hash === "#/practice" ? "Practice" : "Mistake log") + " · Quant Lab";
-      await renderPractice(main, BASE, index, { mistakesOnly: hash === "#/mistakes" });
+      await renderPractice(main, BASE, activeIndex(), { mistakesOnly: hash === "#/mistakes" });
     } else if (hash === "#/bank") {
       document.title = "Question bank · Quant Lab";
       await renderBank(main, BASE, index);
     } else if (hash === "#/review") {
       document.title = "Review · Quant Lab";
-      await renderReview(main, BASE, index);
+      await renderReview(main, BASE, activeIndex());
     } else if (hash === "#/drills") {
       document.title = "Drills · Quant Lab";
       pySidebar.setContext(null);
@@ -483,7 +484,8 @@ async function route() {
         document.title = `${label(meta)}. ${meta.title} · Quant Lab`;
         main.replaceChildren(h("p", { class: "muted loading", text: "Loading lesson…" }));
         const ordered = studyOrder();
-        const prior = ordered.slice(0, ordered.findIndex(l=>key(l)===key(meta))).map(key);
+        const pos=ordered.findIndex(l=>key(l)===key(meta));
+        const prior = ordered.slice(0, Math.max(0,pos)).map(key);
         await renderLesson(main, { ...meta, key: key(meta), label: label(meta), studyPriorKeys: prior }, BASE);
         const article = main.querySelector("article.lesson");
         if (article) {
