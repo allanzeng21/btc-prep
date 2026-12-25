@@ -32,19 +32,15 @@ const isDone = (l) => progress.isCompleted(key(l));
 // Keep the original lesson identities; only the study path changes.
 const UNITS = [
   {
-    "name": "Phase 1 · Python foundations",
+    "name": "Phase 1 · Python fluency sprint",
     "ids": [
-      "01",
-      "02",
-      "03",
       "04",
       "04a",
-      "04b",
       "04c",
       "05",
       "05a",
       "05b",
-      "06",
+      "04b",
       "06a"
     ]
   },
@@ -61,8 +57,12 @@ const UNITS = [
     ]
   },
   {
-    "name": "Phase 3 · Software and algorithms",
+    "name": "Phase 3 · Python review, software and algorithms",
     "ids": [
+      "01",
+      "02",
+      "03",
+      "06",
       "07",
       "08",
       "08a",
@@ -217,6 +217,55 @@ function sparkline(values) {
   return svg;
 }
 
+
+const FLUENCY = [
+  ["04","Indexing and slicing","Recall first: bracket syntax, exclusive stops, list length."],
+  ["04a","Adjacent values and counters","Choose range, zip, enumerate, sum, min or max."],
+  ["04c","Function selection","Work from the result shape; choose tools without a provided name."],
+  ["05","Dictionary syntax","Create, read, assign and iterate key/value pairs."],
+  ["05a","Nested trading records","Read one layer at a time; work with a list of dictionaries."],
+  ["05b","Aggregation","Use the correct key and a default value; distinguish filtering from grouping."],
+  ["04b","Debugging independently","Trace NameError, TypeError, syntax errors and wrong answers."],
+  ["06a","Readiness check","Combine functions, return values and edge cases before arrays."]
+];
+const RECALL = [
+  ["04","Given x = [10, 20, 30, 40], predict x[:-1], x[1:] and len(x).","[10, 20, 30]; [20, 30, 40]; 4. The stop is exclusive; len counts elements."],
+  ["04a","Write a loop header for each adjacent pair in x, using range and indexing (not zip).","for i in range(1, len(x)):\n    previous, current = x[i-1], x[i]"],
+  ["04a","Which tool pairs yesterday and today? Which gives each item's index and value?","zip(x[:-1], x[1:]); enumerate(x). Both can be unpacked in a for loop."],
+  ["04c","Given pnls = [8, -2, 4, 0], choose expressions for total, mean, minimum, maximum and count.","sum(pnls); sum(pnls)/len(pnls); min(pnls); max(pnls); len(pnls)."],
+  ["04c","Count strictly positive P&Ls without building a new list. What is the win rate for [8, -2, 4, 0]?","wins = 0\nfor pnl in pnls:\n    if pnl > 0:\n        wins += 1\nwin_rate = wins / len(pnls)  # 0.5"],
+  ["05","Create a dictionary with symbol ABC and profit 12. Then update its value to 15.","pnl = {'ABC': 12}\npnl['ABC'] = 15  # colon in a literal; equals for assignment; comma between entries."],
+  ["05","How do you loop through the keys and values of a dictionary together?","for symbol, profit in portfolio.items():\n    print(symbol, profit)"],
+  ["05a","rows = [{'symbol': 'ABC', 'pnl': 12}]. How do you access 12?","rows[0]['pnl']  # list index, then dictionary key"],
+  ["05b","For repeated (symbol, pnl) tuples, write the one line that accumulates profit in totals.","totals[symbol] = totals.get(symbol, 0) + pnl  # group by symbol, add the value."],
+  ["04b","Why does len(pnl) fail inside for pnl in pnls when pnls is a list of integers?","pnl is one integer, not the list. len(pnls) counts the full list. Read the last traceback line."],
+  ["06a","Where does return belong when collecting all results into a list?","Initialize the list before the loop, append inside the loop, and return after the loop. Returning inside stops at the first iteration."]
+];
+function fluencyPanel(){
+  const steps=FLUENCY.map(([id,title,desc])=>{
+    const l=index.lessons.find(x=>key(x)===id);
+    const done=l&&isDone(l);
+    return h("li",{},h("a",{href:`#/lesson/${id}`,text:`${done?"✓ ":""}${title}`})," — ",desc);
+  });
+  const recall=RECALL.map(([id,prompt,answer])=>h("details",{class:"tile",style:"padding:12px 16px; margin:8px 0; display:block"},
+    h("summary",{style:"cursor:pointer",text:prompt}),
+    h("pre",{style:"white-space:pre-wrap; overflow-wrap:anywhere",text:answer}),
+    h("a",{href:`#/lesson/${id}`,text:"Practice this skill →"})));
+  const completed=FLUENCY.filter(([id])=>index.lessons.some(l=>key(l)===id&&isDone(l))).length;
+  const panel=h("section",{class:"board","aria-labelledby":"fluency-h"},
+    h("div",{class:"board-head"},h("h2",{id:"fluency-h",text:"Python fluency sprint"}),h("span",{class:"muted",text:`${completed}/${FLUENCY.length} lessons complete`})),
+    h("p",{text:"For learners who understand loops and functions but need more practice recalling syntax and selecting tools. Start here; setup and introductory control flow remain available as review."}),
+    h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px"},
+      h("div",{},h("h3",{text:"Recommended order"}),h("ol",{},...steps),
+        h("p",{},"Then move directly to ",h("a",{href:"#/lesson/17",text:"NumPy"})," and ",h("a",{href:"#/lesson/19",text:"pandas"}),". No need to finish the software/algorithms track first.")),
+      h("div",{},h("h3",{text:"Active recall · before opening a lesson"}),
+        h("p",{class:"muted",text:"Try each prompt from memory, then expand it to check. If you needed the answer, close it and retry later."}),
+        h("details",{class:"tile",style:"padding:12px 16px; display:block"},h("summary",{style:"cursor:pointer",text:`Open ${RECALL.length} recall drills`}),...recall),
+        h("p",{},h("a",{href:"#/reference",text:"Search the function library"})," · ",h("a",{href:"#/mistakes",text:"Review mistakes"})),
+        h("p",{class:"muted",text:"Ready for arrays? Independently calculate adjacent changes, summarize P&L, group repeated records, and debug one error. Use the function library after your first attempt."}))));
+  return panel;
+}
+
 async function renderHome() {
   const avail = studyOrder();
   const done = avail.filter(isDone).length;
@@ -286,7 +335,7 @@ async function renderHome() {
     h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "QUANT LAB" }), h("span", { text: "Self-paced course" })),
     h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
     h("p", { class: "hero-sub", text: "Build fluency through function recall, guided examples, auto-checked coding problems and research projects. Move from Python to NumPy and pandas at your own pace." }),
-    h("p", { class: "hero-sub" }, "Foundations → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems and trading. Probability and statistics are deferred; advanced lessons may reference them."),
+    h("p", { class: "hero-sub" }, "Python fluency → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems and trading. Probability and statistics are deferred; advanced lessons may reference them."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
       statN(index.lessons.filter((l) => l.part).length, "supplements"),
@@ -310,10 +359,12 @@ async function renderHome() {
   }).catch(() => {});
   const reset=h("button",{type:"button",class:"btn ghost",text:"Start fresh · Reset Quant Lab"});
   reset.addEventListener("click",resetQuantProgress);
-  const resetPanel=h("div",{class:"quant-reset"},h("p",{class:"muted",text:"Want to redo the course from lesson 1? Reset completion, practice, quiz history and saved Quant Lab code on this browser."}),reset);
+  const resetPanel=h("div",{class:"quant-reset"},h("p",{class:"muted",text:"Want to restart the active learning path? Reset completion, practice, quiz history and saved Quant Lab code on this browser."}),reset);
   const page = h("div", { class: "home" },
-    hero,resetPanel,
+    hero,
+    fluencyPanel(),
     reviewPanel.el,
+    resetPanel,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
     board,
   );
@@ -502,7 +553,7 @@ async function route() {
         main.replaceChildren(h("p", { class: "muted loading", text: "Loading lesson…" }));
         const ordered = studyOrder();
         const pos=ordered.findIndex(l=>key(l)===key(meta));
-        const prior = ordered.slice(0, Math.max(0,pos)).map(key);
+        const prior = [...new Set([...['01','02','03','06'], ...ordered.slice(0, Math.max(0,pos)).map(key)])].filter(id=>id!==key(meta));
         await renderLesson(main, { ...meta, key: key(meta), label: label(meta), studyPriorKeys: prior }, BASE);
         const article = main.querySelector("article.lesson");
         if (article) {
