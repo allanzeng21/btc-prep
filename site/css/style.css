@@ -912,3 +912,23 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .py-status { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1300px) { .py-status { display: none; } .mistake-pill { font-size: 0; gap: 0.25rem; } .mistake-pill span, .mistake-pill b { font-size: 0.8rem; } }
 [hidden] { display: none !important; }
+
+/* Self-paced function reference and contextual retrieval practice */
+.reference-controls { display:flex; flex-wrap:wrap; gap:.65rem; margin:1.1rem 0 .75rem; }
+.ref-input { min-width:0; background:var(--surface); color:var(--ink); border:1px solid var(--line-strong); border-radius:var(--r); padding:.7rem .85rem; font:inherit; }
+.ref-input[type="search"] { flex:1 1 15rem; }
+.reference-controls select { flex:0 1 auto; }
+.ref-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:.75rem; margin:.9rem 0; align-items:start; }
+.ref-card { border:1px solid var(--line); background:var(--surface); border-radius:var(--r-lg); min-width:0; padding:1rem; overflow-wrap:anywhere; }
+.ref-card .eyebrow { margin-bottom:.35rem; }
+.ref-card h3 { margin:.25rem 0 .55rem; }
+.ref-card p { margin:.5rem 0; line-height:1.5; }
+.ref-card pre { white-space:pre; overflow:auto; margin:.65rem 0; max-width:100%; }
+.ref-card summary { color:var(--accent); cursor:pointer; font-weight:600; font-size:.88rem; line-height:1.5; padding:.4rem 0; }
+.ref-card .ref-output pre { margin:.35rem 0 .75rem; }
+.ref-pitfall { color:var(--muted); font-size:.86rem; }
+.ref-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; margin-top:.7rem; }
+.lesson-reference { margin:1.7rem 0; padding:1rem; border:1px solid var(--line); border-radius:var(--r-lg); }
+.lesson-reference h3 { margin-top:0; }
+.lesson-reference .ref-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+@media (max-width: 650px) { .reference-controls select { flex:1 1 9rem; } }
