@@ -8,9 +8,9 @@ import { pySidebar } from "./py-sidebar.js";
 import { renderReview, dueCount } from "./review.js";
 import { loadCatalog } from "./catalog.js";
 import { renderPractice, renderBank } from "./quiz.js";
+import { renderFunctionLibrary, referenceEntries } from "./reference.js";
 
 const BASE = new URL("../", import.meta.url).href; // site root
-const COMP = Date.UTC(2027, 1, 27); // Traders at Berkeley competition, Feb 27–28, 2027
 const main = document.getElementById("main");
 const nav = document.getElementById("lesson-nav");
 const statusEl = document.getElementById("py-status");
@@ -28,17 +28,94 @@ const label = (l) => `${l.n}${(l.part || "").toUpperCase()}`;
 const shortN = (l) => pad(l.n) + (l.part || "").toUpperCase();
 const available = () => index.lessons.filter((l) => l.available);
 const isDone = (l) => progress.isCompleted(key(l));
-// Data-first study route. Keep the canonical index, lesson IDs and phase groups intact
-// (progress and question-bank records are keyed by those IDs).
-const EARLY_DATA = ["17", "19"];
-function studyOrder() {
-  const lessons = available();
-  const early = EARLY_DATA.map((id) => lessons.find((l) => key(l) === id)).filter(Boolean);
-  const rest = lessons.filter((l) => !EARLY_DATA.includes(key(l)));
-  const anchor = rest.findIndex((l) => key(l) === "06");
-  if (anchor < 0) return lessons;
-  return [...rest.slice(0, anchor + 1), ...early, ...rest.slice(anchor + 1)];
+// Keep the original lesson identities; only the study path changes.
+const UNITS = [
+  {
+    "name": "Phase 1 · Python foundations",
+    "ids": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "04a",
+      "04b",
+      "05",
+      "05a",
+      "06"
+    ]
+  },
+  {
+    "name": "Phase 2 · NumPy, pandas and research",
+    "ids": [
+      "17",
+      "19",
+      "18",
+      "20"
+    ]
+  },
+  {
+    "name": "Phase 3 · Software and algorithms",
+    "ids": [
+      "07",
+      "08",
+      "08a",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ]
+  },
+  {
+    "name": "Phase 4 · Probability and statistics",
+    "ids": [
+      "21",
+      "22",
+      "23",
+      "24"
+    ]
+  },
+  {
+    "name": "Phase 5 · Markets and trading theory",
+    "ids": [
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32"
+    ]
+  },
+  {
+    "name": "Phase 6 · Applied quant projects",
+    "ids": [
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40"
+    ]
+  }
+];
+function phases() {
+  const remaining = new Map(index.lessons.map(l=>[key(l),l]));
+  const groups = UNITS.map(unit=>{
+    const lessons = unit.ids.map(id=>{const l=remaining.get(id);remaining.delete(id);return l;}).filter(Boolean);
+    return {name:unit.name,lessons};
+  }).filter(p=>p.lessons.length);
+  if(remaining.size)groups.push({name:"Phase 7 · Additional material",lessons:[...remaining.values()]});
+  return groups;
 }
+const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available);
+const trackPhase=l=>UNITS.find(u=>u.ids.includes(key(l)))?.name||l.phase;
 const nextLesson = () => studyOrder().find((l) => !isDone(l)) || null;
 
 function h(tag, attrs = {}, ...kids) {
@@ -52,20 +129,6 @@ function h(tag, attrs = {}, ...kids) {
   return e;
 }
 
-function daysLeft() {
-  const now = new Date();
-  return Math.round((COMP - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-}
-
-function phases() {
-  const out = [];
-  for (const l of index.lessons) {
-    let p = out.at(-1);
-    if (!p || p.name !== l.phase) out.push((p = { name: l.phase, lessons: [] }));
-    p.lessons.push(l);
-  }
-  return out;
-}
 const phaseLabel = (name) => name.replace(/^Phase \d+ · /, "");
 const phaseNum = (name) => (name.match(/^Phase (\d+)/) || [])[1] || "";
 
@@ -106,11 +169,6 @@ function refreshProgress() {
   document.getElementById("meter-fill").style.width = `${avail.length ? (100 * done) / avail.length : 0}%`;
 }
 
-function setCountdown() {
-  const d = daysLeft();
-  document.getElementById("countdown").textContent = d > 0 ? `T–${d}d` : d >= -1 ? "Comp day" : "";
-}
-
 function markActive() {
   const m = location.hash.match(/^#\/lesson\/(\d+)([a-z]?)/);
   nav.querySelectorAll("a").forEach((a) => {
@@ -119,7 +177,7 @@ function markActive() {
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const route = ["#/drills", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : m ? "" : "#/";
+  const route = ["#/reference", "#/drills", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : m ? "" : "#/";
   document.querySelectorAll(".topnav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === route));
 }
 
@@ -143,17 +201,14 @@ async function renderHome() {
   const avail = available();
   const done = avail.filter(isDone).length;
   const next = nextLesson();
-  const days = daysLeft();
   const remaining = avail.length - done;
-  const weeks = Math.max(days / 7, 0.5);
-  const pace = remaining ? (remaining / weeks).toFixed(1) : "0";
 
   const nextCard = next
     ? h("a", { class: "tile tile-next", href: `#/lesson/${key(next)}` },
-        h("span", { class: "label", text: "Up next · data-first path" }),
+        h("span", { class: "label", text: "Continue learning" }),
         h("span", { class: "next-n", text: `Lesson ${shortN(next)}` }),
         h("span", { class: "next-t", text: next.title }),
-        h("span", { class: "next-p", text: phaseLabel(next.phase) }),
+        h("span", { class: "next-p", text: phaseLabel(trackPhase(next)) }),
         h("span", { class: "btn primary next-go", text: done ? "Continue lesson →" : "Start lesson →" }))
     : h("div", { class: "tile tile-next" },
         h("span", { class: "label", text: "All lessons done" }),
@@ -161,18 +216,18 @@ async function renderHome() {
 
   const drillTile = h("a", { class: "tile tile-drills", href: "#/drills" }, h("span", { class: "label", text: "Zetamac, best of two" }));
   const stats = h("div", { class: "stats" },
-    h("div", { class: "tile tile-stat" },
-      h("span", { class: "label", text: "To the competition" }),
-      h("span", { class: "big", text: days > 0 ? String(days) : "0" }),
-      h("span", { class: "sub", text: "days · Feb 27–28, 2027" })),
+    h("a", {class:"tile tile-stat",href:"#/reference"},
+      h("span",{class:"label",text:"Function library"}),
+      h("span",{class:"big",text:String(referenceEntries.length)}),
+      h("span",{class:"sub",text:"Runnable examples and recall cards"})),
     h("div", { class: "tile tile-stat" },
       h("span", { class: "label", text: "Lessons complete" }),
       h("span", { class: "big" }, String(done), h("small", { text: `/${avail.length}` })),
       h("span", { class: "bar" }, h("span", { style: `width:${(100 * done) / avail.length}%` }))),
     h("div", { class: "tile tile-stat" },
-      h("span", { class: "label", text: "Pace needed" }),
-      h("span", { class: "big", text: pace }),
-      h("span", { class: "sub", text: "lessons a week to finish on time" })),
+      h("span", { class: "label", text: "Lessons remaining" }),
+      h("span", { class: "big", text: String(remaining) }),
+      h("span", { class: "sub", text: "Work at your own pace" })),
     drillTile,
   );
 
@@ -201,17 +256,17 @@ async function renderHome() {
     board.append(row);
   }
 
-  const today = todayStrip();
+  const reviewPanel = reviewStrip();
   const statN = (n, label) => h("div", { class: "hstat" }, h("b", { text: String(n) }), h("span", { text: label }));
   const quizStat = h("b", { text: "…" });
   const probStat = h("b", { text: "…" });
   const quizBar = h("span", { class: "hbar-fill" });
   const quizText = h("span", { class: "hbar-text", text: "Quiz progress" });
   const hero = h("header", { class: "hero", "data-enter": "" },
-    h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "BTC PREP" }), h("span", { text: "Traders at Berkeley" }), h("span", { text: "·" }), h("span", { text: "Competition Feb 27–28, 2027" })),
+    h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "QUANT LAB" }), h("span", { text: "Self-paced course" })),
     h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
-    h("p", { class: "hero-sub", text: "Build Python fluency, then get into NumPy and pandas early. Return to systems and competition prep with a working data toolkit." }),
-    h("p", { class: "hero-sub" }, "Recommended route: finish foundations through Lesson 6 → ", h("a", { href: "#/lesson/17", text: "NumPy (17)" }), " → ", h("a", { href: "#/lesson/19", text: "pandas I (19)" }), " → return to Lesson 7. The sidebar keeps the original course numbering; no lessons or progress are removed."),
+    h("p", { class: "hero-sub", text: "Learn the language, choose the right tools, and develop quantitative research and trading skills through continuous practice." }),
+    h("p", { class: "hero-sub" }, "Foundations → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems, statistics and trading. No deadline or daily quota."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
       statN(index.lessons.filter((l) => l.part).length, "supplements"),
@@ -221,6 +276,7 @@ async function renderHome() {
     h("div", { class: "hero-cta" },
       h("a", { class: "btn primary btn-lg", href: next ? `#/lesson/${key(next)}` : "#/", text: next ? `${done ? "Continue" : "Start"} Lesson ${label(next)} →` : "Review your hardest labs →" }),
       h("a", { class: "btn btn-lg", href: "#/practice", text: "Practice quiz" }),
+      h("a", { class: "btn ghost btn-lg", href: "#/reference", text: "Function library" }),
       h("a", { class: "btn ghost btn-lg", href: "#/review", text: "Spaced review" })),
   );
   loadCatalog(BASE, index).then((cat) => {
@@ -234,12 +290,12 @@ async function renderHome() {
   }).catch(() => {});
   const page = h("div", { class: "home" },
     hero,
-    today.el,
+    reviewPanel.el,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
     board,
   );
   main.replaceChildren(page);
-  today.fill();
+  reviewPanel.fill();
   fillBoardMastery(board);
 
   // Drills tile fills in once the CSV arrives.
@@ -258,19 +314,19 @@ async function renderHome() {
 }
 
 // ---------- today: the daily loop (review → lesson → drills) ----------
-function todayStrip() {
+function reviewStrip() {
   const due = h("span", { class: "big", text: "…" });
   const dueSub = h("span", { class: "sub", text: "problems you've solved, coming back" });
   const streak = progress.streak();
   const studiedToday = Boolean(progress.activity()[ymd(new Date())]);
-  const el = h("section", { class: "today", "aria-label": "Today", "data-enter": "" },
+  const el = h("section", { class: "today", "aria-label": "Optional review and study history", "data-enter": "" },
     h("a", { class: "tile tile-review", href: "#/review" },
-      h("span", { class: "label", text: "1 · Review" }), due, dueSub,
+      h("span", { class: "label", text: "Spaced review" }), due, dueSub,
       h("span", { class: "go", text: "Start review →" })),
     h("div", { class: "tile tile-streak" },
       h("span", { class: "label", text: "Study streak" }),
       h("span", { class: "big" }, String(streak), h("small", { text: streak === 1 ? " day" : " days" })),
-      h("span", { class: "sub", text: studiedToday ? "Today counts. Nice." : streak ? "Do anything today to keep it alive" : "Pass one problem to start a streak" })),
+      h("span", { class: "sub", text: studiedToday ? "Study activity recorded" : streak ? "Your recent study streak" : "Optional progress history" })),
     h("div", { class: "tile tile-heat" },
       h("span", { class: "label", text: "Last 16 weeks" }), heatmap()),
   );
@@ -359,7 +415,7 @@ function lessonHeader(meta, article) {
   const h1 = article.querySelector("h1");
   if (!h1) return;
   let minutes = 0;
-  const plan = [...article.querySelectorAll("h2")].find((x) => /plan/i.test(x.textContent));
+  const plan = [...article.querySelectorAll("h2")].find((x) => /plan|outline/i.test(x.textContent));
   let table = null;
   for (let s = plan?.nextElementSibling; s && s.tagName !== "H2"; s = s.nextElementSibling) {
     table = s.matches("table") ? s : s.querySelector("table");
@@ -370,8 +426,8 @@ function lessonHeader(meta, article) {
     if (!Number.isNaN(v)) minutes += v;
   });
   const probs = article.querySelectorAll(".problem").length;
-  const chips = [phaseLabel(meta.phase), meta.part ? `Supplement ${label(meta)}` : `Lesson ${pad(meta.n)} of 40`];
-  if (minutes) chips.push(`${minutes} min`);
+  const chips = [phaseLabel(trackPhase(meta)), meta.part ? `Supplement ${label(meta)}` : `Lesson ${pad(meta.n)}`];
+  if (minutes) chips.push(`~${minutes} min · flexible`);
   if (probs) chips.push(`${probs} problems`);
   h1.before(h("p", { class: "eyebrow lesson-eyebrow" }, ...chips.map((c) => h("span", { text: c }))));
   // Drop the "Lesson N · " prefix from the visible title; the eyebrow carries it.
@@ -398,17 +454,21 @@ async function route() {
   markActive();
   const hash = location.hash;
   try {
-    if (hash === "#/practice" || hash === "#/mistakes") {
-      document.title = (hash === "#/practice" ? "Practice" : "Mistake log") + " · btc-prep";
+    if (hash === "#/reference") {
+      document.title = "Function library · Quant Lab";
+      pySidebar.setContext(null);
+      renderFunctionLibrary(main);
+    } else if (hash === "#/practice" || hash === "#/mistakes") {
+      document.title = (hash === "#/practice" ? "Practice" : "Mistake log") + " · Quant Lab";
       await renderPractice(main, BASE, index, { mistakesOnly: hash === "#/mistakes" });
     } else if (hash === "#/bank") {
-      document.title = "Question bank · btc-prep";
+      document.title = "Question bank · Quant Lab";
       await renderBank(main, BASE, index);
     } else if (hash === "#/review") {
-      document.title = "Review · btc-prep";
+      document.title = "Review · Quant Lab";
       await renderReview(main, BASE, index);
     } else if (hash === "#/drills") {
-      document.title = "Drills · btc-prep";
+      document.title = "Drills · Quant Lab";
       pySidebar.setContext(null);
       await renderDrills(main, BASE);
     } else {
@@ -416,13 +476,15 @@ async function route() {
       const meta = m && index.lessons.find((l) => key(l) === pad(m[1].replace(/[a-z]$/, "")) + m[1].replace(/^\d+/, "") && l.available);
       if (!meta) {
         if (hash !== "#/" && hash !== "") return location.replace("#/");
-        document.title = "btc-prep · Python to quant";
+        document.title = "Quant Lab · Python to Quant";
         pySidebar.setContext(null);
         await renderHome();
       } else {
-        document.title = `${label(meta)}. ${meta.title} · btc-prep`;
+        document.title = `${label(meta)}. ${meta.title} · Quant Lab`;
         main.replaceChildren(h("p", { class: "muted loading", text: "Loading lesson…" }));
-        await renderLesson(main, { ...meta, key: key(meta), label: label(meta) }, BASE);
+        const ordered = studyOrder();
+        const prior = ordered.slice(0, ordered.findIndex(l=>key(l)===key(meta))).map(key);
+        await renderLesson(main, { ...meta, key: key(meta), label: label(meta), studyPriorKeys: prior }, BASE);
         const article = main.querySelector("article.lesson");
         if (article) {
           lessonHeader(meta, article);
@@ -442,7 +504,7 @@ function setupProgressButtons() {
     const blob = new Blob([progress.exportJson()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `btc-prep-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `quant-lab-progress-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -514,7 +576,6 @@ async function main_() {
   progress.onChange(refreshProgress);
   progress.onChange(refreshReviewBadge);
   refreshReviewBadge();
-  setCountdown();
   window.addEventListener("hashchange", route);
   route();
 }
