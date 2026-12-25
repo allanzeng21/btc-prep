@@ -1,8 +1,8 @@
 # Lesson 33 · Simulated exchange and bot framework
 
-**Goal:** Phase 5 starts. Build the testbed for your trading bots: wrap your Lesson 16 matching engine as an **exchange** that runs scripted noise traders and sends **events** (book updates, fills, timer ticks) to connected bots. Make it **deterministic**: the same seed must always produce the same log.
+**Goal:** Build the testbed for your trading bots: wrap your Lesson 16 matching engine as an **exchange** that runs scripted noise traders and sends **events** (book updates, fills, timer ticks) to connected bots. Make it **deterministic**: the same seed must always produce the same log.
 
-From here to the competition, the goal is to have already done the likely tasks under time pressure: run a bot against a live book, answer a research question fast, and trade manually without freezing. If the organizers tell you no round uses code, swap Lessons 34–35 for extra manual game sessions.
+Build a reusable, entirely simulated trading environment before testing a strategy. Focus on reliable event processing, realistic fills, repeatable results, and risk controls rather than optimizing for a contest.
 
 ## Today's plan
 

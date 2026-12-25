@@ -45,19 +45,19 @@ const UNITS = [
     ]
   },
   {
-    "name": "Phase 2 · NumPy, pandas and research",
+    "name": "Phase 2 · Market data and strategy testing",
     "ids": [
       "17",
       "17a",
       "19",
       "19a",
-      "18",
       "20",
-      "20a"
+      "20a",
+      "36"
     ]
   },
   {
-    "name": "Phase 3 · Python review, software and algorithms",
+    "name": "Phase 3 · Trading systems and matching engine",
     "ids": [
       "01",
       "02",
@@ -71,43 +71,48 @@ const UNITS = [
       "11",
       "12",
       "13",
-      "14",
       "15",
       "16"
     ]
   },
   {
-    "name": "Phase 4 · Probability and statistics (deferred)",
-    "ids": [
-      "21",
-      "22",
-      "23",
-      "24"
-    ]
-  },
-  {
-    "name": "Phase 5 · Markets and trading theory",
+    "name": "Phase 4 · Execution, market making and risk",
     "ids": [
       "25",
       "26",
       "27",
-      "28",
-      "29",
-      "30",
-      "31",
-      "32"
+      "33",
+      "34",
+      "35"
     ]
   },
   {
-    "name": "Phase 6 · Applied quant projects",
+    "name": "Phase 5 · Arbitrage, derivatives and trading cases",
     "ids": [
-      "33",
-      "34",
-      "35",
-      "36",
+      "14",
+      "31",
+      "29",
+      "30",
+      "28",
+      "32",
+      "39"
+    ]
+  },
+  {
+    "name": "Phase 6 · Research electives",
+    "ids": [
+      "18",
       "37",
-      "38",
-      "39",
+      "38"
+    ]
+  },
+  {
+    "name": "Phase 7 · Probability and full mock (deferred)",
+    "ids": [
+      "21",
+      "22",
+      "23",
+      "24",
       "40"
     ]
   }
@@ -118,10 +123,10 @@ function phases() {
     const lessons = unit.ids.map(id=>{const l=remaining.get(id);remaining.delete(id);return l;}).filter(Boolean);
     return {name:unit.name,lessons};
   }).filter(p=>p.lessons.length);
-  if(remaining.size)groups.push({name:"Phase 7 · Additional material",lessons:[...remaining.values()]});
+  if(remaining.size)groups.push({name:"Phase 8 · Additional material",lessons:[...remaining.values()]});
   return groups;
 }
-const DEFERRED = new Set(["21","22","23","24"]);
+const DEFERRED = new Set(["21","22","23","24","40"]);
 const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available&&!DEFERRED.has(key(l)));
 const activeIndex=()=>({...index,lessons:index.lessons.filter(l=>!DEFERRED.has(key(l)))});
 const learningRoute=()=>!location.hash||location.hash==="#/"||location.hash.startsWith("#/course/");
@@ -254,7 +259,7 @@ function fluencyPanel(){
   const completed=FLUENCY.filter(([id])=>index.lessons.some(l=>key(l)===id&&isDone(l))).length;
   const panel=h("section",{class:"board","aria-labelledby":"fluency-h"},
     h("div",{class:"board-head"},h("h2",{id:"fluency-h",text:"Python fluency sprint"}),h("span",{class:"muted",text:`${completed}/${FLUENCY.length} lessons complete`})),
-    h("p",{text:"For learners who understand loops and functions but need more practice recalling syntax and selecting tools. Start here; setup and introductory control flow remain available as review."}),
+    h("p",{text:"For learners who understand loops and functions but need more practice recalling syntax and selecting tools. Aim for roughly 70% coding and 30% reading: recall first, attempt the exercises, then review hints. Setup and introductory control flow remain available as review."}),
     h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px"},
       h("div",{},h("h3",{text:"Recommended order"}),h("ol",{},...steps),
         h("p",{},"Then move directly to ",h("a",{href:"#/lesson/17",text:"NumPy"})," and ",h("a",{href:"#/lesson/19",text:"pandas"}),". No need to finish the software/algorithms track first.")),
@@ -264,6 +269,26 @@ function fluencyPanel(){
         h("p",{},h("a",{href:"#/reference",text:"Search the function library"})," · ",h("a",{href:"#/mistakes",text:"Review mistakes"})),
         h("p",{class:"muted",text:"Ready for arrays? Independently calculate adjacent changes, summarize P&L, group repeated records, and debug one error. Use the function library after your first attempt."}))));
   return panel;
+}
+
+
+function tradingMilestones(){
+  const milestones=[
+    ["36","Strategy and backtesting","Use lagged signals, transaction costs and time-ordered evaluation. Compare net P&L and drawdown; don't tune on the test set."],
+    ["16","Matching engine","Implement orders, price-time priority, partial fills and cancels. Verify trades against fixed test cases."],
+    ["34","Trading bot","Quote in the simulated exchange, update prices, and track fills, positions and P&L."],
+    ["35","Risk controls","Test informed flow, adverse selection, inventory limits and a kill switch on unseen simulated scenarios."]
+  ];
+  return h("section",{class:"board","aria-labelledby":"trading-path-h"},
+    h("div",{class:"board-head"},h("h2",{id:"trading-path-h",text:"Trading project milestones"})),
+    h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px"},
+      ...milestones.map(([id,title,desc])=>{
+        const lesson=index.lessons.find(l=>key(l)===id);
+        return h("a",{class:"tile",href:`#/lesson/${id}`,style:"display:block;padding:16px"},
+          h("span",{class:"label",text:lesson&&isDone(lesson)?"Completed":`Lesson ${label(lesson)}`}),
+          h("h3",{text:title}),h("p",{class:"muted",text:desc}));
+      })),
+    h("p",{class:"muted",text:"All projects use historical or simulated data. No live broker connection, real orders or capital required."}));
 }
 
 async function renderHome() {
@@ -297,7 +322,7 @@ async function renderHome() {
       h("span", { class: "label", text: "Active lessons remaining" }),
       h("span", { class: "big", text: String(remaining) }),
       h("span", { class: "sub", text: "Work at your own pace" })),
-    h("a", {class:"tile tile-stat",href:"#/course/green-book"}, h("span",{class:"label",text:"Probability and Green Book"}),h("span",{class:"big",text:"Later"}),h("span",{class:"sub",text:"Not part of your active study path"})),
+    h("a", {class:"tile tile-stat",href:"#/course/green-book"}, h("span",{class:"label",text:"Probability and full mock"}),h("span",{class:"big",text:"Later"}),h("span",{class:"sub",text:"Deferred; Green Book when ready"})),
   );
 
   const board = h("section", { class: "board", "aria-labelledby": "board-h" },
@@ -333,9 +358,9 @@ async function renderHome() {
   const quizText = h("span", { class: "hbar-text", text: "Quiz progress" });
   const hero = h("header", { class: "hero", "data-enter": "" },
     h("div", { class: "hero-chips" }, h("span", { class: "chip-strong", text: "QUANT LAB" }), h("span", { text: "Self-paced course" })),
-    h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant" })),
-    h("p", { class: "hero-sub", text: "Build fluency through function recall, guided examples, auto-checked coding problems and research projects. Move from Python to NumPy and pandas at your own pace." }),
-    h("p", { class: "hero-sub" }, "Python fluency → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → data research, systems and trading. Probability and statistics are deferred; advanced lessons may reference them."),
+    h("h1", { class: "hero-title" }, h("span", { class: "thin", text: "Python to " }), h("strong", { text: "Quant Trading" })),
+    h("p", { class: "hero-sub", text: "Practice writing trading code, working with market data, simulating execution and controlling risk. Research supports the trading workflow; it is not the main destination." }),
+    h("p", { class: "hero-sub" }, "Python fluency → ", h("a", { href: "#/lesson/17", text: "NumPy" }), " → ", h("a", { href: "#/lesson/19", text: "pandas" }), " → backtesting → matching engines → execution and market making. Research electives and probability can wait."),
     h("div", { class: "hero-stats" },
       statN(index.lessons.filter((l) => !l.part).length, "lessons"),
       statN(index.lessons.filter((l) => l.part).length, "supplements"),
@@ -363,6 +388,7 @@ async function renderHome() {
   const page = h("div", { class: "home" },
     hero,
     fluencyPanel(),
+    tradingMilestones(),
     reviewPanel.el,
     resetPanel,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),

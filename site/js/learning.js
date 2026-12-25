@@ -80,7 +80,7 @@ export function renderLearningHome(main,quant){
   const status=el("p",{class:"muted",role:"status",text:storageError});
   const grid=el("div",{class:"ll-grid"});
   function draw(){
-    grid.replaceChildren(el("a",{class:"ll-card ll-quant",href:"#/quant"},el("span",{class:"ll-code",text:"SELF-PACED"}),el("h2",{text:"Quant Lab"}),el("p",{text:"Python, NumPy, pandas and quantitative research"}),el("span",{class:"ll-count",text:quant.done+" / "+quant.total+" active lessons complete"})));
+    grid.replaceChildren(el("a",{class:"ll-card ll-quant",href:"#/quant"},el("span",{class:"ll-code",text:"SELF-PACED"}),el("h2",{text:"Quant Lab"}),el("p",{text:"Python, NumPy, pandas, trading systems and simulated strategies"}),el("span",{class:"ll-count",text:quant.done+" / "+quant.total+" active lessons complete"})));
     for(const c of read().courses){
       const done=c.topics.filter(t=>t.done).length;
       grid.append(el("a",{class:"ll-card",href:courseURL(c)},el("span",{class:"ll-code",text:c.code}),el("h2",{text:c.title}),el("p",{text:c.description}),el("span",{class:"ll-count",text:c.id==="green-book"?"On hold · add a PDF later":c.topics.length?done+" / "+c.topics.length+" topics complete":"Set up topics, sources and tutoring"})));
