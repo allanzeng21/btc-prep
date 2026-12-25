@@ -9,7 +9,7 @@ This is a **supplement**: it adds practice between Lesson 4 and Lesson 5 so list
 | Part | Minutes |
 |---|---|
 | Drill | 10 |
-| Concept: five loop patterns, built-ins, enumerate, zip | 15 |
+| Concept: loop patterns, built-ins, enumerate, zip and adjacent-price checkpoint | 20 |
 | Worked example | 5 |
 | Practice problems | 12 |
 | Lab: one-week price report | 18 |
@@ -130,6 +130,37 @@ MSFT -50
 for yesterday, today in zip(prices, prices[1:]):
     change = today - yesterday
 ```
+
+### 5. Trace before coding: slices and adjacent prices
+
+Start with a short price series, then predict both slices before running anything:
+
+```python
+prices = [80, 88, 84, 90]
+print(prices[:-1])
+print(prices[1:])
+print(list(zip(prices[:-1], prices[1:])))
+```
+
+| Iteration | Previous price | Current price |
+|---|---:|---:|
+| 1 | 80 | 88 |
+| 2 | 88 | 84 |
+| 3 | 84 | 90 |
+
+`zip(prices)` produces one-item tuples, so `for previous, current in zip(prices):` cannot unpack them into two variables. Supply both slices. `enumerate(prices)` is different: it produces an index and a price, not two prices.
+
+**Micro-checkpoint (before opening the editor).** Predict the output of `list(zip([12, 15, 18][:-1], [12, 15, 18][1:]))`. Then write a loop that returns a list of signed dollar changes for those prices. Use a fresh empty list inside your function and put `return` after the loop.
+
+:::hint
+Name the pair `previous, current`. Calculate the difference and append a number each time. Think about what happens if the input has just one price.
+:::
+
+:::reveal Check your predicted pairs
+`[(12, 15), (15, 18)]`. The signed price differences (current minus previous, in dollars) are `[3, 3]`. With one price there are no pairs and the output is empty.
+:::
+
+**Data-first route:** this same adjacent-price operation comes back in [NumPy (Lesson 17)](#/lesson/17) and [pandas (Lesson 19)](#/lesson/19). First complete this lesson, debugging, dictionaries, nested data and modules through Lesson 6. You do not need to finish the advanced systems lessons before starting those libraries.
 
 **Common mistakes today:** `return` inside the loop by accident; `max` or `min` on an empty list; `", ".join([1, 2])` (the items must be strings); forgetting that `zip` quietly drops the extra items of the longer list.
 
