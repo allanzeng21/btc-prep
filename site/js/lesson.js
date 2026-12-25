@@ -377,19 +377,25 @@ function extractSidebarContext(article, nn) {
   return { nn, worked, lab };
 }
 
+// Preserve original lesson files, but omit scheduled warm-ups from the study view.
+export function withoutWarmups(md){
+  return md.replace(/^## Drill[ \t]*\r?\n[\s\S]*?(?=^## |$(?![\s\S]))/gm,"")
+    .replace(/^\|\s*Drill\s*\|[^\n]*\n/gm,"")
+    .replace(/^:::reveal[ \t]+Drill answers[^\n]*\n[\s\S]*?^:::[ \t]*$/gmi,"");
+}
 export async function renderLesson(container, meta, base) {
   const nn = meta.key || String(meta.n).padStart(2, "0");
-  const [md, probs, drill] = await Promise.all([
+  const [md, probs] = await Promise.all([
     fetch(`${base}content/lesson${nn}/lesson.md`, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`lesson${nn}/lesson.md not found`);
       return r.text();
     }),
     fetch(`${base}content/lesson${nn}/problems.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { problems: [] })),
-    fetch(`${base}content/lesson${nn}/drill.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)),
+
   ]);
   const problems = probs.problems || [];
-  const ctx = { problems, drill, nn, onPass: () => updateFooter() };
-  const tree = parseDirectives(md);
+  const ctx = { problems, drill:null, nn, onPass: () => updateFooter() };
+  const tree = parseDirectives(withoutWarmups(md));
   const article = el("article", { class: "lesson" }, ...renderNodes(tree.children, ctx));
 
   const status = el("p", { class: "muted" });
