@@ -87,6 +87,37 @@ dtype: float64
 
 **Common mistakes today:** `df.loc[0]` on a date index (use `iloc`); assuming rows line up by position across two Series; `bfill` in a backtest; resampling before sorting the index; `SettingWithCopyWarning` (or silently unchanged data) from changing a slice: take a `.copy()` first.
 
+### 5. From arrays and dictionaries to labeled tables
+
+In Python you used dictionaries to match weights and returns by a stock symbol. pandas Series use the same idea: **labels** protect you when rows arrive in a different order.
+
+```python
+import pandas as pd
+w = pd.Series({"X": 0.6, "Y": 0.4})
+r = pd.Series({"Y": -0.05, "X": 0.10})
+print((w * r).round(3))
+print(round(float((w * r).sum()), 3))
+```
+
+The output has one product per label, then a weighted total of 0.04. This only works as intended if the symbols match: inspect both indexes before multiplying. Missing symbols can produce NaN, and sum normally skips NaN; don't silently treat missing positions as zero.
+
+**Choosing the right tool:**
+
+| I need to… | Reach for… |
+|---|---|
+| Look up a ticker by name | dict[key] or Series.loc[key] |
+| Get the first row regardless of its label | .iloc[0] |
+| Pick observations by a condition | .loc[mask] |
+| Turn prices into returns | .pct_change() |
+| Find missing data | .isna() |
+| Aggregate by week or month | .resample() after sorting dated data |
+
+**Research checkpoint:** create a DataFrame of five dates and two fictional stock prices. Include one missing price. Inspect the columns, shape, and missing values; sort by date; compute one-day returns for each asset without inventing future values. Explain why you chose to drop, retain or forward-fill the missing observation. Use an explicit data policy; `pct_change(fill_method=None)` avoids implicitly filling missing prices.
+
+:::hint
+A DataFrame column is a Series. The first price has no previous observation, so the first simple return is missing by definition. Do not replace it with a real zero return unless the task explicitly requires that convention.
+:::
+
 ## Worked example
 
 Type this into `lessons/lesson19/worked.py`.
