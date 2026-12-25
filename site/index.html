@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>btc-prep · Python to quant</title>
-  <meta name="description" content="A 40-lesson Python-to-quant course for the Traders at Berkeley trading competition, with in-browser practice problems.">
+  <title>Quant Lab · Python to Quant</title>
+  <meta name="description" content="A self-paced Python-to-quant course with runnable exercises, NumPy, pandas and quantitative research.">
   <meta name="theme-color" content="#0a0d14">
-  <meta property="og:title" content="btc-prep · Python to quant">
-  <meta property="og:description" content="A 40-lesson Python-to-quant course for the Traders at Berkeley trading competition.">
+  <meta property="og:title" content="Quant Lab · Python to Quant">
+  <meta property="og:description" content="A self-paced Python, data and quantitative research course.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://allanzeng21.github.io/btc-prep/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131824'/%3E%3Crect x='8' y='13' width='4' height='11' rx='1' fill='%235ab9fc'/%3E%3Crect x='14' y='7' width='4' height='17' rx='1' fill='%235ab9fc'/%3E%3Crect x='20' y='15' width='4' height='9' rx='1' fill='%235ab9fc'/%3E%3C/svg%3E">
@@ -60,8 +60,8 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <button id="menu-btn" type="button" aria-label="Lessons menu" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
-    <a class="brand" href="#/" aria-label="btc-prep overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>btc-prep</a>
-    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/practice">Practice</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/bank">Question bank</a><a href="#/drills">Drills</a></nav>
+    <a class="brand" href="#/" aria-label="Quant Lab overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Quant Lab</a>
+    <nav class="topnav" aria-label="Main"><a href="#/">Overview</a><a href="#/practice">Practice</a><a href="#/review">Review <span id="review-badge" class="nav-badge" hidden></span></a><a href="#/bank">Questions</a><a href="#/reference">Functions</a><a href="#/drills">Drills</a></nav>
     <a class="mistake-pill" href="#/mistakes" title="Questions you got wrong. Redo them until they leave."><span aria-hidden="true">✗</span> Mistake log <b id="mistake-count">0</b></a>
     <span id="py-status" class="py-status" data-state="idle"></span>
     <button id="editor-toggle" type="button" class="editor-toggle" aria-expanded="false" aria-controls="py-sidebar" title="Toggle Python editor sidebar (Ctrl+`)">
@@ -73,7 +73,6 @@
       <button type="button" data-theme-set="light" title="Light" aria-label="Light mode">☀</button>
       <button type="button" data-theme-set="dark" title="Dark" aria-label="Dark mode">☾</button>
     </div>
-    <span id="countdown" class="countdown" title="Days to the Traders at Berkeley competition, Feb 27–28, 2027"></span>
   </header>
   <div id="scrim"></div>
   <aside id="sidebar" aria-label="Lessons">
@@ -83,6 +82,7 @@
     </div>
     <ol id="lesson-nav"></ol>
     <div class="side-tools">
+      <a href="#/reference">Function library</a>
       <a href="#/review">Review queue</a>
       <a href="#/drills">Drills log</a>
       <button id="export-btn" type="button" class="btn ghost">Export progress</button>
