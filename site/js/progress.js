@@ -15,14 +15,15 @@ const KEY = "btcprep:v1";
 export const DRILL_COLS = ["date", "zetamac1", "zetamac2", "prob_correct", "ci_hits", "prob_total", "ci_total", "math_correct", "math_total"];
 
 function empty() {
-  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {}, quiz: {}, mistakes: {}, flags: {} };
+  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {}, quiz: {}, mistakes: {}, flags: {}, recall: {} };
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
-    return { ...empty(), ...JSON.parse(raw), drills: [], drillAnswers: {} };
+    const parsed=JSON.parse(raw);
+    return { ...empty(), ...parsed, recall: (parsed.recall && typeof parsed.recall==="object" && !Array.isArray(parsed.recall))?parsed.recall:{}, drills: [], drillAnswers: {} };
   } catch {
     return empty();
   }
@@ -114,6 +115,21 @@ export const progress = {
     bump();
     save();
     return state.reviews[id];
+  },
+  // ---- self-rated recall ----
+  recallOf(id) {
+    const r=state.recall[id];
+    return r && Number.isInteger(r.level) && r.level>=0 && r.level<INTERVALS.length && /^\d{4}-\d{2}-\d{2}$/.test(r.due) ? r : null;
+  },
+  recordRecall(id,rating) {
+    if (!["again","partial","good"].includes(rating)) throw new Error("Invalid recall rating.");
+    const old=this.recallOf(id);
+    const level=rating==="good"?(old?.rating==="good"?Math.min(old.level+(old.last<today()?1:0),INTERVALS.length-1):0):0;
+    const due=today(rating==="again"?0:rating==="partial"?1:INTERVALS[level]);
+    state.recall[id]={level,due,last:today(),rating,attempts:(Number.isInteger(old?.attempts)?old.attempts:0)+1};
+    bump();
+    save();
+    return state.recall[id];
   },
   // ---- activity (streaks) ----
   logActivity() {
@@ -254,6 +270,7 @@ export const progress = {
       quiz: plainObj(data.quiz),
       mistakes: plainObj(data.mistakes),
       flags: plainObj(data.flags),
+      recall: plainObj(data.recall),
     };
     save();
   },

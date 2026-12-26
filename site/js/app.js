@@ -10,6 +10,7 @@ import { renderReview, dueCount } from "./review.js";
 import { loadCatalog } from "./catalog.js";
 import { renderPractice, renderBank } from "./quiz.js";
 import { renderFunctionLibrary, referenceEntries } from "./reference.js";
+import { renderRecall, recallStats } from "./recall.js";
 
 const BASE = new URL("../", import.meta.url).href; // site root
 const main = document.getElementById("main");
@@ -131,7 +132,7 @@ const studyOrder=()=>phases().flatMap(p=>p.lessons).filter(l=>l.available&&!DEFE
 const activeIndex=()=>({...index,lessons:index.lessons.filter(l=>!DEFERRED.has(key(l)))});
 const learningRoute=()=>!location.hash||location.hash==="#/"||location.hash.startsWith("#/course/");
 // Python UI belongs exclusively to Quant Lab routes (including its own practice tools).
-const quantRoute=(hash=location.hash)=>["#/quant","#/reference","#/practice","#/mistakes","#/bank","#/review"].includes(hash)||/^#\/lesson\/\d+[a-z]?$/.test(hash);
+const quantRoute=(hash=location.hash)=>["#/quant","#/recall","#/reference","#/practice","#/mistakes","#/bank","#/review"].includes(hash)||/^#\/lesson\/\d+[a-z]?$/.test(hash);
 function syncWorkspace(hash=location.hash){
   const quant=quantRoute(hash);
   document.body.dataset.workspace=quant?"quant":"learning";
@@ -202,7 +203,7 @@ function markActive() {
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  const route = learningRoute() ? "#/" : ["#/reference", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : "#/quant";
+  const route = learningRoute() ? "#/" : ["#/recall", "#/reference", "#/review", "#/practice", "#/bank", "#/mistakes"].includes(location.hash) ? location.hash : "#/quant";
   document.querySelectorAll(".topnav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === route));
 }
 
@@ -233,29 +234,12 @@ const FLUENCY = [
   ["04b","Debugging independently","Trace NameError, TypeError, syntax errors and wrong answers."],
   ["06a","Readiness check","Combine functions, return values and edge cases before arrays."]
 ];
-const RECALL = [
-  ["04","Given x = [10, 20, 30, 40], predict x[:-1], x[1:] and len(x).","[10, 20, 30]; [20, 30, 40]; 4. The stop is exclusive; len counts elements."],
-  ["04a","Write a loop header for each adjacent pair in x, using range and indexing (not zip).","for i in range(1, len(x)):\n    previous, current = x[i-1], x[i]"],
-  ["04a","Which tool pairs yesterday and today? Which gives each item's index and value?","zip(x[:-1], x[1:]); enumerate(x). Both can be unpacked in a for loop."],
-  ["04c","Given pnls = [8, -2, 4, 0], choose expressions for total, mean, minimum, maximum and count.","sum(pnls); sum(pnls)/len(pnls); min(pnls); max(pnls); len(pnls)."],
-  ["04c","Count strictly positive P&Ls without building a new list. What is the win rate for [8, -2, 4, 0]?","wins = 0\nfor pnl in pnls:\n    if pnl > 0:\n        wins += 1\nwin_rate = wins / len(pnls)  # 0.5"],
-  ["05","Create a dictionary with symbol ABC and profit 12. Then update its value to 15.","pnl = {'ABC': 12}\npnl['ABC'] = 15  # colon in a literal; equals for assignment; comma between entries."],
-  ["05","How do you loop through the keys and values of a dictionary together?","for symbol, profit in portfolio.items():\n    print(symbol, profit)"],
-  ["05a","rows = [{'symbol': 'ABC', 'pnl': 12}]. How do you access 12?","rows[0]['pnl']  # list index, then dictionary key"],
-  ["05b","For repeated (symbol, pnl) tuples, write the one line that accumulates profit in totals.","totals[symbol] = totals.get(symbol, 0) + pnl  # group by symbol, add the value."],
-  ["04b","Why does len(pnl) fail inside for pnl in pnls when pnls is a list of integers?","pnl is one integer, not the list. len(pnls) counts the full list. Read the last traceback line."],
-  ["06a","Where does return belong when collecting all results into a list?","Initialize the list before the loop, append inside the loop, and return after the loop. Returning inside stops at the first iteration."]
-];
 function fluencyPanel(){
   const steps=FLUENCY.map(([id,title,desc])=>{
     const l=index.lessons.find(x=>key(x)===id);
     const done=l&&isDone(l);
-    return h("li",{},h("a",{href:`#/lesson/${id}`,text:`${done?"✓ ":""}${title}`})," — ",desc);
+    return h("li",{},h("a",{href:`#/lesson/${id}`,text:`${done?"✓ ":""}${title}`})," — ",desc,h("span",{class:"muted","data-fluency":id,text:" · checking practice…"}));
   });
-  const recall=RECALL.map(([id,prompt,answer])=>h("details",{class:"tile",style:"padding:12px 16px; margin:8px 0; display:block"},
-    h("summary",{style:"cursor:pointer",text:prompt}),
-    h("pre",{style:"white-space:pre-wrap; overflow-wrap:anywhere",text:answer}),
-    h("a",{href:`#/lesson/${id}`,text:"Practice this skill →"})));
   const completed=FLUENCY.filter(([id])=>index.lessons.some(l=>key(l)===id&&isDone(l))).length;
   const panel=h("section",{class:"board","aria-labelledby":"fluency-h"},
     h("div",{class:"board-head"},h("h2",{id:"fluency-h",text:"Python fluency sprint"}),h("span",{class:"muted",text:`${completed}/${FLUENCY.length} lessons complete`})),
@@ -264,8 +248,8 @@ function fluencyPanel(){
       h("div",{},h("h3",{text:"Recommended order"}),h("ol",{},...steps),
         h("p",{},"Then move directly to ",h("a",{href:"#/lesson/17",text:"NumPy"})," and ",h("a",{href:"#/lesson/19",text:"pandas"}),". No need to finish the software/algorithms track first.")),
       h("div",{},h("h3",{text:"Active recall · before opening a lesson"}),
-        h("p",{class:"muted",text:"Try each prompt from memory, then expand it to check. If you needed the answer, close it and retry later."}),
-        h("details",{class:"tile",style:"padding:12px 16px; display:block"},h("summary",{style:"cursor:pointer",text:`Open ${RECALL.length} recall drills`}),...recall),
+        h("p",{class:"muted",text:"Recall before looking up syntax. Missed cards return first, and new function cards unlock as you progress."}),
+        h("a",{class:"btn primary",href:"#/recall",text:"Start recall session →"}),
         h("p",{},h("a",{href:"#/reference",text:"Search the function library"})," · ",h("a",{href:"#/mistakes",text:"Review mistakes"})),
         h("p",{class:"muted",text:"Ready for arrays? Independently calculate adjacent changes, summarize P&L, group repeated records, and debug one error. Use the function library after your first attempt."}))));
   return panel;
@@ -295,7 +279,7 @@ async function renderHome() {
   const avail = studyOrder();
   const done = avail.filter(isDone).length;
   const next = nextLesson();
-  const remaining = avail.length - done;
+  const recall = recallStats("focus",next?key(next):null);
 
   const nextCard = next
     ? h("a", { class: "tile tile-next", href: `#/lesson/${key(next)}` },
@@ -318,10 +302,10 @@ async function renderHome() {
       h("span", { class: "label", text: "Active lessons complete" }),
       h("span", { class: "big" }, String(done), h("small", { text: `/${avail.length}` })),
       h("span", { class: "bar" }, h("span", { style: `width:${(100 * done) / avail.length}%` }))),
-    h("div", { class: "tile tile-stat" },
-      h("span", { class: "label", text: "Active lessons remaining" }),
-      h("span", { class: "big", text: String(remaining) }),
-      h("span", { class: "sub", text: "Work at your own pace" })),
+    h("a", { class: "tile tile-stat", href:"#/recall" },
+      h("span", { class: "label", text: "Recall cards ready" }),
+      h("span", { class: "big", text: String(recall.due+recall.fresh) }),
+      h("span", { class: "sub", text: `${recall.due} due · ${recall.fresh} new · ${recall.secure} strengthened` })),
     h("a", {class:"tile tile-stat",href:"#/course/green-book"}, h("span",{class:"label",text:"Probability and full mock"}),h("span",{class:"big",text:"Later"}),h("span",{class:"sub",text:"Deferred; Green Book when ready"})),
   );
 
@@ -351,6 +335,7 @@ async function renderHome() {
   }
 
   const reviewPanel = reviewStrip();
+  const fluency = fluencyPanel();
   const statN = (n, label) => h("div", { class: "hstat" }, h("b", { text: String(n) }), h("span", { text: label }));
   const quizStat = h("b", { text: "…" });
   const probStat = h("b", { text: "…" });
@@ -369,6 +354,7 @@ async function renderHome() {
       h("div", { class: "hbar", title: "Quiz questions answered" }, quizText, h("span", { class: "hbar-track" }, quizBar))),
     h("div", { class: "hero-cta" },
       h("a", { class: "btn primary btn-lg", href: next ? `#/lesson/${key(next)}` : "#/practice", text: next ? `${done ? "Continue" : "Start"} Lesson ${label(next)} →` : "Review your hardest labs →" }),
+      h("a", { class: "btn btn-lg", href: "#/recall", text: "Active recall" }),
       h("a", { class: "btn btn-lg", href: "#/practice", text: "Practice quiz" }),
       h("a", { class: "btn ghost btn-lg", href: "#/reference", text: "Function library" }),
       h("a", { class: "btn ghost btn-lg", href: "#/review", text: "Spaced review" })),
@@ -381,18 +367,25 @@ async function renderHome() {
     probStat.textContent = String(ps.length);
     quizText.textContent = `Quiz ${answered} / ${qs.length} · Problems ${ps.filter((p) => progress.isPassed(p.id)).length} / ${ps.length}`;
     quizBar.style.width = `${qs.length ? (100 * answered) / qs.length : 0}%`;
+    for (const row of cat.rows) {
+      const badge=fluency.querySelector(`[data-fluency="${row.key}"]`);
+      if(!badge)continue;
+      const practice=row.problems.filter(p=>(p.section||"practice")==="practice");
+      const passed=practice.filter(p=>progress.isPassed(p.id)).length;
+      badge.textContent=practice.length?` · ${passed}/${practice.length} checks passed`:" · practice data unavailable";
+    }
   }).catch(() => {});
   const reset=h("button",{type:"button",class:"btn ghost",text:"Start fresh · Reset Quant Lab"});
   reset.addEventListener("click",resetQuantProgress);
-  const resetPanel=h("div",{class:"quant-reset"},h("p",{class:"muted",text:"Want to restart the active learning path? Reset completion, practice, quiz history and saved Quant Lab code on this browser."}),reset);
+  const resetPanel=h("div",{class:"quant-reset"},h("p",{class:"muted",text:"Want to restart the active learning path? Reset completion, practice, quiz and recall history and saved Quant Lab code on this browser."}),reset);
   const page = h("div", { class: "home" },
     hero,
-    fluencyPanel(),
-    tradingMilestones(),
-    reviewPanel.el,
-    resetPanel,
     h("div", { class: "home-top", "data-enter": "" }, nextCard, stats),
+    fluency,
+    reviewPanel.el,
+    tradingMilestones(),
     board,
+    resetPanel,
   );
   main.replaceChildren(page);
   reviewPanel.fill();
@@ -551,6 +544,8 @@ async function route() {
       else {const next=nextLesson();renderLearningHome(main,{done:studyOrder().filter(isDone).length,total:studyOrder().length,next:next?`#/lesson/${key(next)}`:null});}
     } else if(hash==="#/quant"){
       document.title="Quant Lab · Learning Lab";pySidebar.setContext(null);await renderHome();
+    } else if (hash === "#/recall") {
+      document.title="Active recall · Quant Lab";pySidebar.setContext(null);renderRecall(main,nextLesson()?key(nextLesson()):null);
     } else if (hash === "#/reference") {
       document.title = "Function library · Quant Lab";
       pySidebar.setContext(null);
@@ -597,7 +592,7 @@ async function route() {
 }
 
 function resetQuantProgress(){
-  if(!confirm("Reset all Quant Lab progress on this browser? This clears lesson completion, passed problems, saved Quant Lab code, quiz and review history. Your other Learning Lab workspaces are not affected. Export progress first if you want a backup."))return;
+  if(!confirm("Reset all Quant Lab progress on this browser? This clears lesson completion, passed problems, saved Quant Lab code, quiz, recall and review history. Your other Learning Lab workspaces are not affected. Export progress first if you want a backup."))return;
   try{progress.resetAll();window.location.hash="#/quant";window.location.reload();}
   catch(err){alert("Reset was not saved: "+err.message);}
 }
