@@ -88,12 +88,13 @@ function pickQuestions(all, s, index) {
 }
 
 // ---------------------------------------------------------------- practice page
-export async function renderPractice(main, base, index, { mistakesOnly = false } = {}) {
+export async function renderPractice(main, base, index, { mistakesOnly = false,isCurrent=()=>true } = {}) {
   pySidebar.setContext(null);
   main.replaceChildren(h("p", { class: "muted loading", text: "Loading questions…" }));
   const { all } = await allQuestions(base, index);
+  if(!isCurrent())return;
   const s = loadSettings();
-  const restart = () => renderPractice(main, base, index);
+  const restart = () => renderPractice(main, base, index,{isCurrent});
 
   const stage = h("section", { class: "quiz-stage", "aria-live": "polite" });
   const panel = settingsPanel(all, s, index, {
@@ -324,10 +325,11 @@ function summary(stage, round, opts) {
 }
 
 // ---------------------------------------------------------------- question bank
-export async function renderBank(main, base, index) {
+export async function renderBank(main, base, index,{isCurrent=()=>true}={}) {
   pySidebar.setContext(null);
   main.replaceChildren(h("p", { class: "muted loading", text: "Loading question bank…" }));
   const { all } = await allQuestions(base, index);
+  if(!isCurrent())return;
   const st = { status: "all", lesson: "all", kind: "all", q: "", page: 0 };
   const PER = 15;
   const statusOf = (id) => {

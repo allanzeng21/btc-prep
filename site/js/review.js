@@ -41,10 +41,11 @@ const daysFrom = (ymd) => {
   return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
 };
 
-export async function renderReview(main, base, index) {
+export async function renderReview(main, base, index,{isCurrent=()=>true}={}) {
   pySidebar.setContext(null);
   main.replaceChildren(h("p", { class: "muted loading", text: "Loading review…" }));
   const { cat, ids } = await reviewPool(base, index);
+  if(!isCurrent())return;
   const due = progress
     .dueReviews(ids)
     .sort((a, b) => progress.reviewOf(a).due.localeCompare(progress.reviewOf(b).due) || ids.indexOf(a) - ids.indexOf(b));
@@ -64,7 +65,7 @@ export async function renderReview(main, base, index) {
       h("p", { class: "lede" },
         "Problems you've solved come back after ",
         h("strong", { text: INTERVALS.slice(0, 5).join(", ") + " days" }),
-        ", and so on. Solve one on the first Check, without its hint, and it moves further out. Miss it and it comes back tomorrow. A few minutes a day keeps every lesson fresh for the competition."),
+        ", and so on. Solve one on the first Check, without its hint, and it moves further out. Miss it and it comes back tomorrow. Short sessions keep your coding skills fresh."),
       h("div", { class: "review-stats" },
         stat("Learning", levels[0], "seen once"),
         stat("Young", levels[1], "reviewed 1–2×"),
@@ -76,12 +77,12 @@ export async function renderReview(main, base, index) {
   if (!ids.length) {
     page.append(h("div", { class: "empty" },
       h("p", { text: "Nothing to review yet. Every practice problem you pass in a lesson joins this queue and comes back tomorrow." }),
-      h("a", { class: "btn primary", href: "#/" , text: "Go to your next lesson →" })));
+      h("a", { class: "btn primary", href: "#/quant" , text: "Go to your next lesson →" })));
     main.replaceChildren(page);
     return;
   }
   if (!due.length) {
-    page.append(h("div", { class: "empty" }, h("p", { text: "No reviews due today. Come back tomorrow, or keep going with your next lesson." }), h("a", { class: "btn primary", href: "#/", text: "Back to overview →" })));
+    page.append(h("div", { class: "empty" }, h("p", { text: "No reviews due today. Come back tomorrow, or keep going with your next lesson." }), h("a", { class: "btn primary", href: "#/quant", text: "Back to overview →" })));
     main.replaceChildren(page);
     return;
   }

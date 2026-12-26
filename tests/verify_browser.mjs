@@ -55,11 +55,27 @@ try{
   await go("#/course/math-54");
   await page.waitForFunction(()=>document.body.dataset.workspace==="learning");
   assert.equal(await page.locator("#editor-toggle").isVisible(),false);
+  await page.getByRole("heading",{name:"Linear Algebra and Differential Equations",exact:true}).waitFor();
+  // Deliberately delay a lesson fetch, move to a course, then let it finish.
+  let release;
+  const gate=new Promise(r=>release=r);
+  const pattern="**/content/lesson04/lesson.md";
+  await page.route(pattern,async route=>{await gate;await route.continue();});
+  const requested=page.waitForRequest(pattern);
+  await page.evaluate(()=>location.hash="#/lesson/04");
+  await requested;
+  await page.evaluate(()=>location.hash="#/course/math-54");
+  await page.getByRole("heading",{name:"Linear Algebra and Differential Equations",exact:true}).waitFor();
+  const finished=page.waitForResponse(pattern);release();await finished;
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator("#main h1").textContent(),"Linear Algebra and Differential Equations");
+  assert.equal(await page.locator("#editor-toggle").isVisible(),false);
+  await page.unroute(pattern);
   await page.setViewportSize({width:390,height:844});
   await go("#/quant");
   await page.getByRole("heading",{name:/Python to Quant Trading/}).waitFor({timeout:45000});
   assert.equal(await page.locator("main").isVisible(),true);
-  console.log("Live Pages verified: Quant Lab, recall persistence, adaptive checks, all four bridge starter checks, pandas execution, class isolation and mobile navigation.");
+  console.log("Live Pages verified: Quant Lab, recall persistence, adaptive checks, all four bridge starter checks, pandas execution, class isolation including stale lesson fetch, and mobile navigation.");
 }catch(err){
   mkdirSync("browser-test-artifacts",{recursive:true});
   await page.screenshot({path:"browser-test-artifacts/failure.png",fullPage:true}).catch(()=>{});

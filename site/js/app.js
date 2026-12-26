@@ -531,10 +531,13 @@ function syncMenuButton() {
 }
 
 // ---------- routing ----------
+let routeEpoch=0;
 async function route() {
+  const epoch=++routeEpoch;
   document.body.classList.remove("nav-open");
   syncMenuButton();
   const hash = location.hash;
+  const isCurrent=()=>epoch===routeEpoch&&location.hash===hash;
   syncWorkspace(hash);
   panelWindows.setLessonActive(/^#\/lesson\/\d+[a-z]?$/.test(hash));
   buildNav();
@@ -558,13 +561,13 @@ async function route() {
       renderFunctionLibrary(main);
     } else if (hash === "#/practice" || hash === "#/mistakes") {
       document.title = (hash === "#/practice" ? "Practice" : "Mistake log") + " · Quant Lab";
-      await renderPractice(main, BASE, activeIndex(), { mistakesOnly: hash === "#/mistakes" });
+      await renderPractice(main, BASE, activeIndex(), { mistakesOnly: hash === "#/mistakes", isCurrent });
     } else if (hash === "#/bank") {
       document.title = "Question bank · Quant Lab";
-      await renderBank(main, BASE, index);
+      await renderBank(main, BASE, index,{isCurrent});
     } else if (hash === "#/review") {
       document.title = "Review · Quant Lab";
-      await renderReview(main, BASE, activeIndex());
+      await renderReview(main, BASE, activeIndex(),{isCurrent});
     } else if (hash === "#/drills") {
       return location.replace("#/quant");
     } else {
@@ -581,7 +584,8 @@ async function route() {
         const ordered = studyOrder();
         const pos=ordered.findIndex(l=>key(l)===key(meta));
         const prior = [...new Set([...['01','02','03','06'], ...ordered.slice(0, Math.max(0,pos)).map(key)])].filter(id=>id!==key(meta));
-        await renderLesson(main, { ...meta, key: key(meta), label: label(meta), studyPriorKeys: prior }, BASE);
+        await renderLesson(main, { ...meta, key: key(meta), label: label(meta), studyPriorKeys: prior }, BASE,isCurrent);
+        if(!isCurrent())return;
         const article = main.querySelector("article.lesson");
         if (article) {
           lessonHeader(meta, article);
@@ -589,11 +593,12 @@ async function route() {
         }
       }
     }
+    if(!isCurrent())return;
     window.scrollTo(0, 0);
     main.scrollTop=0;
     main.focus({ preventScroll: true });
   } catch (err) {
-    main.replaceChildren(h("pre", { class: "err", text: String(err) }));
+    if(isCurrent())main.replaceChildren(h("pre", { class: "err", text: String(err) }));
   }
 }
 

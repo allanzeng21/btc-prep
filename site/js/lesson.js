@@ -431,7 +431,7 @@ export function withoutWarmups(md){
     .replace(/^\|\s*Drill\s*\|[^\n]*\n/gm,"")
     .replace(/^:::reveal[ \t]+Drill answers[^\n]*\n[\s\S]*?^:::[ \t]*$/gmi,"");
 }
-export async function renderLesson(container, meta, base) {
+export async function renderLesson(container, meta, base, isCurrent=()=>true) {
   const nn = meta.key || String(meta.n).padStart(2, "0");
   const [md, probs] = await Promise.all([
     fetch(`${base}content/lesson${nn}/lesson.md`, { cache: "no-cache" }).then((r) => {
@@ -441,6 +441,7 @@ export async function renderLesson(container, meta, base) {
     fetch(`${base}content/lesson${nn}/problems.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { problems: [] })),
 
   ]);
+  if(!isCurrent())return;
   const problems = probs.problems || [];
   const ctx = { problems, nn, onPass: () => updateFooter() };
   const tree = parseDirectives(withoutWarmups(md));
