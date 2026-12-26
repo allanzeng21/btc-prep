@@ -15,7 +15,7 @@ const KEY = "btcprep:v1";
 export const DRILL_COLS = ["date", "zetamac1", "zetamac2", "prob_correct", "ci_hits", "prob_total", "ci_total", "math_correct", "math_total"];
 
 function empty() {
-  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {}, quiz: {}, mistakes: {}, flags: {}, recall: {} };
+  return { version: 1, passed: {}, completed: {}, code: {}, drills: [], drillAnswers: {}, reviews: {}, activity: {}, scroll: {}, quiz: {}, mistakes: {}, flags: {}, recall: {}, coding: {} };
 }
 
 function load() {
@@ -23,7 +23,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
     const parsed=JSON.parse(raw);
-    return { ...empty(), ...parsed, recall: (parsed.recall && typeof parsed.recall==="object" && !Array.isArray(parsed.recall))?parsed.recall:{}, drills: [], drillAnswers: {} };
+    return { ...empty(), ...parsed, coding: (parsed.coding && typeof parsed.coding==="object" && !Array.isArray(parsed.coding))?parsed.coding:{}, recall: (parsed.recall && typeof parsed.recall==="object" && !Array.isArray(parsed.recall))?parsed.recall:{}, drills: [], drillAnswers: {} };
   } catch {
     return empty();
   }
@@ -130,6 +130,18 @@ export const progress = {
     bump();
     save();
     return state.recall[id];
+  },
+  // Coding checks are observed results, not a claim of independent mastery.
+  codingOf(id) {
+    const r=state.coding[id];
+    return r && Number.isInteger(r.attempts) && r.attempts>0 ? r : null;
+  },
+  recordCoding(id,{passed,category,firstCheck,hintUsed}) {
+    const old=this.codingOf(id);
+    state.coding[id]={attempts:(old?.attempts||0)+1,failures:(old?.failures||0)+(passed?0:1),
+      firstPasses:(old?.firstPasses||0)+(passed&&firstCheck&&!hintUsed?1:0),lastPassed:Boolean(passed),
+      lastCategory:String(category||"logic"),last:new Date().toISOString()};
+    bump();save();return state.coding[id];
   },
   // ---- activity (streaks) ----
   logActivity() {
@@ -271,6 +283,7 @@ export const progress = {
       mistakes: plainObj(data.mistakes),
       flags: plainObj(data.flags),
       recall: plainObj(data.recall),
+      coding: plainObj(data.coding),
     };
     save();
   },

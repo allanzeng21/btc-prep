@@ -9,6 +9,7 @@ import bashLang from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12
 import { createEditor } from "./editor.js";
 import { runPython, checkPython, warmUp } from "./runner.js";
 import { progress } from "./progress.js";
+import { diagnose, tutorBrief } from "./debug-coach.js";
 import { lessonGuides } from "./guidance.js";
 import { lessonScrollMetrics, scrollLessonTo } from "./panel-windows.js";
 import { pySidebar } from "./py-sidebar.js";
@@ -210,7 +211,7 @@ function labCard(path, body) {
 // mode.review: a spaced-review attempt. Starts from the starter code, saves nothing, and
 // reports the first Check (and whether a hint was used) through mode.onFirstCheck(ok).
 export function problemCard(p, number, section, ctx = {}, mode = {}) {
-  const passed = () => progress.isPassed(p.id);
+  const passed = () => mode.noMarkPassed ? Boolean(progress.codingOf(p.id)?.lastPassed) : progress.isPassed(p.id);
   const badge = el("span", { class: "badge" });
   const setBadge = () => {
     badge.textContent = passed() ? "✓ Passed" : "Not passed yet";
@@ -264,6 +265,7 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
     try {
       const r = await runPython(editor.getValue(), opts);
       output.replaceChildren(...renderRun(r));
+      if(r.error||r.timedOut)output.append(debugPanel(p,editor.getValue(),r));
     } catch (err) {
       output.replaceChildren(el("pre", { class: "err" }, String(err.message || err)));
     }
@@ -275,14 +277,17 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
     try {
       const r = await checkPython(editor.getValue(), p.tests, opts);
       output.replaceChildren(...renderCheck(r, p));
+      if (!mode.review || mode.track) progress.recordCoding(p.id,{passed:Boolean(r.passed),category:diagnose(r).key,firstCheck:!checkedOnce,hintUsed});
+      if(!r.passed)output.append(debugPanel(p,editor.getValue(),r));
       if (!checkedOnce) {
         checkedOnce = true;
         mode.onFirstCheck && mode.onFirstCheck(r.passed && !hintUsed);
       }
       if (r.passed) {
-        progress.markPassed(p.id);
+        if(!mode.noMarkPassed)progress.markPassed(p.id);
         setBadge();
         ctx.onPass && ctx.onPass();
+        mode.onPass && mode.onPass();
       }
     } catch (err) {
       output.replaceChildren(el("pre", { class: "err" }, String(err.message || err)));
@@ -303,6 +308,11 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
   return card;
 }
 
+function debugPanel(problem,code,result){
+  const d=diagnose(result), brief=tutorBrief(problem,code,result);
+  return el("div",{class:"guide-debug"},el("strong",{},"Debugging coach · "+d.title),el("p",{},d.tip),
+    el("details",{},el("summary",{},"Tutor brief for Claude or ChatGPT"),el("pre",{style:"white-space:pre-wrap;overflow-wrap:anywhere"},brief),copyButton(()=>brief,"Copy tutor brief")));
+}
 function timedOutNodes() {
   return [
     el("p", { class: "err-friendly" }, "Stopped after 5 seconds. That usually means an infinite loop: check that your while condition can become False (or that a break is reached). Python was restarted; your code is still here."),
@@ -345,12 +355,6 @@ function renderCheck(r, p) {
     list.append(li);
   }
   nodes.push(list);
-  if(!r.passed){
-    const first=r.results.find(t=>!t.passed);
-    const actual=String(first?.actual??"");
-    const reason=actual==="None"?"Your function returned None. Check for a missing return, returning inside the wrong branch, or assigning a method that returns None.":r.error?"Fix the first exception before changing the algorithm. Inspect the variables on that line and rerun the smallest case.":"Compare the first failed result to your own hand trace. Check the shape (list vs dictionary vs scalar), strict vs inclusive conditions, and any off-by-one index.";
-    nodes.push(el("div",{class:"guide-debug"},el("strong",{},"Next debugging step"),el("p",{},reason),el("p",{},"Change one thing, run again, then check all tests.")));
-  }
   if (r.stdout) nodes.push(el("details", {}, el("summary", {}, "Your program's output"), el("pre", { class: "stdout" }, r.stdout)));
   return nodes;
 }
