@@ -40,3 +40,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-browser:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser test driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/learning-lab-browser" --no-save playwright@1.56.1
+          echo "PLAYWRIGHT_ROOT=$RUNNER_TEMP/learning-lab-browser" >> "$GITHUB_ENV"
+          if command -v google-chrome >/dev/null; then
+            echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            "$RUNNER_TEMP/learning-lab-browser/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: Smoke test deployed Learning Lab
+        run: node tests/verify_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-smoke-failure
+          path: browser-test-artifacts/
+          if-no-files-found: ignore

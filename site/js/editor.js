@@ -52,6 +52,7 @@ export async function createEditor(parent, initial, onChange, onRun) {
       if (e.key === "Tab") {
         e.preventDefault();
         ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
+        onChange(ta.value);
       } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         onRun();

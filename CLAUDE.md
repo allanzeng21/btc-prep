@@ -23,5 +23,5 @@ Repository: allanzeng21/learning-lab. Published site: https://allanzeng21.github
 
 ## Verification and next work
 - Read the current repository before modifying; maintain existing navigation and user progress. Test normal routes, keyboard and mobile layouts, lesson checks, import of old version-1 exports, recall timing, and isolation of course workspaces.
-- Run `uv run python site/tools/validate_content.py` and the repository's existing guided-example checks; GitHub Actions deploys Pages on main. Inspect workflow results after pushing. Do not claim browser rendering or Pyodide checks ran unless they did.
+- Run `uv run python site/tools/validate_content.py` and `uv run python site/tools/validate_guidance.py`. The latter includes bridge fixture checks with native NumPy/pandas plus JS regression tests for state and worker recovery. GitHub Actions deploys Pages on main, then runs an isolated Chromium smoke test against the published site. Inspect each workflow job, including browser smoke, before claiming completion.
 - Next priorities: interactive order book with price-time priority and partial fills, deterministic backtesting sandbox with transaction costs and no look-ahead, lesson-specific tutor context (copy/export rather than requiring paid APIs), then course-specific tools once course materials are supplied. Keep simulation separate from real capital.

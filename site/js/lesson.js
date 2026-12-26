@@ -255,30 +255,35 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
   card.append(el("div",{class:"guide-problem"},el("strong",{},"Need a hand?"),el("p",{class:"muted"}, "Reveal one step at a time. Try again after each hint."),hintGroup([plan,syntax,trace], () => (hintUsed=true))));
 
   let editor = null;
-  const busy = (on) => [runBtn, checkBtn].forEach((b) => (b.disabled = on));
+  let inFlight=false;
+  const busy = (on) => {inFlight=on;[runBtn,checkBtn,resetBtn].forEach(b=>b.disabled=on||!editor);};
+  busy(false);
   const opts = { files: p.files, packages: p.packages };
 
   async function doRun() {
+    if(!editor||inFlight)return;
+    const submitted=editor.getValue();
     busy(true);
-    warmUp();
     output.replaceChildren(el("p", { class: "muted" }, "Running…"));
     try {
-      const r = await runPython(editor.getValue(), opts);
+      const r = await runPython(submitted, opts);
       output.replaceChildren(...renderRun(r));
-      if(r.error||r.timedOut)output.append(debugPanel(p,editor.getValue(),r));
+      if(r.error||r.timedOut)output.append(debugPanel(p,submitted,r));
     } catch (err) {
       output.replaceChildren(el("pre", { class: "err" }, String(err.message || err)));
     }
     busy(false);
   }
   async function doCheck() {
+    if(!editor||inFlight)return;
+    const submitted=editor.getValue();
     busy(true);
     output.replaceChildren(el("p", { class: "muted" }, "Checking…"));
     try {
-      const r = await checkPython(editor.getValue(), p.tests, opts);
+      const r = await checkPython(submitted, p.tests, opts);
       output.replaceChildren(...renderCheck(r, p));
       if (!mode.review || mode.track) progress.recordCoding(p.id,{passed:Boolean(r.passed),category:diagnose(r).key,firstCheck:!checkedOnce,hintUsed});
-      if(!r.passed)output.append(debugPanel(p,editor.getValue(),r));
+      if(!r.passed)output.append(debugPanel(p,submitted,r));
       if (!checkedOnce) {
         checkedOnce = true;
         mode.onFirstCheck && mode.onFirstCheck(r.passed && !hintUsed);
@@ -297,14 +302,14 @@ export function problemCard(p, number, section, ctx = {}, mode = {}) {
   runBtn.addEventListener("click", doRun);
   checkBtn.addEventListener("click", doCheck);
   resetBtn.addEventListener("click", () => {
-    if (confirm("Replace your code with the starter code?")) {
+    if (editor&&!inFlight&&confirm("Replace your code with the starter code?")) {
       editor.setValue(p.starter);
       if (!mode.review) progress.clearCode(p.id);
     }
   });
   const initial = mode.review ? p.starter : progress.getCode(p.id) ?? p.starter;
   const onEdit = mode.review ? () => {} : (t) => progress.setCode(p.id, t);
-  createEditor(editorHost, initial, onEdit, doRun).then((ed) => (editor = ed));
+  createEditor(editorHost, initial, onEdit, doRun).then(ed=>{editor=ed;busy(false);}).catch(err=>{output.replaceChildren(el("p",{class:"err"}, "Editor failed to load: "+String(err.message||err)));});
   return card;
 }
 
@@ -315,7 +320,7 @@ function debugPanel(problem,code,result){
 }
 function timedOutNodes() {
   return [
-    el("p", { class: "err-friendly" }, "Stopped after 5 seconds. That usually means an infinite loop: check that your while condition can become False (or that a break is reached). Python was restarted; your code is still here."),
+    el("p", { class: "err-friendly" }, "Stopped after 5 seconds. That usually means an infinite loop: check that your while condition can become False (or that a break is reached). Python will restart on the next run; your code is still here."),
   ];
 }
 

@@ -75,9 +75,7 @@ export const progress = {
     // Explicit user action: clear only Quant Lab storage, not other workspaces/theme.
     const fresh=empty();
     localStorage.setItem(KEY,JSON.stringify(fresh));
-    Object.values(this._codeTimers).forEach(clearTimeout);
-    Object.values(this._drillTimers).forEach(clearTimeout);
-    this._codeTimers={};this._drillTimers={};
+    this.cancelPendingSaves();
     state=fresh;
     listeners.forEach(fn=>fn(state));
   },
@@ -210,15 +208,29 @@ export const progress = {
   },
   getCode: (id) => state.code[id],
   _codeTimers: {},
+  cancelPendingSaves() {
+    Object.values(this._codeTimers).forEach(clearTimeout);
+    Object.values(this._drillTimers).forEach(clearTimeout);
+    this._codeTimers={};this._drillTimers={};
+  },
   setCode(id, text) {
+    // Update memory immediately; debounce only the storage write, not the draft.
+    state.code[id] = text;
     clearTimeout(this._codeTimers[id]);
     this._codeTimers[id] = setTimeout(() => {
-      state.code[id] = text;
+      delete this._codeTimers[id];
       save();
     }, 400);
   },
+  flushCode() {
+    if (!Object.keys(this._codeTimers).length) return;
+    Object.values(this._codeTimers).forEach(clearTimeout);
+    this._codeTimers={};
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(err) { console.error("Could not save draft",err); }
+  },
   clearCode(id) {
     clearTimeout(this._codeTimers[id]);
+    delete this._codeTimers[id];
     delete state.code[id];
     save();
   },
@@ -256,6 +268,7 @@ export const progress = {
     save();
   },
   exportJson() {
+    this.flushCode();
     return JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2);
   },
   importJson(text) {
@@ -268,6 +281,8 @@ export const progress = {
         throw new Error(`Export is missing "${k}".`);
       }
     }
+    // Never let callbacks from the previous workspace overwrite newly imported data.
+    this.cancelPendingSaves();
     // Old exports can contain removed drill records; discard only that retired data.
     state = {
       ...empty(),
@@ -288,3 +303,6 @@ export const progress = {
     save();
   },
 };
+
+// Flush last keystroke when navigating away or reloading.
+globalThis.addEventListener?.("pagehide",()=>progress.flushCode());
